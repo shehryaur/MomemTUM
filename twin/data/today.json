@@ -1,0 +1,97 @@
+{
+  "synthetic": true,
+  "note": "SYNTHETIC baseline. Numbers are illustrative only and carry no PangeAI receipt.",
+  "city": {
+    "name": "Valpara\u00edso (mainland)",
+    "residents_2025": 264210,
+    "boundary_ref": "SYNTHETIC-DEMO",
+    "call_id": "SYNTHETIC-DEMO"
+  },
+  "hazards": {
+    "landslide": {
+      "today": {
+        "residents_in_zone": 140661,
+        "built_m2_in_zone": 0,
+        "call_id": "SYNTHETIC-DEMO"
+      },
+      "plan": {
+        "residents_in_zone": 0,
+        "built_m2_in_zone": 0,
+        "call_id": "SYNTHETIC-DEMO"
+      }
+    },
+    "wildfire": {
+      "today": {
+        "residents_in_zone": 193447,
+        "built_m2_in_zone": 0,
+        "call_id": "SYNTHETIC-DEMO"
+      },
+      "plan": {
+        "residents_in_zone": 0,
+        "built_m2_in_zone": 0,
+        "call_id": "SYNTHETIC-DEMO"
+      }
+    },
+    "quake_pga": {
+      "today": {
+        "residents_in_zone": 264210,
+        "built_m2_in_zone": 0,
+        "call_id": "SYNTHETIC-DEMO"
+      },
+      "plan": {
+        "residents_in_zone": 264210,
+        "built_m2_in_zone": 0,
+        "call_id": "SYNTHETIC-DEMO"
+      },
+      "note": "structural: seismic code + base isolation, not relocation"
+    },
+    "liquefaction": {
+      "today": {
+        "residents_in_zone": 0,
+        "built_m2_in_zone": 0,
+        "call_id": "SYNTHETIC-DEMO"
+      },
+      "plan": {
+        "residents_in_zone": 0,
+        "built_m2_in_zone": 0,
+        "call_id": "SYNTHETIC-DEMO"
+      }
+    },
+    "flood_coast": {
+      "today": {
+        "residents_in_zone": 316,
+        "built_m2_in_zone": 0,
+        "call_id": "SYNTHETIC-DEMO"
+      },
+      "plan": {
+        "residents_in_zone": 0,
+        "built_m2_in_zone": 0,
+        "call_id": "SYNTHETIC-DEMO"
+      }
+    },
+    "flood_river": {
+      "today": {
+        "residents_in_zone": 102,
+        "built_m2_in_zone": 0,
+        "call_id": "SYNTHETIC-DEMO"
+      },
+      "plan": {
+        "residents_in_zone": 0,
+        "built_m2_in_zone": 0,
+        "call_id": "SYNTHETIC-DEMO"
+      }
+    },
+    "hot_days": {
+      "today": {
+        "residents_in_zone": 0,
+        "built_m2_in_zone": 0,
+        "call_id": "SYNTHETIC-DEMO"
+      },
+      "plan": {
+        "residents_in_zone": 0,
+        "built_m2_in_zone": 0,
+        "call_id": "SYNTHETIC-DEMO"
+      }
+    }
+  }
+}

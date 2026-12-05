@@ -1,0 +1,5799 @@
+{
+  "type": "FeatureCollection",
+  "properties": {
+    "synthetic": true,
+    "note": "SYNTHETIC demo blocks; replace with receipted data"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "synth-001",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.57486950880087,
+              -33.12048442732284
+            ],
+            [
+              -71.56958651848714,
+              -33.12048442732284
+            ],
+            [
+              -71.56958651848714,
+              -33.11748160572018
+            ],
+            [
+              -71.57486950880087,
+              -33.11748160572018
+            ],
+            [
+              -71.57486950880087,
+              -33.12048442732284
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Placilla terraces 1",
+        "residents": 3435,
+        "built_m2": 14207,
+        "height_m": 21,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {
+          "solar_pvout_mean": 4.59
+        },
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-002",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.56795660494765,
+              -33.1053262448643
+            ],
+            [
+              -71.56406957076899,
+              -33.1053262448643
+            ],
+            [
+              -71.56406957076899,
+              -33.102285592609974
+            ],
+            [
+              -71.56795660494765,
+              -33.102285592609974
+            ],
+            [
+              -71.56795660494765,
+              -33.1053262448643
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Placilla terraces 2",
+        "residents": 3435,
+        "built_m2": 13802,
+        "height_m": 18,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-003",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.58074585107921,
+              -33.11508293896276
+            ],
+            [
+              -71.57489992428027,
+              -33.11508293896276
+            ],
+            [
+              -71.57489992428027,
+              -33.111936293471544
+            ],
+            [
+              -71.58074585107921,
+              -33.111936293471544
+            ],
+            [
+              -71.58074585107921,
+              -33.11508293896276
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Placilla terraces 3",
+        "residents": 3435,
+        "built_m2": 13133,
+        "height_m": 30,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-004",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.56854494056918,
+              -33.12223218407202
+            ],
+            [
+              -71.56347120801672,
+              -33.12223218407202
+            ],
+            [
+              -71.56347120801672,
+              -33.119293333994534
+            ],
+            [
+              -71.56854494056918,
+              -33.119293333994534
+            ],
+            [
+              -71.56854494056918,
+              -33.12223218407202
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Placilla terraces 4",
+        "residents": 3435,
+        "built_m2": 13125,
+        "height_m": 27,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {
+          "solar_pvout_mean": 4.59
+        },
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-005",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.56122756511621,
+              -33.117772723406674
+            ],
+            [
+              -71.55756594884946,
+              -33.117772723406674
+            ],
+            [
+              -71.55756594884946,
+              -33.11464290514006
+            ],
+            [
+              -71.56122756511621,
+              -33.11464290514006
+            ],
+            [
+              -71.56122756511621,
+              -33.117772723406674
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Placilla terraces 5",
+        "residents": 3435,
+        "built_m2": 13426,
+        "height_m": 30,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-006",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.5782848284321,
+              -33.11228935328657
+            ],
+            [
+              -71.57304030533153,
+              -33.11228935328657
+            ],
+            [
+              -71.57304030533153,
+              -33.10844664016693
+            ],
+            [
+              -71.5782848284321,
+              -33.10844664016693
+            ],
+            [
+              -71.5782848284321,
+              -33.11228935328657
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Placilla terraces 6",
+        "residents": 3435,
+        "built_m2": 14248,
+        "height_m": 15,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-007",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.56884942415698,
+              -33.11176421648174
+            ],
+            [
+              -71.5640608977726,
+              -33.11176421648174
+            ],
+            [
+              -71.5640608977726,
+              -33.10747539979132
+            ],
+            [
+              -71.56884942415698,
+              -33.10747539979132
+            ],
+            [
+              -71.56884942415698,
+              -33.11176421648174
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Placilla terraces 7",
+        "residents": 3435,
+        "built_m2": 15036,
+        "height_m": 24,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {
+          "solar_pvout_mean": 4.59
+        },
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-008",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.5680261424708,
+              -33.115448443746715
+            ],
+            [
+              -71.56386688808082,
+              -33.115448443746715
+            ],
+            [
+              -71.56386688808082,
+              -33.110424181198454
+            ],
+            [
+              -71.5680261424708,
+              -33.110424181198454
+            ],
+            [
+              -71.5680261424708,
+              -33.115448443746715
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Placilla terraces 8",
+        "residents": 3435,
+        "built_m2": 14767,
+        "height_m": 18,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-009",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.58042766591619,
+              -33.11787588359503
+            ],
+            [
+              -71.57564329356562,
+              -33.11787588359503
+            ],
+            [
+              -71.57564329356562,
+              -33.114114151663145
+            ],
+            [
+              -71.58042766591619,
+              -33.114114151663145
+            ],
+            [
+              -71.58042766591619,
+              -33.11787588359503
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Placilla terraces 9",
+        "residents": 3435,
+        "built_m2": 13908,
+        "height_m": 27,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-010",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.55874480017503,
+              -33.1220986817363
+            ],
+            [
+              -71.55420680714532,
+              -33.1220986817363
+            ],
+            [
+              -71.55420680714532,
+              -33.11717868713351
+            ],
+            [
+              -71.55874480017503,
+              -33.11717868713351
+            ],
+            [
+              -71.55874480017503,
+              -33.1220986817363
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Placilla terraces 10",
+        "residents": 3435,
+        "built_m2": 12888,
+        "height_m": 24,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {
+          "solar_pvout_mean": 4.59
+        },
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-011",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.57160343226404,
+              -33.104940924385474
+            ],
+            [
+              -71.56815504672106,
+              -33.104940924385474
+            ],
+            [
+              -71.56815504672106,
+              -33.100578312278046
+            ],
+            [
+              -71.57160343226404,
+              -33.100578312278046
+            ],
+            [
+              -71.57160343226404,
+              -33.104940924385474
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Placilla terraces 11",
+        "residents": 3435,
+        "built_m2": 15077,
+        "height_m": 21,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-012",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.57423174297989,
+              -33.11751208101177
+            ],
+            [
+              -71.56944238363494,
+              -33.11751208101177
+            ],
+            [
+              -71.56944238363494,
+              -33.11248078347947
+            ],
+            [
+              -71.57423174297989,
+              -33.11248078347947
+            ],
+            [
+              -71.57423174297989,
+              -33.11751208101177
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Placilla terraces 12",
+        "residents": 3435,
+        "built_m2": 12602,
+        "height_m": 15,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-013",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.55999029724617,
+              -33.114002970450244
+            ],
+            [
+              -71.55466501018864,
+              -33.114002970450244
+            ],
+            [
+              -71.55466501018864,
+              -33.11103309605298
+            ],
+            [
+              -71.55999029724617,
+              -33.11103309605298
+            ],
+            [
+              -71.55999029724617,
+              -33.114002970450244
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Placilla terraces 13",
+        "residents": 3435,
+        "built_m2": 14776,
+        "height_m": 30,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {
+          "solar_pvout_mean": 4.59
+        },
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-014",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.56844231569038,
+              -33.11077853541748
+            ],
+            [
+              -71.56381626523516,
+              -33.11077853541748
+            ],
+            [
+              -71.56381626523516,
+              -33.10597197759317
+            ],
+            [
+              -71.56844231569038,
+              -33.10597197759317
+            ],
+            [
+              -71.56844231569038,
+              -33.11077853541748
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Placilla terraces 14",
+        "residents": 3435,
+        "built_m2": 15413,
+        "height_m": 21,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-015",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.58132736713291,
+              -33.114330028386284
+            ],
+            [
+              -71.57758961232041,
+              -33.114330028386284
+            ],
+            [
+              -71.57758961232041,
+              -33.11120216016173
+            ],
+            [
+              -71.58132736713291,
+              -33.11120216016173
+            ],
+            [
+              -71.58132736713291,
+              -33.114330028386284
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Placilla terraces 15",
+        "residents": 3435,
+        "built_m2": 12569,
+        "height_m": 21,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-016",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.57912135419656,
+              -33.11966769408984
+            ],
+            [
+              -71.57467031514653,
+              -33.11966769408984
+            ],
+            [
+              -71.57467031514653,
+              -33.11442771256229
+            ],
+            [
+              -71.57912135419656,
+              -33.11442771256229
+            ],
+            [
+              -71.57912135419656,
+              -33.11966769408984
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Placilla terraces 16",
+        "residents": 3435,
+        "built_m2": 12643,
+        "height_m": 24,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {
+          "solar_pvout_mean": 4.59
+        },
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-017",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.5721796196768,
+              -33.11844594769584
+            ],
+            [
+              -71.56854145601915,
+              -33.11844594769584
+            ],
+            [
+              -71.56854145601915,
+              -33.11444048707279
+            ],
+            [
+              -71.5721796196768,
+              -33.11444048707279
+            ],
+            [
+              -71.5721796196768,
+              -33.11844594769584
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Placilla terraces 17",
+        "residents": 3435,
+        "built_m2": 14256,
+        "height_m": 30,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-018",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.57304759211044,
+              -33.11756540037892
+            ],
+            [
+              -71.5670181750634,
+              -33.11756540037892
+            ],
+            [
+              -71.5670181750634,
+              -33.11208375300782
+            ],
+            [
+              -71.57304759211044,
+              -33.11208375300782
+            ],
+            [
+              -71.57304759211044,
+              -33.11756540037892
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Placilla terraces 18",
+        "residents": 3435,
+        "built_m2": 12884,
+        "height_m": 18,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-019",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.57798813970096,
+              -33.11139319744675
+            ],
+            [
+              -71.57474953790945,
+              -33.11139319744675
+            ],
+            [
+              -71.57474953790945,
+              -33.106266135474364
+            ],
+            [
+              -71.57798813970096,
+              -33.106266135474364
+            ],
+            [
+              -71.57798813970096,
+              -33.11139319744675
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Placilla terraces 19",
+        "residents": 3435,
+        "built_m2": 12992,
+        "height_m": 21,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {
+          "solar_pvout_mean": 4.59
+        },
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-020",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.58209255923539,
+              -33.11581394769069
+            ],
+            [
+              -71.57771094780212,
+              -33.11581394769069
+            ],
+            [
+              -71.57771094780212,
+              -33.111428192264306
+            ],
+            [
+              -71.58209255923539,
+              -33.111428192264306
+            ],
+            [
+              -71.58209255923539,
+              -33.11581394769069
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Placilla terraces 20",
+        "residents": 3435,
+        "built_m2": 15640,
+        "height_m": 30,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-021",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.56202709956102,
+              -33.10543121965322
+            ],
+            [
+              -71.55673120687712,
+              -33.10543121965322
+            ],
+            [
+              -71.55673120687712,
+              -33.10055982235948
+            ],
+            [
+              -71.56202709956102,
+              -33.10055982235948
+            ],
+            [
+              -71.56202709956102,
+              -33.10543121965322
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Placilla terraces 21",
+        "residents": 3435,
+        "built_m2": 13935,
+        "height_m": 30,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-022",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.56308941122299,
+              -33.115697373793374
+            ],
+            [
+              -71.55861267895958,
+              -33.115697373793374
+            ],
+            [
+              -71.55861267895958,
+              -33.112607469930985
+            ],
+            [
+              -71.56308941122299,
+              -33.112607469930985
+            ],
+            [
+              -71.56308941122299,
+              -33.115697373793374
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Placilla terraces 22",
+        "residents": 3435,
+        "built_m2": 14545,
+        "height_m": 15,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {
+          "solar_pvout_mean": 4.59
+        },
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-023",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.57773037408771,
+              -33.103860547611866
+            ],
+            [
+              -71.57312036810907,
+              -33.103860547611866
+            ],
+            [
+              -71.57312036810907,
+              -33.10075274835787
+            ],
+            [
+              -71.57773037408771,
+              -33.10075274835787
+            ],
+            [
+              -71.57773037408771,
+              -33.103860547611866
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Placilla terraces 23",
+        "residents": 3435,
+        "built_m2": 14429,
+        "height_m": 15,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-024",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.5817567442232,
+              -33.12088375524526
+            ],
+            [
+              -71.57823205824552,
+              -33.12088375524526
+            ],
+            [
+              -71.57823205824552,
+              -33.11706564746356
+            ],
+            [
+              -71.5817567442232,
+              -33.11706564746356
+            ],
+            [
+              -71.5817567442232,
+              -33.12088375524526
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Placilla terraces 24",
+        "residents": 3435,
+        "built_m2": 12454,
+        "height_m": 18,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-025",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.56726595670357,
+              -33.12091533565786
+            ],
+            [
+              -71.56325873188258,
+              -33.12091533565786
+            ],
+            [
+              -71.56325873188258,
+              -33.11714264492891
+            ],
+            [
+              -71.56726595670357,
+              -33.11714264492891
+            ],
+            [
+              -71.56726595670357,
+              -33.12091533565786
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Placilla terraces 25",
+        "residents": 3435,
+        "built_m2": 13617,
+        "height_m": 15,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {
+          "solar_pvout_mean": 4.59
+        },
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-026",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.58039603241363,
+              -33.114311191965754
+            ],
+            [
+              -71.57406699881315,
+              -33.114311191965754
+            ],
+            [
+              -71.57406699881315,
+              -33.11016608567283
+            ],
+            [
+              -71.58039603241363,
+              -33.11016608567283
+            ],
+            [
+              -71.58039603241363,
+              -33.114311191965754
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Placilla terraces 26",
+        "residents": 3435,
+        "built_m2": 13437,
+        "height_m": 18,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-027",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.55957110822479,
+              -33.13770768076451
+            ],
+            [
+              -71.5555238861713,
+              -33.13770768076451
+            ],
+            [
+              -71.5555238861713,
+              -33.13258688570576
+            ],
+            [
+              -71.55957110822479,
+              -33.13258688570576
+            ],
+            [
+              -71.55957110822479,
+              -33.13770768076451
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Curauma terraces 1",
+        "residents": 3435,
+        "built_m2": 12921,
+        "height_m": 15,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {
+          "solar_pvout_mean": 4.59
+        },
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-028",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.55725364377358,
+              -33.12532567567821
+            ],
+            [
+              -71.55289603590475,
+              -33.12532567567821
+            ],
+            [
+              -71.55289603590475,
+              -33.120593486437755
+            ],
+            [
+              -71.55725364377358,
+              -33.120593486437755
+            ],
+            [
+              -71.55725364377358,
+              -33.12532567567821
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Curauma terraces 2",
+        "residents": 3435,
+        "built_m2": 15506,
+        "height_m": 27,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-029",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.55459146431707,
+              -33.13172528501823
+            ],
+            [
+              -71.55110023054633,
+              -33.13172528501823
+            ],
+            [
+              -71.55110023054633,
+              -33.12655803175395
+            ],
+            [
+              -71.55459146431707,
+              -33.12655803175395
+            ],
+            [
+              -71.55459146431707,
+              -33.13172528501823
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Curauma terraces 3",
+        "residents": 3435,
+        "built_m2": 14147,
+        "height_m": 18,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-030",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.5539297993207,
+              -33.13964792071141
+            ],
+            [
+              -71.5489967845278,
+              -33.13964792071141
+            ],
+            [
+              -71.5489967845278,
+              -33.13544036904638
+            ],
+            [
+              -71.5539297993207,
+              -33.13544036904638
+            ],
+            [
+              -71.5539297993207,
+              -33.13964792071141
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Curauma terraces 4",
+        "residents": 3435,
+        "built_m2": 14552,
+        "height_m": 27,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {
+          "solar_pvout_mean": 4.59
+        },
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-031",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.54348793615543,
+              -33.12482998900688
+            ],
+            [
+              -71.53755952399945,
+              -33.12482998900688
+            ],
+            [
+              -71.53755952399945,
+              -33.11977296896948
+            ],
+            [
+              -71.54348793615543,
+              -33.11977296896948
+            ],
+            [
+              -71.54348793615543,
+              -33.12482998900688
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Curauma terraces 5",
+        "residents": 3435,
+        "built_m2": 15177,
+        "height_m": 30,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-032",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.54310862539953,
+              -33.14042504592156
+            ],
+            [
+              -71.53833172350221,
+              -33.14042504592156
+            ],
+            [
+              -71.53833172350221,
+              -33.135578234742624
+            ],
+            [
+              -71.54310862539953,
+              -33.135578234742624
+            ],
+            [
+              -71.54310862539953,
+              -33.14042504592156
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Curauma terraces 6",
+        "residents": 3435,
+        "built_m2": 15765,
+        "height_m": 21,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-033",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.55123446095072,
+              -33.140009094373696
+            ],
+            [
+              -71.54609801604934,
+              -33.140009094373696
+            ],
+            [
+              -71.54609801604934,
+              -33.13624510778578
+            ],
+            [
+              -71.55123446095072,
+              -33.13624510778578
+            ],
+            [
+              -71.55123446095072,
+              -33.140009094373696
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Curauma terraces 7",
+        "residents": 3435,
+        "built_m2": 15143,
+        "height_m": 30,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {
+          "solar_pvout_mean": 4.59
+        },
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-034",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.53847050401971,
+              -33.124608634625766
+            ],
+            [
+              -71.53410366918656,
+              -33.124608634625766
+            ],
+            [
+              -71.53410366918656,
+              -33.12119134012138
+            ],
+            [
+              -71.53847050401971,
+              -33.12119134012138
+            ],
+            [
+              -71.53847050401971,
+              -33.124608634625766
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Curauma terraces 8",
+        "residents": 3435,
+        "built_m2": 13145,
+        "height_m": 18,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-035",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.55507069887918,
+              -33.13460130096298
+            ],
+            [
+              -71.54871790208858,
+              -33.13460130096298
+            ],
+            [
+              -71.54871790208858,
+              -33.13009256695168
+            ],
+            [
+              -71.55507069887918,
+              -33.13009256695168
+            ],
+            [
+              -71.55507069887918,
+              -33.13460130096298
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Curauma terraces 9",
+        "residents": 3435,
+        "built_m2": 12373,
+        "height_m": 30,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-036",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.55467927244504,
+              -33.1307052031426
+            ],
+            [
+              -71.54880839626009,
+              -33.1307052031426
+            ],
+            [
+              -71.54880839626009,
+              -33.12756947297626
+            ],
+            [
+              -71.55467927244504,
+              -33.12756947297626
+            ],
+            [
+              -71.55467927244504,
+              -33.1307052031426
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Curauma terraces 10",
+        "residents": 3435,
+        "built_m2": 13701,
+        "height_m": 30,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {
+          "solar_pvout_mean": 4.59
+        },
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-037",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.54388226371341,
+              -33.134944134711546
+            ],
+            [
+              -71.54011099421473,
+              -33.134944134711546
+            ],
+            [
+              -71.54011099421473,
+              -33.12993455550469
+            ],
+            [
+              -71.54388226371341,
+              -33.12993455550469
+            ],
+            [
+              -71.54388226371341,
+              -33.134944134711546
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Curauma terraces 11",
+        "residents": 3435,
+        "built_m2": 13508,
+        "height_m": 30,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-038",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.55361475132868,
+              -33.136386981774535
+            ],
+            [
+              -71.547385000908,
+              -33.136386981774535
+            ],
+            [
+              -71.547385000908,
+              -33.13155754551076
+            ],
+            [
+              -71.55361475132868,
+              -33.13155754551076
+            ],
+            [
+              -71.55361475132868,
+              -33.136386981774535
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Curauma terraces 12",
+        "residents": 3435,
+        "built_m2": 12950,
+        "height_m": 18,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-039",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.56168339379477,
+              -33.132501955417595
+            ],
+            [
+              -71.55699426137122,
+              -33.132501955417595
+            ],
+            [
+              -71.55699426137122,
+              -33.127865552485716
+            ],
+            [
+              -71.56168339379477,
+              -33.127865552485716
+            ],
+            [
+              -71.56168339379477,
+              -33.132501955417595
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Curauma terraces 13",
+        "residents": 3435,
+        "built_m2": 14467,
+        "height_m": 27,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {
+          "solar_pvout_mean": 4.59
+        },
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-040",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.53863330937673,
+              -33.13102275820686
+            ],
+            [
+              -71.53431200533782,
+              -33.13102275820686
+            ],
+            [
+              -71.53431200533782,
+              -33.126686510083694
+            ],
+            [
+              -71.53863330937673,
+              -33.126686510083694
+            ],
+            [
+              -71.53863330937673,
+              -33.13102275820686
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Curauma terraces 14",
+        "residents": 3435,
+        "built_m2": 12816,
+        "height_m": 15,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-041",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.54257986700492,
+              -33.12992189359302
+            ],
+            [
+              -71.53905099643362,
+              -33.12992189359302
+            ],
+            [
+              -71.53905099643362,
+              -33.12502330415323
+            ],
+            [
+              -71.54257986700492,
+              -33.12502330415323
+            ],
+            [
+              -71.54257986700492,
+              -33.12992189359302
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Curauma terraces 15",
+        "residents": 3435,
+        "built_m2": 12844,
+        "height_m": 18,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-042",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.54217520965463,
+              -33.139589306567174
+            ],
+            [
+              -71.53816933825826,
+              -33.139589306567174
+            ],
+            [
+              -71.53816933825826,
+              -33.13596899993969
+            ],
+            [
+              -71.54217520965463,
+              -33.13596899993969
+            ],
+            [
+              -71.54217520965463,
+              -33.139589306567174
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Curauma terraces 16",
+        "residents": 3435,
+        "built_m2": 13192,
+        "height_m": 27,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {
+          "solar_pvout_mean": 4.59
+        },
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-043",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.55511096860457,
+              -33.13259821102391
+            ],
+            [
+              -71.54924154461597,
+              -33.13259821102391
+            ],
+            [
+              -71.54924154461597,
+              -33.12962767835517
+            ],
+            [
+              -71.55511096860457,
+              -33.12962767835517
+            ],
+            [
+              -71.55511096860457,
+              -33.13259821102391
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Curauma terraces 17",
+        "residents": 3435,
+        "built_m2": 14908,
+        "height_m": 24,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-044",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.54652742141093,
+              -33.128257054907074
+            ],
+            [
+              -71.5416737867335,
+              -33.128257054907074
+            ],
+            [
+              -71.5416737867335,
+              -33.123141063796204
+            ],
+            [
+              -71.54652742141093,
+              -33.123141063796204
+            ],
+            [
+              -71.54652742141093,
+              -33.128257054907074
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Curauma terraces 18",
+        "residents": 3435,
+        "built_m2": 15383,
+        "height_m": 18,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-045",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.54886612869018,
+              -33.133546043165595
+            ],
+            [
+              -71.5456062731129,
+              -33.133546043165595
+            ],
+            [
+              -71.5456062731129,
+              -33.129513693410914
+            ],
+            [
+              -71.54886612869018,
+              -33.129513693410914
+            ],
+            [
+              -71.54886612869018,
+              -33.133546043165595
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Curauma terraces 19",
+        "residents": 3435,
+        "built_m2": 12995,
+        "height_m": 15,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {
+          "solar_pvout_mean": 4.59
+        },
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-046",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.54320155917985,
+              -33.141270692036805
+            ],
+            [
+              -71.53954857047246,
+              -33.141270692036805
+            ],
+            [
+              -71.53954857047246,
+              -33.13673720856709
+            ],
+            [
+              -71.54320155917985,
+              -33.13673720856709
+            ],
+            [
+              -71.54320155917985,
+              -33.141270692036805
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Curauma terraces 20",
+        "residents": 3435,
+        "built_m2": 12779,
+        "height_m": 15,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-047",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.55466513537465,
+              -33.134131007211444
+            ],
+            [
+              -71.54968772137502,
+              -33.134131007211444
+            ],
+            [
+              -71.54968772137502,
+              -33.129135044280424
+            ],
+            [
+              -71.55466513537465,
+              -33.129135044280424
+            ],
+            [
+              -71.55466513537465,
+              -33.134131007211444
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Curauma terraces 21",
+        "residents": 3435,
+        "built_m2": 12730,
+        "height_m": 27,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-048",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.56030377655084,
+              -33.13971072075942
+            ],
+            [
+              -71.55696874008775,
+              -33.13971072075942
+            ],
+            [
+              -71.55696874008775,
+              -33.13663703399413
+            ],
+            [
+              -71.56030377655084,
+              -33.13663703399413
+            ],
+            [
+              -71.56030377655084,
+              -33.13971072075942
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Curauma terraces 22",
+        "residents": 3435,
+        "built_m2": 13919,
+        "height_m": 15,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {
+          "solar_pvout_mean": 4.59
+        },
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-049",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.62606936200756,
+              -33.03200777831148
+            ],
+            [
+              -71.6214509671481,
+              -33.03200777831148
+            ],
+            [
+              -71.6214509671481,
+              -33.027492700235314
+            ],
+            [
+              -71.62606936200756,
+              -33.027492700235314
+            ],
+            [
+              -71.62606936200756,
+              -33.03200777831148
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Plan terraces 1",
+        "residents": 3435,
+        "built_m2": 14103,
+        "height_m": 27,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {
+          "solar_pvout_mean": 4.59
+        },
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-050",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.63962737282685,
+              -33.04498659619407
+            ],
+            [
+              -71.63480127313227,
+              -33.04498659619407
+            ],
+            [
+              -71.63480127313227,
+              -33.03992598219427
+            ],
+            [
+              -71.63962737282685,
+              -33.03992598219427
+            ],
+            [
+              -71.63962737282685,
+              -33.04498659619407
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Plan terraces 2",
+        "residents": 3435,
+        "built_m2": 14110,
+        "height_m": 18,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-051",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.62832625976895,
+              -33.03223271957615
+            ],
+            [
+              -71.62211128188639,
+              -33.03223271957615
+            ],
+            [
+              -71.62211128188639,
+              -33.02870586115262
+            ],
+            [
+              -71.62832625976895,
+              -33.02870586115262
+            ],
+            [
+              -71.62832625976895,
+              -33.03223271957615
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Plan terraces 3",
+        "residents": 3435,
+        "built_m2": 14288,
+        "height_m": 18,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-052",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.62363460032557,
+              -33.04727627660564
+            ],
+            [
+              -71.62004541007155,
+              -33.04727627660564
+            ],
+            [
+              -71.62004541007155,
+              -33.04323834595847
+            ],
+            [
+              -71.62363460032557,
+              -33.04323834595847
+            ],
+            [
+              -71.62363460032557,
+              -33.04727627660564
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Plan terraces 4",
+        "residents": 3435,
+        "built_m2": 12615,
+        "height_m": 18,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {
+          "solar_pvout_mean": 4.59
+        },
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-053",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.63380431986674,
+              -33.04531749385048
+            ],
+            [
+              -71.62963542362594,
+              -33.04531749385048
+            ],
+            [
+              -71.62963542362594,
+              -33.04217491416599
+            ],
+            [
+              -71.63380431986674,
+              -33.04217491416599
+            ],
+            [
+              -71.63380431986674,
+              -33.04531749385048
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Plan terraces 5",
+        "residents": 3435,
+        "built_m2": 15035,
+        "height_m": 30,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-054",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.6285619805691,
+              -33.04226849065494
+            ],
+            [
+              -71.62455203548923,
+              -33.04226849065494
+            ],
+            [
+              -71.62455203548923,
+              -33.03908417776663
+            ],
+            [
+              -71.6285619805691,
+              -33.03908417776663
+            ],
+            [
+              -71.6285619805691,
+              -33.04226849065494
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Plan terraces 6",
+        "residents": 3435,
+        "built_m2": 13973,
+        "height_m": 30,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-055",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.62151951814592,
+              -33.04282068254229
+            ],
+            [
+              -71.61676028366595,
+              -33.04282068254229
+            ],
+            [
+              -71.61676028366595,
+              -33.03724904246901
+            ],
+            [
+              -71.62151951814592,
+              -33.03724904246901
+            ],
+            [
+              -71.62151951814592,
+              -33.04282068254229
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Plan terraces 7",
+        "residents": 3435,
+        "built_m2": 15225,
+        "height_m": 18,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {
+          "solar_pvout_mean": 4.59
+        },
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-056",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.627294330345,
+              -33.030108334813725
+            ],
+            [
+              -71.62280213914141,
+              -33.030108334813725
+            ],
+            [
+              -71.62280213914141,
+              -33.02612876068661
+            ],
+            [
+              -71.627294330345,
+              -33.02612876068661
+            ],
+            [
+              -71.627294330345,
+              -33.030108334813725
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Plan terraces 8",
+        "residents": 3435,
+        "built_m2": 13591,
+        "height_m": 15,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-057",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.6271548603531,
+              -33.04962698278147
+            ],
+            [
+              -71.6221818995601,
+              -33.04962698278147
+            ],
+            [
+              -71.6221818995601,
+              -33.045593700096425
+            ],
+            [
+              -71.6271548603531,
+              -33.045593700096425
+            ],
+            [
+              -71.6271548603531,
+              -33.04962698278147
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Plan terraces 9",
+        "residents": 3435,
+        "built_m2": 12428,
+        "height_m": 21,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-058",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.63271882698184,
+              -33.043648907720545
+            ],
+            [
+              -71.62644434790106,
+              -33.043648907720545
+            ],
+            [
+              -71.62644434790106,
+              -33.04053292783778
+            ],
+            [
+              -71.63271882698184,
+              -33.04053292783778
+            ],
+            [
+              -71.63271882698184,
+              -33.043648907720545
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Plan terraces 10",
+        "residents": 3435,
+        "built_m2": 15521,
+        "height_m": 18,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {
+          "solar_pvout_mean": 4.59
+        },
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-059",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.62070419982821,
+              -33.047359831580415
+            ],
+            [
+              -71.61665439415673,
+              -33.047359831580415
+            ],
+            [
+              -71.61665439415673,
+              -33.04444898464866
+            ],
+            [
+              -71.62070419982821,
+              -33.04444898464866
+            ],
+            [
+              -71.62070419982821,
+              -33.047359831580415
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Plan terraces 11",
+        "residents": 3435,
+        "built_m2": 15042,
+        "height_m": 21,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-060",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.62682070337496,
+              -33.03395081772582
+            ],
+            [
+              -71.62090202232773,
+              -33.03395081772582
+            ],
+            [
+              -71.62090202232773,
+              -33.02925809154069
+            ],
+            [
+              -71.62682070337496,
+              -33.02925809154069
+            ],
+            [
+              -71.62682070337496,
+              -33.03395081772582
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Plan terraces 12",
+        "residents": 3435,
+        "built_m2": 15616,
+        "height_m": 24,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-061",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.64092812114293,
+              -33.03199715425493
+            ],
+            [
+              -71.63590221738167,
+              -33.03199715425493
+            ],
+            [
+              -71.63590221738167,
+              -33.027235985404594
+            ],
+            [
+              -71.64092812114293,
+              -33.027235985404594
+            ],
+            [
+              -71.64092812114293,
+              -33.03199715425493
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Plan terraces 13",
+        "residents": 3435,
+        "built_m2": 12673,
+        "height_m": 15,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {
+          "solar_pvout_mean": 4.59
+        },
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-062",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.62584235506951,
+              -33.04610961215203
+            ],
+            [
+              -71.61977744239097,
+              -33.04610961215203
+            ],
+            [
+              -71.61977744239097,
+              -33.042556626565606
+            ],
+            [
+              -71.62584235506951,
+              -33.042556626565606
+            ],
+            [
+              -71.62584235506951,
+              -33.04610961215203
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Plan terraces 14",
+        "residents": 3435,
+        "built_m2": 12424,
+        "height_m": 15,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-063",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.62573087962048,
+              -33.04781842102413
+            ],
+            [
+              -71.61979094798409,
+              -33.04781842102413
+            ],
+            [
+              -71.61979094798409,
+              -33.044831877926484
+            ],
+            [
+              -71.62573087962048,
+              -33.044831877926484
+            ],
+            [
+              -71.62573087962048,
+              -33.04781842102413
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Plan terraces 15",
+        "residents": 3435,
+        "built_m2": 15330,
+        "height_m": 24,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-064",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.6439913045864,
+              -33.030795479575644
+            ],
+            [
+              -71.63945447151644,
+              -33.030795479575644
+            ],
+            [
+              -71.63945447151644,
+              -33.0254322848064
+            ],
+            [
+              -71.6439913045864,
+              -33.0254322848064
+            ],
+            [
+              -71.6439913045864,
+              -33.030795479575644
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "homes",
+        "name": "Plan terraces 16",
+        "residents": 3435,
+        "built_m2": 14502,
+        "height_m": 15,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {
+          "solar_pvout_mean": 4.59
+        },
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-065",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.60936120479923,
+              -33.06796958362147
+            ],
+            [
+              -71.60048559307859,
+              -33.06796958362147
+            ],
+            [
+              -71.60048559307859,
+              -33.05867799088869
+            ],
+            [
+              -71.60936120479923,
+              -33.05867799088869
+            ],
+            [
+              -71.60936120479923,
+              -33.06796958362147
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "park",
+        "name": "Hill park 1",
+        "residents": 0,
+        "built_m2": 0,
+        "height_m": 1,
+        "hazards": {
+          "landslide": true,
+          "wildfire": true,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-066",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.62923278092794,
+              -33.069570510626
+            ],
+            [
+              -71.6187368416953,
+              -33.069570510626
+            ],
+            [
+              -71.6187368416953,
+              -33.05913046744296
+            ],
+            [
+              -71.62923278092794,
+              -33.05913046744296
+            ],
+            [
+              -71.62923278092794,
+              -33.069570510626
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "park",
+        "name": "Hill park 2",
+        "residents": 0,
+        "built_m2": 0,
+        "height_m": 1,
+        "hazards": {
+          "landslide": false,
+          "wildfire": true,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-067",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.6016204241995,
+              -33.06659269616457
+            ],
+            [
+              -71.5896197154006,
+              -33.06659269616457
+            ],
+            [
+              -71.5896197154006,
+              -33.05716949709086
+            ],
+            [
+              -71.6016204241995,
+              -33.05716949709086
+            ],
+            [
+              -71.6016204241995,
+              -33.06659269616457
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "park",
+        "name": "Hill park 3",
+        "residents": 0,
+        "built_m2": 0,
+        "height_m": 1,
+        "hazards": {
+          "landslide": true,
+          "wildfire": true,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-068",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.61712175413966,
+              -33.07355281746557
+            ],
+            [
+              -71.6071181640901,
+              -33.07355281746557
+            ],
+            [
+              -71.6071181640901,
+              -33.065430048525926
+            ],
+            [
+              -71.61712175413966,
+              -33.065430048525926
+            ],
+            [
+              -71.61712175413966,
+              -33.07355281746557
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "park",
+        "name": "Hill park 4",
+        "residents": 0,
+        "built_m2": 0,
+        "height_m": 1,
+        "hazards": {
+          "landslide": false,
+          "wildfire": true,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-069",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.60143461064868,
+              -33.06046966696975
+            ],
+            [
+              -71.59191895867673,
+              -33.06046966696975
+            ],
+            [
+              -71.59191895867673,
+              -33.04867158186161
+            ],
+            [
+              -71.60143461064868,
+              -33.04867158186161
+            ],
+            [
+              -71.60143461064868,
+              -33.06046966696975
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "park",
+        "name": "Hill park 5",
+        "residents": 0,
+        "built_m2": 0,
+        "height_m": 1,
+        "hazards": {
+          "landslide": true,
+          "wildfire": true,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-070",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.59588996697006,
+              -33.072752832682376
+            ],
+            [
+              -71.58133860584734,
+              -33.072752832682376
+            ],
+            [
+              -71.58133860584734,
+              -33.061295411996106
+            ],
+            [
+              -71.59588996697006,
+              -33.061295411996106
+            ],
+            [
+              -71.59588996697006,
+              -33.072752832682376
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "park",
+        "name": "Hill park 6",
+        "residents": 0,
+        "built_m2": 0,
+        "height_m": 1,
+        "hazards": {
+          "landslide": false,
+          "wildfire": true,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-071",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.61177228136394,
+              -33.05265755367537
+            ],
+            [
+              -71.60062759275944,
+              -33.05265755367537
+            ],
+            [
+              -71.60062759275944,
+              -33.04060406605813
+            ],
+            [
+              -71.61177228136394,
+              -33.04060406605813
+            ],
+            [
+              -71.61177228136394,
+              -33.05265755367537
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "park",
+        "name": "Hill park 7",
+        "residents": 0,
+        "built_m2": 0,
+        "height_m": 1,
+        "hazards": {
+          "landslide": true,
+          "wildfire": true,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-072",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.60386114907404,
+              -33.04982081104144
+            ],
+            [
+              -71.59311951207069,
+              -33.04982081104144
+            ],
+            [
+              -71.59311951207069,
+              -33.03516251869533
+            ],
+            [
+              -71.60386114907404,
+              -33.03516251869533
+            ],
+            [
+              -71.60386114907404,
+              -33.04982081104144
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "park",
+        "name": "Hill park 8",
+        "residents": 0,
+        "built_m2": 0,
+        "height_m": 1,
+        "hazards": {
+          "landslide": false,
+          "wildfire": true,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-073",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.60334977476897,
+              -33.05758285415184
+            ],
+            [
+              -71.59211219309931,
+              -33.05758285415184
+            ],
+            [
+              -71.59211219309931,
+              -33.0468024367106
+            ],
+            [
+              -71.60334977476897,
+              -33.0468024367106
+            ],
+            [
+              -71.60334977476897,
+              -33.05758285415184
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "park",
+        "name": "Hill park 9",
+        "residents": 0,
+        "built_m2": 0,
+        "height_m": 1,
+        "hazards": {
+          "landslide": true,
+          "wildfire": true,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-074",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.6281073497908,
+              -33.07332863652051
+            ],
+            [
+              -71.61954156726613,
+              -33.07332863652051
+            ],
+            [
+              -71.61954156726613,
+              -33.05940152293504
+            ],
+            [
+              -71.6281073497908,
+              -33.05940152293504
+            ],
+            [
+              -71.6281073497908,
+              -33.07332863652051
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "park",
+        "name": "Hill park 10",
+        "residents": 0,
+        "built_m2": 0,
+        "height_m": 1,
+        "hazards": {
+          "landslide": false,
+          "wildfire": true,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-075",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.62011418442005,
+              -33.07279417335966
+            ],
+            [
+              -71.61143830543837,
+              -33.07279417335966
+            ],
+            [
+              -71.61143830543837,
+              -33.058064021504855
+            ],
+            [
+              -71.62011418442005,
+              -33.058064021504855
+            ],
+            [
+              -71.62011418442005,
+              -33.07279417335966
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "park",
+        "name": "Hill park 11",
+        "residents": 0,
+        "built_m2": 0,
+        "height_m": 1,
+        "hazards": {
+          "landslide": true,
+          "wildfire": true,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-076",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.59630622027932,
+              -33.05619363939452
+            ],
+            [
+              -71.58605075402086,
+              -33.05619363939452
+            ],
+            [
+              -71.58605075402086,
+              -33.04625593592259
+            ],
+            [
+              -71.59630622027932,
+              -33.04625593592259
+            ],
+            [
+              -71.59630622027932,
+              -33.05619363939452
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "park",
+        "name": "Hill park 12",
+        "residents": 0,
+        "built_m2": 0,
+        "height_m": 1,
+        "hazards": {
+          "landslide": false,
+          "wildfire": true,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-077",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.61890779205609,
+              -33.06291861601788
+            ],
+            [
+              -71.60964752853747,
+              -33.06291861601788
+            ],
+            [
+              -71.60964752853747,
+              -33.051352019152006
+            ],
+            [
+              -71.61890779205609,
+              -33.051352019152006
+            ],
+            [
+              -71.61890779205609,
+              -33.06291861601788
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "park",
+        "name": "Hill park 13",
+        "residents": 0,
+        "built_m2": 0,
+        "height_m": 1,
+        "hazards": {
+          "landslide": true,
+          "wildfire": true,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-078",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.62336076931189,
+              -33.04925827056232
+            ],
+            [
+              -71.60757978532831,
+              -33.04925827056232
+            ],
+            [
+              -71.60757978532831,
+              -33.03688168356936
+            ],
+            [
+              -71.62336076931189,
+              -33.03688168356936
+            ],
+            [
+              -71.62336076931189,
+              -33.04925827056232
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "park",
+        "name": "Hill park 14",
+        "residents": 0,
+        "built_m2": 0,
+        "height_m": 1,
+        "hazards": {
+          "landslide": false,
+          "wildfire": true,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-079",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.59861107012117,
+              -33.06232399751859
+            ],
+            [
+              -71.59161107012116,
+              -33.06232399751859
+            ],
+            [
+              -71.59161107012116,
+              -33.055323997518585
+            ],
+            [
+              -71.59861107012117,
+              -33.055323997518585
+            ],
+            [
+              -71.59861107012117,
+              -33.06232399751859
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "firebreak",
+        "name": "Fire-break orchard 1",
+        "residents": 0,
+        "built_m2": 0,
+        "height_m": 2,
+        "hazards": {
+          "landslide": false,
+          "wildfire": true,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-080",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.59730904164644,
+              -33.07694198599167
+            ],
+            [
+              -71.59030904164644,
+              -33.07694198599167
+            ],
+            [
+              -71.59030904164644,
+              -33.06994198599166
+            ],
+            [
+              -71.59730904164644,
+              -33.06994198599166
+            ],
+            [
+              -71.59730904164644,
+              -33.07694198599167
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "firebreak",
+        "name": "Fire-break orchard 2",
+        "residents": 0,
+        "built_m2": 0,
+        "height_m": 2,
+        "hazards": {
+          "landslide": false,
+          "wildfire": true,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-081",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.60347862170111,
+              -33.0763409614413
+            ],
+            [
+              -71.59647862170111,
+              -33.0763409614413
+            ],
+            [
+              -71.59647862170111,
+              -33.0693409614413
+            ],
+            [
+              -71.60347862170111,
+              -33.0693409614413
+            ],
+            [
+              -71.60347862170111,
+              -33.0763409614413
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "firebreak",
+        "name": "Fire-break orchard 3",
+        "residents": 0,
+        "built_m2": 0,
+        "height_m": 2,
+        "hazards": {
+          "landslide": false,
+          "wildfire": true,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-082",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.59400712745206,
+              -33.07343366384697
+            ],
+            [
+              -71.58700712745205,
+              -33.07343366384697
+            ],
+            [
+              -71.58700712745205,
+              -33.066433663846965
+            ],
+            [
+              -71.59400712745206,
+              -33.066433663846965
+            ],
+            [
+              -71.59400712745206,
+              -33.07343366384697
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "firebreak",
+        "name": "Fire-break orchard 4",
+        "residents": 0,
+        "built_m2": 0,
+        "height_m": 2,
+        "hazards": {
+          "landslide": false,
+          "wildfire": true,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-083",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.59948039891599,
+              -33.07338634465166
+            ],
+            [
+              -71.59248039891598,
+              -33.07338634465166
+            ],
+            [
+              -71.59248039891598,
+              -33.066386344651654
+            ],
+            [
+              -71.59948039891599,
+              -33.066386344651654
+            ],
+            [
+              -71.59948039891599,
+              -33.07338634465166
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "firebreak",
+        "name": "Fire-break orchard 5",
+        "residents": 0,
+        "built_m2": 0,
+        "height_m": 2,
+        "hazards": {
+          "landslide": false,
+          "wildfire": true,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-084",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.60340098936993,
+              -33.07915995154076
+            ],
+            [
+              -71.59640098936993,
+              -33.07915995154076
+            ],
+            [
+              -71.59640098936993,
+              -33.072159951540755
+            ],
+            [
+              -71.60340098936993,
+              -33.072159951540755
+            ],
+            [
+              -71.60340098936993,
+              -33.07915995154076
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "firebreak",
+        "name": "Fire-break orchard 6",
+        "residents": 0,
+        "built_m2": 0,
+        "height_m": 2,
+        "hazards": {
+          "landslide": false,
+          "wildfire": true,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-085",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.60170493204238,
+              -33.07591173191307
+            ],
+            [
+              -71.59470493204238,
+              -33.07591173191307
+            ],
+            [
+              -71.59470493204238,
+              -33.06891173191306
+            ],
+            [
+              -71.60170493204238,
+              -33.06891173191306
+            ],
+            [
+              -71.60170493204238,
+              -33.07591173191307
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "firebreak",
+        "name": "Fire-break orchard 7",
+        "residents": 0,
+        "built_m2": 0,
+        "height_m": 2,
+        "hazards": {
+          "landslide": false,
+          "wildfire": true,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-086",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.60266666084618,
+              -33.08496014047272
+            ],
+            [
+              -71.59566666084618,
+              -33.08496014047272
+            ],
+            [
+              -71.59566666084618,
+              -33.07796014047271
+            ],
+            [
+              -71.60266666084618,
+              -33.07796014047271
+            ],
+            [
+              -71.60266666084618,
+              -33.08496014047272
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "firebreak",
+        "name": "Fire-break orchard 8",
+        "residents": 0,
+        "built_m2": 0,
+        "height_m": 2,
+        "hazards": {
+          "landslide": false,
+          "wildfire": true,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-087",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.57154906527731,
+              -33.11640628520091
+            ],
+            [
+              -71.56914906527732,
+              -33.11640628520091
+            ],
+            [
+              -71.56914906527732,
+              -33.114006285200915
+            ],
+            [
+              -71.57154906527731,
+              -33.114006285200915
+            ],
+            [
+              -71.57154906527731,
+              -33.11640628520091
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "shelter",
+        "name": "Quake shelter 1",
+        "residents": 0,
+        "built_m2": 900,
+        "height_m": 12,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": true,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-088",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.54817300058981,
+              -33.13284972542048
+            ],
+            [
+              -71.54577300058982,
+              -33.13284972542048
+            ],
+            [
+              -71.54577300058982,
+              -33.13044972542048
+            ],
+            [
+              -71.54817300058981,
+              -33.13044972542048
+            ],
+            [
+              -71.54817300058981,
+              -33.13284972542048
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "shelter",
+        "name": "Quake shelter 2",
+        "residents": 0,
+        "built_m2": 900,
+        "height_m": 12,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-089",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.62819351243776,
+              -33.03730947592024
+            ],
+            [
+              -71.62579351243777,
+              -33.03730947592024
+            ],
+            [
+              -71.62579351243777,
+              -33.034909475920244
+            ],
+            [
+              -71.62819351243776,
+              -33.034909475920244
+            ],
+            [
+              -71.62819351243776,
+              -33.03730947592024
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "shelter",
+        "name": "Quake shelter 3",
+        "residents": 0,
+        "built_m2": 900,
+        "height_m": 12,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-090",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.56660807871961,
+              -33.10865091167719
+            ],
+            [
+              -71.56420807871962,
+              -33.10865091167719
+            ],
+            [
+              -71.56420807871962,
+              -33.10625091167719
+            ],
+            [
+              -71.56660807871961,
+              -33.10625091167719
+            ],
+            [
+              -71.56660807871961,
+              -33.10865091167719
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "shelter",
+        "name": "Quake shelter 4",
+        "residents": 0,
+        "built_m2": 900,
+        "height_m": 12,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-091",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.55052580234728,
+              -33.135286382950476
+            ],
+            [
+              -71.54812580234729,
+              -33.135286382950476
+            ],
+            [
+              -71.54812580234729,
+              -33.13288638295048
+            ],
+            [
+              -71.55052580234728,
+              -33.13288638295048
+            ],
+            [
+              -71.55052580234728,
+              -33.135286382950476
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "shelter",
+        "name": "Quake shelter 5",
+        "residents": 0,
+        "built_m2": 900,
+        "height_m": 12,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-092",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.6253832509791,
+              -33.043406442211484
+            ],
+            [
+              -71.6229832509791,
+              -33.043406442211484
+            ],
+            [
+              -71.6229832509791,
+              -33.04100644221149
+            ],
+            [
+              -71.6253832509791,
+              -33.04100644221149
+            ],
+            [
+              -71.6253832509791,
+              -33.043406442211484
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "shelter",
+        "name": "Quake shelter 6",
+        "residents": 0,
+        "built_m2": 900,
+        "height_m": 12,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-093",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.56651013071965,
+              -33.11148136660354
+            ],
+            [
+              -71.56411013071965,
+              -33.11148136660354
+            ],
+            [
+              -71.56411013071965,
+              -33.10908136660355
+            ],
+            [
+              -71.56651013071965,
+              -33.10908136660355
+            ],
+            [
+              -71.56651013071965,
+              -33.11148136660354
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "shelter",
+        "name": "Quake shelter 7",
+        "residents": 0,
+        "built_m2": 900,
+        "height_m": 12,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-094",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.5546745431997,
+              -33.129176525481185
+            ],
+            [
+              -71.5522745431997,
+              -33.129176525481185
+            ],
+            [
+              -71.5522745431997,
+              -33.12677652548119
+            ],
+            [
+              -71.5546745431997,
+              -33.12677652548119
+            ],
+            [
+              -71.5546745431997,
+              -33.129176525481185
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "shelter",
+        "name": "Quake shelter 8",
+        "residents": 0,
+        "built_m2": 900,
+        "height_m": 12,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-095",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.56576446115297,
+              -33.11188134300535
+            ],
+            [
+              -71.56396446115296,
+              -33.11188134300535
+            ],
+            [
+              -71.56396446115296,
+              -33.11008134300535
+            ],
+            [
+              -71.56576446115297,
+              -33.11008134300535
+            ],
+            [
+              -71.56576446115297,
+              -33.11188134300535
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "solar",
+        "name": "Rooftop solar 1",
+        "residents": 0,
+        "built_m2": 850,
+        "height_m": 4,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {
+          "solar_pvout_mean": 4.59
+        },
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-096",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.54702918301219,
+              -33.1304022486743
+            ],
+            [
+              -71.54522918301218,
+              -33.1304022486743
+            ],
+            [
+              -71.54522918301218,
+              -33.1286022486743
+            ],
+            [
+              -71.54702918301219,
+              -33.1286022486743
+            ],
+            [
+              -71.54702918301219,
+              -33.1304022486743
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "solar",
+        "name": "Rooftop solar 2",
+        "residents": 0,
+        "built_m2": 850,
+        "height_m": 4,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {
+          "solar_pvout_mean": 4.59
+        },
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-097",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.63378553911984,
+              -33.03870994172377
+            ],
+            [
+              -71.63198553911984,
+              -33.03870994172377
+            ],
+            [
+              -71.63198553911984,
+              -33.03690994172377
+            ],
+            [
+              -71.63378553911984,
+              -33.03690994172377
+            ],
+            [
+              -71.63378553911984,
+              -33.03870994172377
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "solar",
+        "name": "Rooftop solar 3",
+        "residents": 0,
+        "built_m2": 850,
+        "height_m": 4,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {
+          "solar_pvout_mean": 4.59
+        },
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-098",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.56886503158995,
+              -33.110220499252506
+            ],
+            [
+              -71.56706503158995,
+              -33.110220499252506
+            ],
+            [
+              -71.56706503158995,
+              -33.1084204992525
+            ],
+            [
+              -71.56886503158995,
+              -33.1084204992525
+            ],
+            [
+              -71.56886503158995,
+              -33.110220499252506
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "solar",
+        "name": "Rooftop solar 4",
+        "residents": 0,
+        "built_m2": 850,
+        "height_m": 4,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {
+          "solar_pvout_mean": 4.59
+        },
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-099",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.54646257915401,
+              -33.13028872702798
+            ],
+            [
+              -71.54466257915401,
+              -33.13028872702798
+            ],
+            [
+              -71.54466257915401,
+              -33.12848872702798
+            ],
+            [
+              -71.54646257915401,
+              -33.12848872702798
+            ],
+            [
+              -71.54646257915401,
+              -33.13028872702798
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "solar",
+        "name": "Rooftop solar 5",
+        "residents": 0,
+        "built_m2": 850,
+        "height_m": 4,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {
+          "solar_pvout_mean": 4.59
+        },
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-100",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.63022750786554,
+              -33.035757362108754
+            ],
+            [
+              -71.62842750786554,
+              -33.035757362108754
+            ],
+            [
+              -71.62842750786554,
+              -33.03395736210875
+            ],
+            [
+              -71.63022750786554,
+              -33.03395736210875
+            ],
+            [
+              -71.63022750786554,
+              -33.035757362108754
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "solar",
+        "name": "Rooftop solar 6",
+        "residents": 0,
+        "built_m2": 850,
+        "height_m": 4,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {
+          "solar_pvout_mean": 4.59
+        },
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-101",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.567436837044,
+              -33.11135339091761
+            ],
+            [
+              -71.565636837044,
+              -33.11135339091761
+            ],
+            [
+              -71.565636837044,
+              -33.109553390917604
+            ],
+            [
+              -71.567436837044,
+              -33.109553390917604
+            ],
+            [
+              -71.567436837044,
+              -33.11135339091761
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "solar",
+        "name": "Rooftop solar 7",
+        "residents": 0,
+        "built_m2": 850,
+        "height_m": 4,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {
+          "solar_pvout_mean": 4.59
+        },
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-102",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.55106047423571,
+              -33.136650715789685
+            ],
+            [
+              -71.54926047423571,
+              -33.136650715789685
+            ],
+            [
+              -71.54926047423571,
+              -33.13485071578968
+            ],
+            [
+              -71.55106047423571,
+              -33.13485071578968
+            ],
+            [
+              -71.55106047423571,
+              -33.136650715789685
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "solar",
+        "name": "Rooftop solar 8",
+        "residents": 0,
+        "built_m2": 850,
+        "height_m": 4,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {
+          "solar_pvout_mean": 4.59
+        },
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-103",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.60447050883327,
+              -33.078828680377065
+            ],
+            [
+              -71.60327050883326,
+              -33.078828680377065
+            ],
+            [
+              -71.60327050883326,
+              -33.07762868037707
+            ],
+            [
+              -71.60447050883327,
+              -33.07762868037707
+            ],
+            [
+              -71.60447050883327,
+              -33.078828680377065
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "wind",
+        "name": "Ridge turbine 1",
+        "residents": 0,
+        "built_m2": 0,
+        "height_m": 60,
+        "hazards": {
+          "landslide": true,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {
+          "wind_speed_100m_mean": 5.86
+        },
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-104",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.60492133646291,
+              -33.0712268608032
+            ],
+            [
+              -71.6037213364629,
+              -33.0712268608032
+            ],
+            [
+              -71.6037213364629,
+              -33.0700268608032
+            ],
+            [
+              -71.60492133646291,
+              -33.0700268608032
+            ],
+            [
+              -71.60492133646291,
+              -33.0712268608032
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "wind",
+        "name": "Ridge turbine 2",
+        "residents": 0,
+        "built_m2": 0,
+        "height_m": 60,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {
+          "wind_speed_100m_mean": 5.86
+        },
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-105",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.59766356405606,
+              -33.07455572626366
+            ],
+            [
+              -71.59646356405605,
+              -33.07455572626366
+            ],
+            [
+              -71.59646356405605,
+              -33.073355726263664
+            ],
+            [
+              -71.59766356405606,
+              -33.073355726263664
+            ],
+            [
+              -71.59766356405606,
+              -33.07455572626366
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "wind",
+        "name": "Ridge turbine 3",
+        "residents": 0,
+        "built_m2": 0,
+        "height_m": 60,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {
+          "wind_speed_100m_mean": 5.86
+        },
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-106",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.59658037665709,
+              -33.07370937318271
+            ],
+            [
+              -71.59538037665708,
+              -33.07370937318271
+            ],
+            [
+              -71.59538037665708,
+              -33.07250937318271
+            ],
+            [
+              -71.59658037665709,
+              -33.07250937318271
+            ],
+            [
+              -71.59658037665709,
+              -33.07370937318271
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "wind",
+        "name": "Ridge turbine 4",
+        "residents": 0,
+        "built_m2": 0,
+        "height_m": 60,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {
+          "wind_speed_100m_mean": 5.86
+        },
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-107",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.5692,
+              -33.1128
+            ],
+            [
+              -71.5668,
+              -33.1128
+            ],
+            [
+              -71.5668,
+              -33.111200000000004
+            ],
+            [
+              -71.5692,
+              -33.111200000000004
+            ],
+            [
+              -71.5692,
+              -33.1128
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "transit",
+        "name": "Tram stop 1",
+        "residents": 0,
+        "built_m2": 0,
+        "height_m": 2,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-108",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.5912,
+              -33.0908
+            ],
+            [
+              -71.5888,
+              -33.0908
+            ],
+            [
+              -71.5888,
+              -33.089200000000005
+            ],
+            [
+              -71.5912,
+              -33.089200000000005
+            ],
+            [
+              -71.5912,
+              -33.0908
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "transit",
+        "name": "Tram stop 2",
+        "residents": 0,
+        "built_m2": 0,
+        "height_m": 2,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": true,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-109",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.61319999999999,
+              -33.062799999999996
+            ],
+            [
+              -71.6108,
+              -33.062799999999996
+            ],
+            [
+              -71.6108,
+              -33.0612
+            ],
+            [
+              -71.61319999999999,
+              -33.0612
+            ],
+            [
+              -71.61319999999999,
+              -33.062799999999996
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "transit",
+        "name": "Tram stop 3",
+        "residents": 0,
+        "built_m2": 0,
+        "height_m": 2,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "synth-110",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -71.6292,
+              -33.0458
+            ],
+            [
+              -71.6268,
+              -33.0458
+            ],
+            [
+              -71.6268,
+              -33.044200000000004
+            ],
+            [
+              -71.6292,
+              -33.044200000000004
+            ],
+            [
+              -71.6292,
+              -33.0458
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "transit",
+        "name": "Tram stop 4",
+        "residents": 0,
+        "built_m2": 0,
+        "height_m": 2,
+        "hazards": {
+          "landslide": false,
+          "wildfire": false,
+          "flood_river": false,
+          "flood_coast": false,
+          "liquefaction": false,
+          "quake_pga": true,
+          "hot_days": false
+        },
+        "numbers": {},
+        "receipts": [
+          "SYNTHETIC-DEMO"
+        ],
+        "synthetic": true
+      }
+    }
+  ]
+}
