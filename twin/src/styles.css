@@ -469,3 +469,6 @@ body,
 .chronicler { position: absolute; left: 204px; right: 314px; bottom: 14px; padding: 9px 14px; font-size: 13px; z-index: 5; }
 .chronicler .src { display: block; font-size: 10px; opacity: .5; margin-top: 3px; }
 .app.earth .topbar, .app.earth .dash { border-color: rgba(244,63,94,.6); box-shadow: 0 0 30px rgba(244,63,94,.25); }
+
+.curve { display: block; margin: 4px 0; }
+.bulletin { white-space: pre-wrap; font-family: ui-monospace, monospace; font-size: 10.5px; line-height: 1.45; background: rgba(148,163,184,.06); border-radius: 8px; padding: 8px; max-height: 220px; overflow: auto; margin: 0; }

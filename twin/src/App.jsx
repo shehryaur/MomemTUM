@@ -13,6 +13,44 @@ function short(text, n = 110) {
   return text.length > n ? `${text.slice(0, n - 1)}…` : text
 }
 
+const CURVE_COLORS = { engineer: '#f59e0b', gardener: '#4ade80', neighbour: '#c084fc', planner: '#38bdf8', hybrid: '#f8fafc' }
+
+function Curve({ runData, phases, today, current }) {
+  const W = 260
+  const H = 110
+  const pad = 22
+  const base = (today?.landslide ?? 0) + (today?.wildfire ?? 0)
+  const series = {}
+  for (const m of ['engineer', 'gardener', 'neighbour', 'planner', 'hybrid']) {
+    const pts = [[0, base]]
+    for (const k of phases) {
+      const a = runData?.[k]?.[m]?.scoreboard?.after
+      if (a) pts.push([Number(k), (a.landslide ?? 0) + (a.wildfire ?? 0)])
+    }
+    if (pts.length > 1) series[m] = pts
+  }
+  const maxX = Math.max(...phases.map(Number))
+  const x = (v) => pad + (v / maxX) * (W - pad - 6)
+  const y = (v) => 6 + (1 - v / (base || 1)) * (H - pad - 6)
+  return (
+    <svg width={W} height={H} className="curve">
+      {[0, 0.5, 1].map((f) => (
+        <g key={f}>
+          <line x1={pad} x2={W - 6} y1={y(base * f)} y2={y(base * f)} stroke="rgba(148,163,184,.15)" />
+          <text x={2} y={y(base * f) + 3} fontSize="8" fill="#94a3b8">{Math.round((base * f) / 1000)}k</text>
+        </g>
+      ))}
+      {phases.map((k) => (
+        <text key={k} x={x(Number(k)) - 3} y={H - 6} fontSize="8" fill={k === current ? '#e2e8f0' : '#64748b'}>{k}</text>
+      ))}
+      {Object.entries(series).map(([m, pts]) => (
+        <polyline key={m} fill="none" stroke={CURVE_COLORS[m]} strokeWidth={m === 'hybrid' ? 2.5 : 1.5}
+          strokeDasharray={m === 'hybrid' ? '' : '3 2'} points={pts.map(([a, b]) => `${x(a)},${y(b)}`).join(' ')} />
+      ))}
+    </svg>
+  )
+}
+
 export default function App() {
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
@@ -161,6 +199,20 @@ export default function App() {
             {view.ideas?.slice(0, 2).map((idea, i) => (
               <p key={i} className="idea">“{short(idea.text)}”</p>
             ))}
+          </>
+        )}
+
+        {phases.length > 1 && (
+          <>
+            <h3>Learning curve · landslide + wildfire</h3>
+            <Curve runData={data.runs[run]} phases={phases} today={today?.today} current={phase} />
+          </>
+        )}
+
+        {data.runs[run]?.bulletins?.[phase] && (
+          <>
+            <h3>Council · phase {phase}</h3>
+            <pre className="bulletin">{data.runs[run].bulletins[phase]}</pre>
           </>
         )}
 
