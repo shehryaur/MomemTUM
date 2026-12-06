@@ -23,6 +23,5 @@
  "1080": "not a data claim: CameraHud compass tick span (three turns of ticks), a layout number",
  "6000": "not a data claim: TwinMap loading veil cap, 6,000 ms",
  "100000": "not a data claim: SplatGallery byte-size threshold for detecting a missing splat page (100 kB)",
- "89.0": "computed: scripts/readme_results.py from runs/final/adopted_scoreboard.json (percent of residents within 500 m of a shelter)",
- "1.24": "computed: mayors/playbook.py, runs/final/playbook.json rule near_moves, exposure cut per person moved with the rule (1.2386-1.2393, rounded)"
+ "89.0": "computed: scripts/readme_results.py from runs/final/adopted_scoreboard.json (percent of residents within 500 m of a shelter)"
 }

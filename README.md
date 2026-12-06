@@ -1,13 +1,8 @@
-<p align="center">
-  <img src="docs/readme/hero.jpg" alt="Valparaíso: Four Mayors vs the Earth. Earth's turn, wildfire worst case, in the 3D twin" width="100%">
-</p>
+# Valparaíso: Four Mayors vs the Earth
 
-<h1 align="center">Valparaíso: Four Mayors vs the Earth</h1>
+*Build Hard or Die Trying: Utopia vs the Earth* (PangeAI · TUM.ai MomenTUM, San Francisco).
 
-<p align="center">
-  <b>Four AI mayors redesign a real city of 264,210 people to survive every worst-case hazard. Then the Earth hits back.</b><br>
-  <i>Build Hard or Die Trying: Utopia vs the Earth</i> · PangeAI × TUM.ai MomenTUM, San Francisco · Team <b>Pangetir</b>
-</p>
+**Live twin:** https://momentum-valparaiso-twin.vercel.app · **Plan in PangeAI:** save_shapes ref `bd55b2ca53a2f0f0` · **Film:** `demo/film/pangetir_film_v3.mp4` · **Hand-in index:** [Hand-in](#hand-in)
 
 <p align="center">
   <a href="https://momentum-valparaiso-twin.vercel.app"><img alt="Live 3D twin" src="https://img.shields.io/badge/Live_3D_twin-open-5fd3a0?style=for-the-badge"></a>
@@ -16,23 +11,17 @@
   <img alt="PangeAI plan ref" src="https://img.shields.io/badge/PangeAI_plan-bd55b2ca53a2f0f0-1f3530?style=for-the-badge">
 </p>
 
-<p align="center">
-  <a href="#at-a-glance">At a glance</a> ·
-  <a href="#see-it">See it</a> ·
-  <a href="#run-it-locally-best-for-the-gaussian-splats">Run it locally</a> ·
-  <a href="#the-four-mayors">The four mayors</a> ·
-  <a href="#creative-solutions-and-why">Creative solutions</a> ·
-  <a href="#how-the-city-adapts">How the city adapts</a> ·
-  <a href="#results">Results</a> ·
-  <a href="#hand-in">Hand-in</a>
-</p>
-
 > [!TIP]
-> **Gaussian splats run best locally.** The drone splats (the *Drone 3D* view) are heavy to stream and render. For the smoothest flythrough, clone the repo and run the twin on your own machine instead of the Vercel link:
+> **Best way to see it: run the twin on your own machine.** The Gaussian-splat drone views (**Drone 3D**) stream heavy 3D data. They load faster and play smoother locally than on the public Vercel link.
+>
 > ```bash
-> cd twin && npm install && npm run dev   # then open the local address it prints
+> cd twin && npm install && npm run dev
 > ```
-> Splats in the 3D city need a Cesium ion token in `twin/.env.local` (`VITE_CESIUM_ION_TOKEN=...`); an ArcGIS key (`VITE_ARCGIS_KEY`) adds terrain and Esri imagery. Without keys the twin still runs on keyless imagery. Details: [Run it locally](#run-it-locally-best-for-the-gaussian-splats).
+>
+> Then open the address Vite prints. No key needed. The live link still works for a quick look.
+
+<p align="center"><img src="docs/img/hero-earths-turn.jpg" alt="Earth's turn: the worst-case wildfire sweeps the twin" width="100%"></p>
+<p align="center"><sub><b>Earth's turn.</b> One button plays every worst case on the city: here, the wildfire. Effects are drawn on PangeAI's hazard zones.</sub></p>
 
 ## At a glance
 
@@ -47,83 +36,6 @@
 | Residents within 500 m of a shelter · 600 m of a tram stop | | **89.0%** · **100%** |
 
 The **hybrid council** wins **6 of 8** cells of the judges' Hazard-proof rubric (4 hazards × people and buildings); next best, the Planner, wins 2. Every number comes from a PangeAI call (`data/ledger/`, `data/raw/replies/`) or a committed script step on one; anything else is labelled *assumption*. Full tables: [Results](#results).
-
-## See it
-
-<table>
-  <tr>
-    <td width="50%"><img src="docs/readme/1-hillside-homes-splat.jpg" alt="Drone Gaussian splat of hillside homes"><br><b>Drone splats.</b> Real drone footage of Valparaíso's cerros turned into Gaussian splats (splatfacto-big, 30,000 iterations on rented A100s; 6 splats).</td>
-    <td width="50%"><img src="docs/readme/2-wildfire-solutions.jpg" alt="Wildfire solutions panel in the twin"><br><b>How we fight it.</b> Pick a hazard and see each measure, the mayor who owns it and whether it is in the plan.</td>
-  </tr>
-  <tr>
-    <td><img src="docs/readme/3-simulation.jpg" alt="Step simulation in the twin"><br><b>18 terms, 2026 → 2098.</b> Replay four sandbox worlds and the hybrid, one four-year mayoral term per step.</td>
-    <td><img src="docs/readme/4-earths-turn.jpg" alt="Earth's turn: wildfire worst case"><br><b>Earth's turn.</b> One button unleashes every worst case on the adopted city.</td>
-  </tr>
-  <tr>
-    <td><img src="docs/readme/5-drone-splat.jpg" alt="Drone splat standing in the 3D city"><br><b>Splats in the city.</b> The six splats stand at their drone spots inside the 3D twin (placement set by hand: assumption).</td>
-    <td><img src="docs/readme/6-unet-finds.jpg" alt="U-Net finds on satellite imagery"><br><b>Our own model (bonus).</b> A U-Net trained on Modal GPUs finds buildings and parks in harm's way; picks are re-checked with PangeAI.</td>
-  </tr>
-</table>
-
-## Run it locally (best for the Gaussian splats)
-
-```bash
-git clone https://github.com/shehryaur/MomemTUM && cd MomemTUM/twin
-npm install
-npm run dev            # open the local address it prints
-```
-
-- **Why local:** Gaussian splats are drawn splat by splat on your GPU every frame. Running the dev server on your own machine (Chrome, a laptop with a decent GPU) gives the smoothest *Drone 3D* view; the hosted link works but can stutter there.
-- **Keys (optional), in `twin/.env.local`:** `VITE_CESIUM_ION_TOKEN` shows the splats inside the 3D city; `VITE_ARCGIS_KEY` adds terrain and Esri imagery. With no keys the twin runs on keyless imagery and the splat gallery keeps its own viewer.
-- **Static build:** `npm run build` writes `twin/dist`. Rebuild the layers from the data with `python3 twin/scripts/build_layers.py`.
-
-## The four mayors
-
-<p align="center"><img src="docs/readme/slide-mayors.jpg" alt="Four AI mayors built from 19 policy documents" width="100%"></p>
-
-Each mayor is the same model with a different brief, built from **19 real policy and planning documents** (World Bank, UN, IUCN, Chile) into **37 decision rules**, each tied to a clause in its source (`docs/PERSONAS.md`).
-
-| Mayor | Rules | Grounded in | Instinct |
-|---|---:|---|---|
-| **Engineer** | 9 | World Bank *Lifelines*, NIBS *Mitigation Saves*, UN Sendai, Chile DS 61 + NCh433 | codes, retrofit, lifelines |
-| **Gardener** | 10 | IUCN NbS Global Standard, CONAF wildfire manual, Valparaíso 2014 fire plan, IPCC AR6 | nature-based defences |
-| **Neighbour** | 9 | UN Sendai, UNDRR MCR2030, IFRC community resilience | warnings, drills, shelters, consent |
-| **Planner** | 9 | Chile PNDU 2014, UN New Urban Agenda, OECD Urban Principles, Leipzig Charter | where the city grows |
-
-**Learning by reward, term by term:** mayor proposes → a solver builds it → PangeAI scores it (the reward) → each mayor reflects: keep · borrow · drop → next term, ×18. It is a reinforcement-style loop in the prompt (OPRO + Reflexion + Delphi rounds; `docs/LEARNING-LOOP.md`). All **144** mayor replies are recorded and replay byte for byte (`mayors/replies/`).
-
-## Creative solutions, and why
-
-<p align="center"><img src="docs/readme/slide-solutions.jpg" alt="36 measures across 6 hazards" width="100%"></p>
-
-**36 measures across 6 hazards: 20 in the adopted plan, 16 new ideas** (`twin/src/hazardFixes.js`). The rule of thumb: **nature first where people can leave, engineering where people stay.** A few favourites:
-
-- **Native fire belts** (Gardener, in plan): fire-resistant native plants replace pine and eucalyptus at the urban edge, so fire has less to burn.
-- **Rewild what we vacate** (Planner, in plan): the 189 vacated hillside tiles go back to native forest, not new building.
-- **Living shoreline** (Gardener, in plan): 5 dune, wetland and promenade measures in front of homes that stay.
-- **Seismic retrofit** (Engineer, in plan): moving people can't lower a quake, so homes are strengthened to Chilean code.
-- **Vertical evacuation towers** (Neighbour, idea): raised decks on the flat port strip, where there is no hill to run to.
-- **Wind-catcher towers** (Engineer, idea): roof scoops push breezes through homes, cooling without electricity.
-
-## How the city adapts
-
-<p align="center"><img src="docs/readme/slide-adapts.jpg" alt="The city tests its own rules" width="100%"></p>
-
-The run writes a **resilience playbook** of *if this, then that* rules and tests each one: 60 sandbox steps over 3 seeds, with and without the rule, scored by exposure cut per person moved (`runs/final/playbook.json`). Rules that pay are kept (**weight landslide above wildfire** where both threaten: 1.55–1.69 vs 1.33–1.37); rules that don't are dropped (**halve the distance cap**: 1.22–1.24 vs 1.45–1.46); untested ones say so (**rewild vacated tiles**: on by design, an assumption).
-
-## The method in one paragraph
-
-> [!TIP]
-> **Best way to see it: run the twin on your own machine.** The Gaussian-splat drone views (**Drone 3D**) stream heavy 3D data. They load faster and play smoother locally than on the public Vercel link.
->
-> ```bash
-> cd twin && npm install && npm run dev
-> ```
->
-> Then open the address Vite prints. No key needed. The live link still works for a quick look.
-
-<p align="center"><img src="docs/img/hero-earths-turn.jpg" alt="Earth's turn: the worst-case wildfire sweeps the twin" width="100%"></p>
-<p align="center"><sub><b>Earth's turn.</b> One button plays every worst case on the city: here, the wildfire. Effects are drawn on PangeAI's hazard zones.</sub></p>
 
 ### What you'll see
 
