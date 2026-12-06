@@ -28,21 +28,21 @@ Run `final` (5 phases; regenerate with `python3 scripts/readme_results.py`).
 
 | Hazard (worst case) | Today | 2050, adopted plan | Change |
 |---|---|---|---|
-| Landslide | 140,661 | 56,973 | -59% |
-| Wildfire | 193,447 | 45,742 | -76% |
-| River flood | 102 | 72 | -29% |
-| Coastal flood | 316 | 267 | -16% |
-| Earthquake (scored through liquefaction) | 0 | pending re-score | – |
+| Landslide | 140,661 | 13,697 | -90% |
+| Wildfire | 193,447 | 3,697 | -98% |
+| River flood | 102 | 2 | -98% |
+| Coastal flood | 316 | 114 | -64% |
+| Earthquake (scored through liquefaction) | 0 | 0 | kept at 0 |
 
-People moved by 2050: **149,175**, all rehoused inside the city on safe land.
+People moved by 2050: **219,845**, all rehoused inside the city on safe land.
 
 | Phase | Adopted (§7 winner) | Moved (cumulative) | Landslide | Wildfire |
 |---|---|---|---|---|
-| 1 | gardener | 43,969 | 107,607 | 149,478 |
-| 2 | gardener | 87,938 | 71,665 | 106,665 |
-| 3 | gardener | 131,907 | 60,604 | 62,714 |
-| 4 | gardener | 149,175 | 56,973 | 45,742 |
-| 5 | engineer | 149,175 | 56,973 | 45,742 |
+| 1 | gardener | 43,969 | 96,687 | 149,474 |
+| 2 | planner | 87,938 | 58,306 | 106,937 |
+| 3 | engineer | 131,907 | 34,106 | 63,725 |
+| 4 | gardener | 175,876 | 15,446 | 39,411 |
+| 5 | engineer | 219,845 | 13,697 | 3,697 |
 <!-- results:end -->
 
 ## How it works

@@ -2,8 +2,11 @@
 
 For every (seed, phase, mayor) step: gain = exposure cut added this phase per person moved this
 phase (cumulative mayor plan minus the adopted plan of the phase before; all from scoreboards).
-A tactic is a strategy setting. A rule is "tested" only if, in every seed, steps with the tactic
-beat steps without it (or lose in every seed: then the rule says avoid). Numbers are copied from
+A tactic is a strategy setting; mayors/council.flip_tactic flips one per mayor per phase (seeded,
+recorded) so both arms exist. A rule is "tested" when both arms appear in every seed; the verdict
+is do / avoid when the sign agrees in every seed, else mixed. The metric only sees exposure per
+person moved, so tactics that change no move (transit) can differ only through which steps got
+flipped: read those verdicts as no evidence of benefit, not as harm. Numbers are copied from
 the scoreboards; text is templated here, never written by an LLM.
 
     python -m mayors.playbook --run final
@@ -17,6 +20,7 @@ from pathlib import Path
 
 from engine import MOVABLE_HAZARDS
 from engine.io import read_json, write_json
+from mayors.strategy import RANGES
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -68,8 +72,8 @@ def build(run_id: str) -> dict:
     med_d = statistics.median(s["strategy"]["distance_cap_km"] for s in st)
     med_rho = statistics.median(s["strategy"]["density_cap"] for s in st)
     tests = dict(TACTICS)
-    tests["near_moves"] = (*TACTICS["near_moves"][:2],
-                           lambda s: s["distance_cap_km"] <= med_d)
+    tests["near_moves"] = (TACTICS["near_moves"][0], "halve the distance cap from its maximum",
+                           lambda s: s["distance_cap_km"] < RANGES["distance_cap_km"][1])
     tests["dense"] = (*TACTICS["dense"][:2], lambda s: s["density_cap"] > med_rho)
     rules = []
     for name, (trigger, action, has) in tests.items():
@@ -82,8 +86,13 @@ def build(run_id: str) -> dict:
                                   "without": round(statistics.mean(off), 4),
                                   "n_without": len(off)}
         signs = {v["with"] > v["without"] for v in per_seed.values()}
-        tested = len(per_seed) == len({s["seed"] for s in st}) and len(signs) == 1
-        verdict = ("do" if signs == {True} else "avoid") if tested else "untested"
+        tested = len(per_seed) == len({s["seed"] for s in st})
+        if name == "rewild_vacated":
+            verdict = "fixed on (design assumption, not tested)"
+        elif not tested:
+            verdict = "untested"
+        else:
+            verdict = ("do" if signs == {True} else "avoid") if len(signs) == 1 else "mixed"
         rules.append({"id": name, "trigger": trigger, "action": action, "verdict": verdict,
                       "tested": tested,
                       "evidence": {"metric": "exposure cut per person moved, per phase step",

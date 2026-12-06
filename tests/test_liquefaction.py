@@ -14,7 +14,6 @@ TILES = {t["id"]: t for t in TILES_DOC["tiles"]}
 EXCLUDED = {e["id"]: e for e in TILES_DOC.get("excluded_destinations", [])}
 CITY = json.loads((ROOT / "data/raw/replies/533b3725f338e2f4.json").read_text())
 ROOFTOP = {"rooftop_solar"}  # on existing roofs; takes no land
-STALE = {"final", "final_s1", "final_s2"}  # recorded before D5-r180-c315 was excluded; re-record pending
 
 
 def liq_share(tile_id: str) -> float:
@@ -45,9 +44,7 @@ def _plans():
         run = Path(path).parent.name
         if run == "smoke":
             continue
-        marks = [pytest.mark.xfail(reason="re-record pending after liquefaction fix", strict=False)] \
-            if run in STALE else []
-        yield pytest.param(path, marks=marks, id=f"{run}/{Path(path).name}")
+        yield pytest.param(path, id=f"{run}/{Path(path).name}")
 
 
 @pytest.mark.parametrize("path", list(_plans()))

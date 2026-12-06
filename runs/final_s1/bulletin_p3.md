@@ -1,27 +1,28 @@
 PHASE 3
 
 CITY DID
-  moved out of Almendral, Bosque Inglés, Campamento Violeta Parra +18  (engineer)
-  moved out of Barrio O'Higgins, Cerro Bellavista, Cerro La Cruz +5  (gardener)
-  rewilded 29 tiles
-  built 86 shelter
+  moved out of Almendral, Alto del Puerto, Barrio O'Higgins +29  (engineer)
+  moved out of Centro Cívico Valparaíso, Cerro Bellavista, Cerro Colorado +8  (gardener)
+  moved out of Andorra, Bosque Inglés, Cerro La Cruz +22  (planner)
+  rewilded 82 tiles
+  built 70 shelter
 
 CHANGED
-  Landslide     140,661 → 44,056  (-96,605)
-  Wildfire      193,447 → 70,064  (-123,383)
-  River flood   102 → 102  (0)
-  Coastal flood 316 → 313  (-3)
+  Landslide     140,661 → 34,106  (-106,555)
+  Wildfire      193,447 → 63,724  (-129,723)
+  River flood   102 → 82  (-20)
+  Coastal flood 316 → 217  (-99)
   Earthquake    unchanged (whole city in zone)
   People moved  131,907
 
 SCORES
-  engineer   cut 219,991 · moved 131,907
-  gardener   cut 205,786 · moved 131,907
-  neighbour  cut 202,055 · moved 130,812
-  planner    cut 202,410 · moved 131,038
+  engineer   cut 236,397 · moved 131,907
+  gardener   cut 236,397 · moved 131,907
+  neighbour  cut 215,273 · moved 131,907
+  planner    cut 236,051 · moved 131,858
 
 LEARNED
-  engineer   Moving people out of tiles with both landslide and wildfire exposure cut the most risk per person moved, so keep both weights at the top; Higher density with transit lets us move more people inside the land budget, so the land saved can stay green; River and coastal flood exposure did not change by moving people, so warning, drainage and lifelines must carry it
-  gardener   Weighting landslide and wildfire equally on dual-hazard cerros gives a double cut per person moved; High density leaves most of the land budget unused, so rewilding and reserving green land cost nothing; Coastal and river flood counts stay small and unchanged; warning, shoreline and lifelines must carry them
-  neighbour  Equal landslide and wildfire weights with the floor on clear whole dual-hazard cerros together, which keeps neighbours side by side; A tight distance cap and low density left safe land unused, so a modest widening still keeps moves short; Flood exposure is small; warning, drainage, shoreline and shelters protect those homes in place
-  planner    Hillside tiles with both landslide and wildfire exposure give the most safety per person moved, so weight those two hazards above the flood hazards; River and coastal flood counts are small, so warning, shoreline and drainage measures should carry them while people stay at home; A tight distance cap and low land use held back nearby dense infill, so loosen both a little while staying inside each part of the city
+  engineer   Equal top weights on landslide and wildfire matched the best cut per person moved, so the overlap targeting works; The remaining risk sits on the same cerros carrying both hazards, so the full relocation budget should go there first; A compact density cap used less land than opened, so land can be held back for green and future phases
+  gardener   Using the full relocation budget on two-hazard tiles gives the largest cut per person moved; Wildfire and landslide overlap on the same cerros, so equal top weights on both pay off; High density let the full budget be housed on less land than the cap allowed
+  neighbour  Moving whole two-hazard hillside communities a short distance cut exposure as much as any mayor, without scattering neighbours; Remaining exposure sits on cerros that carry both landslide and wildfire, so equal top weights on the overlap give the most cut per person moved; Less land at higher density still houses whole communities together, so no sprawl is needed
+  planner    Equal top weights on landslide and wildfire target the overlap tiles and give the largest cut per person moved; Compact infill with high density houses a full relocation budget on far less land than the budget allows; Flood exposure stays small, so warning, drainage and shoreline measures should hold it, not relocation

@@ -1,27 +1,28 @@
 PHASE 4
 
 CITY DID
-  moved out of Almendral, Alto del Puerto, Andorra +82  (engineer)
-  moved out of Barrio O'Higgins, Cerro Bellavista, Cerro La Cruz +5  (gardener)
-  rewilded 160 tiles
-  built 106 shelter
+  moved out of Almendral, Alto del Puerto, Barrio O'Higgins +71  (engineer)
+  moved out of Centro Cívico Valparaíso, Cerro Bellavista, Cerro Colorado +8  (gardener)
+  moved out of Andorra, Bosque Inglés, Cerro La Cruz +22  (planner)
+  rewilded 148 tiles
+  built 91 shelter
 
 CHANGED
-  Landslide     140,661 → 36,839  (-103,822)
-  Wildfire      193,447 → 26,731  (-166,716)
-  River flood   102 → 72  (-30)
-  Coastal flood 316 → 267  (-49)
+  Landslide     140,661 → 15,433  (-125,228)
+  Wildfire      193,447 → 39,424  (-154,023)
+  River flood   102 → 2  (-100)
+  Coastal flood 316 → 130  (-186)
   Earthquake    unchanged (whole city in zone)
-  People moved  175,450
+  People moved  175,876
 
 SCORES
-  engineer   cut 270,617 · moved 175,450
-  gardener   cut 261,610 · moved 170,738
-  neighbour  cut 253,670 · moved 164,743
-  planner    cut 253,763 · moved 164,841
+  engineer   cut 279,537 · moved 175,876
+  gardener   cut 279,347 · moved 174,034
+  neighbour  cut 279,537 · moved 175,876
+  planner    cut 284,816 · moved 175,876
 
 LEARNED
-  engineer   Dual landslide and wildfire tiles still give the largest cut per person moved, so the floor and top weights stay; High density with transit fits the full relocation cap well inside the land budget and leaves the rest green; Flood counts do not move with relocation, so warning, quebrada drainage, shoreline and lifelines must carry them
-  gardener   Equal top weights on landslide and wildfire still cut the most risk per person on the dual-hazard cerros; The engineer's transit pairing let dense infill absorb more movers without opening extra land, which keeps green land whole; Flood counts barely change by moving people, so warning, shoreline, drainage and lifelines must carry them in place
-  neighbour  Equal landslide and wildfire weights with the floor on clear whole dual-hazard cerros together and keep neighbours side by side; Moderate density with transit moves whole communities inside the land budget and keeps moves short; Flood exposure stays small; warning, drainage, shoreline and nearby shelters protect those homes in place
-  planner    Dual landslide and wildfire cerros still give the most cut per person moved, so keep those two weights at the top; Higher density with transit fits more people inside the land budget, so the unused land can stay green; Flood counts stay small and do not fall when people move, so warning, drainage, shoreline and lifelines must carry them in place
+  engineer   Equal top weights on landslide and wildfire keep giving the best cut per person moved, because both hazards sit on the same cerros; The remaining intolerable risk is on hillside tiles exposed to both hazards, so the full relocation budget goes there; A compact density cap houses the full budget on less land, which leaves land free for green space and later phases
+  gardener   The full relocation budget on two-hazard cerros still gives the largest cut per person moved; Equal top weights on wildfire and landslide target the overlap where nearly all remaining exposure sits; A high density cap houses the whole budget on far less land than the cap allows, so more green land is spared
+  neighbour  The remaining overlap of landslide and wildfire on the cerros is where each move cuts the most exposure; My short distance cap probably cost cut that other mayors gained, so a modest radius can keep communities whole and still reach enough land; Dense, compact rehousing keeps neighbours together and saves land for green
+  planner    Equal top weights on landslide and wildfire still target the two-hazard cerros that hold the remaining risk; High-density infill housed a full relocation budget on less land than the cap, so open only what is needed; Flood exposure is small and should be held by warning, drainage and shoreline works, not relocation

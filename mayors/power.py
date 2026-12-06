@@ -57,7 +57,7 @@ def power_up(plan: dict, tiles_doc: dict, root: Path = ROOT) -> dict:
     summary = power_summary(plan, tiles_doc)
     balance = close_gap(plan, summary)
     replies = [read_json(root / f"data/raw/replies/{c}.json") for c in receipt_ids(root)]
-    failures = apply_receipt(plan, replies)
+    failures = apply_receipt(plan, replies, tiles_doc)
     return {
         **summary,
         **balance,
