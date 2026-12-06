@@ -1,7 +1,16 @@
+# PangeAI receipts: ledger state (2026-12-06)
+
+- `data/ledger/*.jsonl` has one line per reply in `data/raw/replies/` (142 calls); each line has `raw_sha256` of its reply file and a `provenance` field.
+- `calls_valparaiso_utopia.jsonl` (99 lines): calls made in Ali's session, with args and reply copied from the session transcript by `tool_use_id` (the valparaiso-utopia ledger sync). It holds the tile reads behind `data/derived/tiles.json`, the boundary save_shapes `2440026fe10d2f34` (returned ref `b608a41a0eabef52`) and export_grid `098cd9df0c2cdf13` (its GeoTIFF is `data/raw/grids/grid_100m_ebe6f318.tif`).
+- Call ids are deterministic: the same args give the same call_id and reply (only the signed download URL changes). Re-called on 2026-12-06 with the logged args, all identical: `aabada0aa4173e52`, `533b3725f338e2f4`, `fb3dff302f27c355`, `1baff74fe3c8503e`, `1e4073596ff3191e` and the 7 export_features calls (their `calls.jsonl` lines have a `rechecks` entry). Every transcript copy of a reply here (195) parses equal to the saved file, signed URLs aside.
+- Lines carry `"verified": true|false`; `data/check_receipts.py` trusts only verified lines whose reply sha256 matches.
+- Unverified (`"verified": false`): the 9 shelter read_sites in `calls.jsonl` (no transcript; reply files re-shaped). Their site values equal the same tiles in verified reads, listed in `corroborated_by`.
+- `pending_building_height_100m.json` below is a pending reply with no call_id. The export later finished as `b16d0be7390a5ecb`.
+
 # PangeAI data job: status
 
 Run 2026-12-05, about 22:46–22:56 UTC. data_version `2026-12-02b` on every call. Boundary ref `ba7f5325a0e5a217` (mainland Valparaíso, 310.84 km², from `data/boundary/valparaiso_mainland_simplified.geojson`).
-Ledger: `data/ledger/calls.jsonl` (10 lines, one per finished call). Full replies: `data/raw/replies/<call_id>.json`.
+Ledger: `data/ledger/calls.jsonl` (this job wrote its first 10 lines, one per finished call). Full replies: `data/raw/replies/<call_id>.json`.
 Each downloaded file's sha256 starts with the 16-hex file ref PangeAI returned, so the downloads match the server's files.
 
 | # | Step | Status | call_id | File | Size (bytes) | Notes |
@@ -21,5 +30,5 @@ Each downloaded file's sha256 starts with the 16-hex file ref PangeAI returned, 
 No feature export was split into parts, since the area is 311 km², under the 2,500 km² cap.
 
 Other notes:
-- `data/raw/replies/0e0b075afe2c3603.json` (find_scenes) and `775ba171e1f9c9c9.json` (list_layers) were written by another process during this run. They are not part of this job and are not in the ledger.
+- `data/raw/replies/0e0b075afe2c3603.json` (find_scenes) and `775ba171e1f9c9c9.json` (list_layers) were written by another process during this run. They are not part of this job; they are logged in `data/ledger/calls_scenes.jsonl`.
 - Licences to cite: GHSL population licence is flagged "ambiguous"; GEM quake data is CC BY-NC-SA (non-commercial); the full list is in each reply's `sources`.

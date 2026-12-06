@@ -147,6 +147,11 @@
   "adopted": "planner",
   "people_moved": 219321
  },
+ "plan": {
+  "vacated": 192,
+  "placed": 64,
+  "flows": 243
+ },
  "boundary": {
   "source": "OSM relation 110808, islands dropped"
  }

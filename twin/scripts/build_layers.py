@@ -310,7 +310,7 @@ def measure_numbers(m: dict, tile: dict, hazards: list, walk_m: dict) -> list:
 
 def land_numbers(tile: dict) -> list:
     return (tile_residents(tile, "Residents who live here today")
-            + tile_field(tile, "biomass_t", "Biomass today", "t") + tile_field(tile, "green_ha", "Green area today", "ha"))
+            + tile_field(tile, "biomass_t", "Biomass carbon today", "t C") + tile_field(tile, "green_ha", "Green area today", "ha"))
 
 
 def build_projects(meta: dict) -> None:
@@ -366,10 +366,32 @@ def build_adoption(meta: dict) -> None:
     out["today_built"] = {**out["today_built"], "liquefaction": round(liq["built_m2_in_zone"])}
     out["after_built"] = {**out["after_built"], "liquefaction": 0}
     out["sources"] = {"today": CHECK_CITY, "today_built": CHECK_CITY, "after": "computed:scoring/adopt.py",
-                      "after_built": "computed:scoring/adopt.py", "people_moved": "computed:scoring/adopt.py"}
+                      "after_built": "computed:scoring/adopt.py", "people_moved": "computed:scoring/adopt.py",
+                      "power": "computed:mayors/power.py"}
     out["power"] = {k: sb[k] for k in POWER_KEYS if k in sb}
     (OUT / "adoption.json").write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     meta["adoption"] = {"adopted": adoption["adopted"], "people_moved": sb["people_moved"]}
+
+
+STOREY_M = 3.0  # assumption: storey height for drawing new homes
+
+
+def build_plan(meta: dict) -> None:
+    """The adopted plan for the Utopia view: vacated tiles, new homes (floors from the export), moves."""
+    plan = load("runs/final/adopted_plan.json")
+    homes = {f["properties"]["source_tile"]: f["properties"] for f in load("runs/final/plan_city.geojson")["features"]
+             if f["properties"].get("new_homes")}
+    placed = []
+    for p in plan["placed"]:
+        h = homes.get(p["tile"], {})
+        floors = h.get("floors")
+        placed.append({"tile": p["tile"], "residents": p["residents"], "floors": floors,
+                       "footprint_m2": h.get("new_footprint_m2"), "height_m": floors * STOREY_M if floors else None,
+                       "storey_m": STOREY_M, "source": "computed:scoring/export_plan.py"})
+    out = {"plan": "runs/final/adopted_plan.json", "vacated": plan["vacated"], "placed": placed,
+           "flows": [{"from": f["from"], "to": f["to"], "people": f["people"]} for f in plan["flows"]]}
+    (OUT / "plan.json").write_text(json.dumps(out, separators=(",", ":")), encoding="utf-8")
+    meta["plan"] = {"vacated": len(out["vacated"]), "placed": len(placed), "flows": len(out["flows"])}
 
 
 def main() -> None:
@@ -382,6 +404,7 @@ def main() -> None:
     build_finds(meta)
     build_projects(meta)
     build_adoption(meta)
+    build_plan(meta)
     b = load("data/boundary/valparaiso_mainland_osm.geojson")
     (OUT / "boundary.json").write_text(json.dumps(b, separators=(",", ":")), encoding="utf-8")
     meta["boundary"] = {"source": "OSM relation 110808, islands dropped"}

@@ -1,16 +1,21 @@
 {
  "read_sites": [
-  "03f1e73c25b8e715",
-  "349e50447b37813e",
-  "378b97ebf905f043",
-  "8a97d42e4b82e1ec",
-  "a46d4d78d0a91a02",
-  "bbd8aa9b51d8993b",
-  "ce604262e987911f",
-  "ce9948f295e44945",
-  "e229a02b7ebf5f5b",
-  "e43cb276bb69c240"
+  "0c65035c28c29376",
+  "0f6bf29c961a11a7",
+  "167dfd9c4e8ac972",
+  "181030b7ff4b6e6c",
+  "2a1d26a37c2f4653",
+  "387c358a0faba38c",
+  "5823715b45bef76b",
+  "60ecdd58313ef946",
+  "692f463f7ceff593",
+  "a48078f440fcec16",
+  "be1107ced1fec8f0",
+  "d0da373d78ee4d63",
+  "dd2837e81c3f72d8",
+  "e4d5e3ea611eb886",
+  "e229a02b7ebf5f5b"
  ],
  "note": "asset tiles not covered by power's shapes_ref a26625378c2002d4",
- "shelter_note": "73 shelter tiles, read_sites on Shehryar's PangeAI (boundary_ref ba7f5325a0e5a217, same mainland as b608a41a0eabef52 within 0.05%); all zone_share 0 for the 4 movable hazards, none outside the boundary"
+ "shelter_note": "The 72 shelter, wind and storage tiles once receipted by those calls are destination tiles; their receipts are the verified destination-tile read_sites behind data/derived/tiles.json (sites_ref c672ce131687a84b = the tile polygons the engine uses, boundary_ref b608a41a0eabef52). These replace 9 earlier shelter read_sites on Shehryar's PangeAI that had no transcript (superseded in data/ledger/calls.jsonl)."
 }

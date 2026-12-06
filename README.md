@@ -148,7 +148,7 @@ Every PangeAI call is logged with tool, full arguments, call_id and data version
 |---|---|
 | Code | this repo: `engine/`, `scoring/`, `mayors/`, `data/`, `twin/` |
 | Data | `data/derived/` (tiles, flood zones, buildings, power inputs), raw replies in `data/raw/replies/` |
-| City boundary | `data/boundary/valparaiso_mainland.geojson`; PangeAI refs `b608a41a0eabef52` (save_shapes call `2440026fe10d2f34`, in `data/ledger/calls_valparaiso_utopia.jsonl`) and `ba7f5325a0e5a217` (call `33d1a4d60c565feb`, in `data/ledger/calls.jsonl`) |
+| City boundary | `data/boundary/valparaiso_mainland.geojson` (source polygon; the headline numbers use its simplified copy, 1.6 km² symmetric difference, see the file's note); PangeAI refs `b608a41a0eabef52` (save_shapes call `2440026fe10d2f34`, in `data/ledger/calls_valparaiso_utopia.jsonl`) and `ba7f5325a0e5a217` (call `33d1a4d60c565feb`, in `data/ledger/calls.jsonl`) |
 | Tool-call log | `data/ledger/*.jsonl` and `data/raw/replies/` |
 | Twin | `cd twin && npm install && npm run dev` (runs without a key on keyless imagery, with no terrain; an ArcGIS key adds terrain and Esri imagery) |
 | Film (1 min) | to be added |

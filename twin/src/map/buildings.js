@@ -1,0 +1,109 @@
+import * as Cesium from 'cesium'
+
+const BATCH = 6000
+const BASE = Cesium.Color.fromCssColorString('#e2e8f0')
+const SINK_M = 6 // footprints start a little under the sampled ground so slopes don't show a gap
+
+// Decode the compact layer into degree rings plus one centroid per building.
+export function decodeBuildings(b) {
+  const [ox, oy] = b.origin
+  const k = 1 / b.scale
+  const rings = new Array(b.rings.length)
+  const lon = new Float64Array(b.rings.length)
+  const lat = new Float64Array(b.rings.length)
+  for (let i = 0; i < b.rings.length; i++) {
+    const r = b.rings[i]
+    const pts = new Float64Array(r.length)
+    let sx = 0
+    let sy = 0
+    for (let j = 0; j < r.length; j += 2) {
+      pts[j] = ox + r[j] * k
+      pts[j + 1] = oy + r[j + 1] * k
+      sx += pts[j]
+      sy += pts[j + 1]
+    }
+    rings[i] = pts
+    lon[i] = sx / (r.length / 2 || 1)
+    lat[i] = sy / (r.length / 2 || 1)
+  }
+  return { rings, lon, lat, h: b.h }
+}
+
+// Ground height under each centroid, sampled once at a fixed terrain level (about 20 m cells).
+export async function sampleGround(terrain, fp) {
+  const pts = Array.from(fp.lon, (x, i) => Cesium.Cartographic.fromDegrees(x, fp.lat[i]))
+  await Cesium.sampleTerrain(terrain, 13, pts)
+  const ground = new Float64Array(pts.length)
+  for (let i = 0; i < pts.length; i++) {
+    const h = pts[i].height
+    ground[i] = Number.isFinite(h) && h > -100 && h < 5000 ? h : 0
+  }
+  return ground
+}
+
+export function addBuildings(scene, fp, ground) {
+  const collection = new Cesium.PrimitiveCollection()
+  const batches = []
+  for (let start = 0; start < fp.rings.length; start += BATCH) {
+    const instances = []
+    for (let i = start; i < Math.min(start + BATCH, fp.rings.length); i++) {
+      const pts = fp.rings[i]
+      if (pts.length < 6) continue
+      const g = ground ? ground[i] : 0
+      instances.push(new Cesium.GeometryInstance({
+        id: i,
+        geometry: new Cesium.PolygonGeometry({
+          polygonHierarchy: new Cesium.PolygonHierarchy(Cesium.Cartesian3.fromDegreesArray(Array.from(pts))),
+          height: ground ? g - SINK_M : 0,
+          extrudedHeight: g + (Number.isFinite(fp.h[i]) ? fp.h[i] : 3),
+          vertexFormat: Cesium.PerInstanceColorAppearance.VERTEX_FORMAT,
+        }),
+        attributes: {
+          color: Cesium.ColorGeometryInstanceAttribute.fromColor(BASE),
+          show: new Cesium.ShowGeometryInstanceAttribute(true),
+        },
+      }))
+    }
+    batches.push(collection.add(new Cesium.Primitive({
+      geometryInstances: instances,
+      appearance: new Cesium.PerInstanceColorAppearance({ translucent: false, closed: true }),
+      asynchronous: true,
+      allowPicking: false,
+      releaseGeometryInstances: true,
+    })))
+  }
+  scene.primitives.add(collection)
+  const tint = new Uint8Array(fp.rings.length) // current tint level per building, 0 = base
+  const hidden = new Uint8Array(fp.rings.length)
+  return { collection, batches, tint, hidden, ready: () => batches.every((p) => p.ready) }
+}
+
+// Recolour buildings: levels[i] 0 = base, 1..LEVELS = weight toward hexes[which[i]]. Only changed ones are touched.
+export const LEVELS = 8
+export function tintBuildings(bld, levels, which, hexes) {
+  const targets = (hexes ?? []).map((h) => Cesium.Color.fromCssColorString(h ?? '#ffffff'))
+  const c = new Cesium.Color()
+  for (let i = 0; i < bld.tint.length; i++) {
+    const lv = levels ? levels[i] : 0
+    const k = which ? which[i] : 0
+    const code = lv ? lv * 16 + k : 0
+    if (code === bld.tint[i]) continue
+    const attrs = bld.batches[Math.floor(i / BATCH)]?.getGeometryInstanceAttributes(i)
+    if (!attrs) continue
+    Cesium.Color.lerp(BASE, targets[k] ?? BASE, lv ? 0.15 + 0.45 * (lv / LEVELS) : 0, c)
+    attrs.color = Cesium.ColorGeometryInstanceAttribute.toValue(c)
+    bld.tint[i] = code
+  }
+}
+
+// Hide the buildings flagged in mask (vacated tiles in the plan); show the rest.
+export function hideBuildings(bld, mask) {
+  for (let i = 0; i < bld.hidden.length; i++) {
+    const hide = mask ? mask[i] : 0
+    if (hide === bld.hidden[i]) continue
+    const attrs = bld.batches[Math.floor(i / BATCH)]?.getGeometryInstanceAttributes(i)
+    if (!attrs) continue
+    attrs.show = Cesium.ShowGeometryInstanceAttribute.toValue(!hide)
+    bld.hidden[i] = hide
+  }
+}

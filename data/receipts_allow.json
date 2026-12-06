@@ -1,6 +1,10 @@
 {
-  "140,660": "computed: sum of source tiles' in_zone.landslide.residents in data/derived/tiles.json (140,660.35)",
-  "47.17": "computed: engine.BUILT_M2_PER_RESIDENT = check_city built area 12,461,514 m2 / 264,210 residents (533b3725f338e2f4)",
+  "140,660": "computed: sum of source tiles' in_zone.landslide.residents in data/derived/tiles.json (140,660.35); no committed script prints this sum",
+  "47.17": "computed: engine/__init__.py BUILT_M2_PER_RESIDENT = check_city built area 12,461,514 m2 / 264,210 residents (533b3725f338e2f4); the constant is typed in with the division in its comment",
   "4000": "not a data claim: twin/src/App.jsx scene timer, 4,000 ms",
-  "3.7": "computed: biomass loss 31,805 t / 860,091 t today = 3.698% (runs/final/p5_hybrid_scoreboard.json)"
+  "3.7": "computed: engine/metrics.py (run by scoring/score.py) biomass loss 31,716 t / 860,091 t today = 3.687% (runs/final/adopted_scoreboard.json; today from 533b3725f338e2f4)",
+  "9000": "not a data claim: twin/src/App.jsx earth-turn timer, 9,000 ms",
+  "2309.03409": "not a data claim: arXiv paper id (OPRO) in docs/LEARNING-LOOP.md",
+  "2303.11366": "not a data claim: arXiv paper id (Reflexion) in docs/LEARNING-LOOP.md",
+  "21.364": "not a data claim: Chilean law number (Ley 21.364) in docs/PERSONAS.md"
 }
