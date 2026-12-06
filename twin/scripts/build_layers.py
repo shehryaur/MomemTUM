@@ -18,6 +18,7 @@ Outputs (twin/public/layers/):
   flood.json      flood polygons with surface_m and hazard
   projects.json   one entry per measure, asset and land-use item of the adopted plan, each number with its source
   adoption.json   adopted plan's board: today vs after, people moved, biomass, green, power summary
+  sim.json        step simulation (mayors/sim.py): four sandbox worlds and the hybrid, step by step
   meta.json       receipts and captions for every layer
 """
 from __future__ import annotations
@@ -396,6 +397,22 @@ def build_adoption(meta: dict) -> None:
 STOREY_M = 3.0  # assumption: storey height for drawing new homes
 
 
+def build_sim(meta: dict) -> None:
+    """Step-simulation layer (mayors/sim.py): four sandbox worlds plus the hybrid, step by step.
+    Absent until runs/sim/run.json exists; the contract is in docs/SIM-STEPS.md."""
+    p = ROOT / "runs/sim/run.json"
+    if not p.exists():
+        meta["sim"] = {"present": False}
+        return
+    doc = json.loads(p.read_text(encoding="utf-8"))
+    out = {k: doc[k] for k in ("meta", "today", "worlds", "winner_by_step", "tiles_ref") if k in doc}
+    out["source"] = "runs/sim/run.json (mayors/sim.py; recorded claude -p replies, replayable)"
+    text = json.dumps(out, separators=(",", ":"), ensure_ascii=False)
+    (OUT / "sim.json").write_text(text, encoding="utf-8")
+    meta["sim"] = {"present": True, "worlds": sorted(out["worlds"]),
+                   "steps": len(out["worlds"]["hybrid"]), "bytes": len(text.encode())}
+
+
 def build_plan(meta: dict) -> None:
     """The adopted plan for the Utopia view: vacated tiles, new homes (floors from the export), moves."""
     plan = load("runs/final/adopted_plan.json")
@@ -424,6 +441,7 @@ def main() -> None:
     build_finds(meta)
     build_projects(meta)
     build_adoption(meta)
+    build_sim(meta)
     build_plan(meta)
     b = load("data/boundary/valparaiso_mainland_osm.geojson")
     (OUT / "boundary.json").write_text(json.dumps(b, separators=(",", ":")), encoding="utf-8")

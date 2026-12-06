@@ -148,6 +148,18 @@
   "adopted": "planner",
   "people_moved": 219321
  },
+ "sim": {
+  "present": true,
+  "worlds": [
+   "engineer",
+   "gardener",
+   "hybrid",
+   "neighbour",
+   "planner"
+  ],
+  "steps": 15,
+  "bytes": 855938
+ },
  "plan": {
   "vacated": 192,
   "placed": 64,
