@@ -44,7 +44,9 @@ TILE_HAZARDS = ("landslide", "wildfire")
 HAZARDS = ("landslide", "wildfire", "flood_river", "flood_coast")
 # Find rules. Chosen on the out-of-fold predictions so that a random building find is almost always
 # a real built-up block (precision vs Overture >= 0.95); the rules themselves use imagery + hazard only.
-P_MIN = {"building": 0.7, "park": 0.7}        # pixel probability for the class
+# 0.7 was tuned on the baseline; on the U-Net a sweep (P_MIN 0.6-0.9 x MIN_PX 12-50) showed 0.6 keeps ~3x the
+# finds at the same ~97-98 % precision vs Overture, so the U-Net run uses 0.6.
+P_MIN = {"building": 0.6 if "unet" in sys.argv[1:] else 0.7, "park": 0.7}  # pixel probability for the class
 MIN_PX = {"building": 20, "park": 100}        # 10 m pixels: 2,000 m2 and 1 ha
 PARK_CONF_MIN = 0.8                           # mean park probability over the blob
 ZONE_SHARE_MIN = 1.0                          # landslide / wildfire: whole 500 m / 1 km tile in zone
@@ -57,7 +59,7 @@ PICKS = [("building", "landslide"), ("building", "wildfire"), ("building", "floo
          ("building", None), ("building", None), ("building", None), ("building", None)]
 PICK_SHARE_MIN = 0.5                          # server zone_share a pick needs to count as in zone
 # read_sites replies (data/raw/replies/<id>.json) that checked the pick candidates.
-PICK_CALL_IDS: list[str] = ["2b833893bd041371", "4ad636707d492215"]
+PICK_CALL_IDS: list[str] = ["643f7ea017a34e5f", "47c13c1efa0aeee1", "72465127c258f404"]
 
 
 def labels(d) -> np.ndarray:
@@ -315,7 +317,7 @@ def _readme(m: dict, picked: list[dict]) -> None:
         f"![]({Path(f['chip']).relative_to('bonus')}) |"
         for k, f in enumerate(picked, 1))
     model = {"baseline": "gradient-boosted pixel classifier on RGB and local texture (CPU)",
-             "unet": "small U-Net (4 levels, 32-256 channels) trained on Modal A10G GPUs"}[m["model"]]
+             "unet": "small U-Net (4 levels, 32-256 channels), 4 spatial-fold nets trained in parallel on Modal A10 GPUs (Shehryar's account)"}[m["model"]]
     fh = m["finds_by_hazard"]
     text = f"""# Bonus model: what already stands in the hazard zones, seen from space
 
