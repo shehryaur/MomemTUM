@@ -4,9 +4,9 @@ Model (docs/LEARNING-LOOP.md §4):
   x_i ∈ {0,1}  vacate source tile i (whole tile)        y_j ∈ {0,1}  open destination j
   f_ij ≥ 0     people from i to j (only arcs within distance_cap)
   Σ_j f_ij = r_i x_i              everyone rehoused
-  Σ_i f_ij ≤ cap_j y_j            density cap per destination
-  Σ_j area_j y_j ≤ land_cap        land cap
-  Σ_i r_i x_i ≤ relocation_cap     relocation cap
+  Σ_i f_ij ≤ cap_j y_j            density cap per destination (spare counts today's residents)
+  Σ_j free_j y_j ≤ land_cap        land cap over unbuilt destination land
+  Σ_i r_i x_i ≤ relocation_cap     only when a people cap is given (the step simulation has none)
   x_i = 1 for floor tiles (exposed to ≥ 2 movable hazards) when strategy["floor"] is true
   maximise  W·Σ_i x_i e_i − λ·Σ f_ij d_ij − μ·Σ area_j y_j     (integer-scaled)
 Deterministic: fixed seed, one worker, time limit from the strategy (default 20 s).
@@ -16,8 +16,9 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from engine import BUILT_M2_PER_RESIDENT, MOVABLE_HAZARDS
+from engine import MOVABLE_HAZARDS
 from engine.io import haversine_km
+from engine.limits import coverage_cap, floor_m2_per_resident, new_home_footprint
 from engine.solver import _exposure, _safe, val
 
 
@@ -33,8 +34,11 @@ def solve_cpsat(strategy: dict[str, Any], tiles_doc: dict[str, Any], seed: int |
     reserved = set(strategy.get("reserved_green", []))
     density_cap = float(strategy.get("density_cap") or 0)
     distance_cap = float(strategy.get("distance_cap_km") or 0) or math.inf
-    relocation_cap = int(strategy.get("relocation_cap") or 0)
+    relocation = strategy.get("relocation_cap")
+    relocation_cap = int(relocation) if relocation is not None else None  # None: no people cap
     land_cap = float(strategy.get("land_cap_ha") or 0)
+    cover_cap = coverage_cap(tiles_doc)
+    per = floor_m2_per_resident()["value"]
 
     S = sorted((t for t in tiles.values() if t["kind"] == "source" and t["id"] not in protect
                 and round(t.get("residents", 0)) > 0), key=lambda t: t["id"])
@@ -44,7 +48,12 @@ def solve_cpsat(strategy: dict[str, Any], tiles_doc: dict[str, Any], seed: int |
     m = cp_model.CpModel()
     x = {s["id"]: m.NewBoolVar(f"x_{s['id']}") for s in S}
     y = {d["id"]: m.NewBoolVar(f"y_{d['id']}") for d in D}
-    cap = {d["id"]: int(math.floor(density_cap * float(d.get("area_ha", 0)))) for d in D}
+    cap = {}
+    for d in D:
+        area = float(d.get("area_ha", 0))
+        spare = int(math.floor(density_cap * area)) - round(float(val(d.get("residents")) or 0))
+        room = cover_cap * area * 10_000 - float(val(d.get("built_m2")) or 0)
+        cap[d["id"]] = max(0, spare) if room > 0 else 0
     dist: dict[tuple[str, str], float] = {}
     f: dict[tuple[str, str], Any] = {}
     for s in S:
@@ -69,8 +78,10 @@ def solve_cpsat(strategy: dict[str, Any], tiles_doc: dict[str, Any], seed: int |
         arcs = [f[k] for k in f if k[1] == d["id"]]
         if arcs:
             m.Add(sum(arcs) <= cap[d["id"]] * y[d["id"]])
-    m.Add(sum(int(round(float(d.get("area_ha", 0)) * 100)) * y[d["id"]] for d in D) <= int(round(land_cap * 100)))
-    m.Add(sum(int(round(s["residents"])) * x[s["id"]] for s in S) <= relocation_cap)
+    m.Add(sum(int(round((float(d.get("area_ha", 0)) - float(val(d.get("built_m2")) or 0) / 10_000) * 100))
+              * y[d["id"]] for d in D) <= int(round(land_cap * 100)))
+    if relocation_cap is not None:
+        m.Add(sum(int(round(s["residents"])) * x[s["id"]] for s in S) <= relocation_cap)
 
     # λ: exposure units given up per person-km; μ: per hectare opened. Both small, so the cut leads.
     W = 100_000
@@ -101,13 +112,14 @@ def solve_cpsat(strategy: dict[str, Any], tiles_doc: dict[str, Any], seed: int |
     placed_n: dict[str, int] = {}
     for fl in flows:
         placed_n[fl["to"]] = placed_n.get(fl["to"], 0) + fl["people"]
+    by_id = {d["id"]: d for d in D}
     plan: dict[str, Any] = {
         "phase": strategy.get("phase"), "mayor": strategy.get("mayor"),
         "solver": {"name": "cpsat", "seed": seed, "time_limit_s": time_limit_s,
                    "status": solver.StatusName(status)},
         "vacated": vacated,
         "placed": [{"tile": t, "residents": n,
-                    "built_m2": round(n * float(strategy.get("built_m2_per_resident") or BUILT_M2_PER_RESIDENT), 2)}
+                    "built_m2": new_home_footprint(n, by_id[t], cover_cap, per)["built_m2"]}
                    for t, n in sorted(placed_n.items())],
         "flows": flows, "land_use": [], "assets": [],
     }
