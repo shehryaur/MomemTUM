@@ -11,7 +11,19 @@
 > cd twin && npm install && npm run dev
 > ```
 >
-> Then open the address Vite prints (usually http://localhost:5173). No key needed. The live link still works for a quick look.
+> Then open the address Vite prints. No key needed. The live link still works for a quick look.
+
+<p align="center"><img src="docs/img/hero-earths-turn.jpg" alt="Earth's turn: the worst-case wildfire sweeps the twin" width="100%"></p>
+<p align="center"><sub><b>Earth's turn.</b> One button plays every worst case on the city: here, the wildfire. Effects are drawn on PangeAI's hazard zones.</sub></p>
+
+### What you'll see
+
+| | | |
+|:-:|:-:|:-:|
+| <img src="docs/img/3-simulation.jpg" alt="Simulation view"> | <img src="docs/img/2-wildfire-solutions.jpg" alt="Utopia view, wildfire"> | <img src="docs/img/4-earths-turn.jpg" alt="Earth's turn"> |
+| **Simulation.** Four mayors, four sandboxes and the hybrid, replayed term by term to 2098. | **Utopia.** Pick a hazard: today vs the plan, and "How we fight it" with each measure and its mayor. | **Earth's turn.** Every worst case at once, on the adopted plan. |
+| <img src="docs/img/1-hillside-homes-splat.jpg" alt="Gaussian splat of hillside homes"> | <img src="docs/img/5-drone-splat.jpg" alt="Drone splat inside the twin"> | <img src="docs/img/6-unet-finds.jpg" alt="Satellite model finds"> |
+| **Drone 3D.** Real drone footage turned into Gaussian splats of the cerros. | **Splats in the city.** Six splats stand in the 3D twin where they were filmed. | **Our own model.** A U-Net finds what already stands in the hazard zones, from space. |
 
 Four AI mayors, each grounded in a large, well-known governance framework, redesign **Valparaíso, Chile** to survive every worst-case hazard in PangeAI's data. Every plan is scored on **real PangeAI numbers**: people and buildings left in harm's way. Each mayor plays alone in its **own sandbox** on a copy of the city, step by step; a fifth world, the **hybrid (§7 council)**, adopts one proposal per step by the §7 rule. **One step is one four-year Chilean mayoral term** (2026–2098, 18 steps; the evidence for the step is in `docs/SIM-STEPS.md`). At the final step the judges' Hazard-proof rubric picks the **Utopia** among the four sandboxes and the hybrid; that plan feeds the export, the results below and the twin. A deterministic solver places every move. The result is shown in a **3D twin** where you can press **"Earth's turn"**.
 
@@ -107,6 +119,30 @@ The organisers keep flood zones fixed in the re-run; a defence can be argued sep
 - **So a barrier or living shoreline must keep a crest above 2.084 m (EGM2008)** to hold that water out. The toolkit gives no wave run-up or freeboard, so this is the minimum, not a design height, and we don't claim the measure reaches it.
 - **Scored numbers don't change:** the coastal row above is what the re-run counts. How many of those residents are within reach of a living shoreline is `within_reach.flood_coast` in `runs/final/adopted_scoreboard.json` (a design assumption). The toolkit notes that defences are not modelled.
 
+## Creative solutions, and why
+
+Every hazard gets measures from the mayor whose sources back them: nature first where people can leave, engineering where people stay. Each one says whether it is in the adopted plan or a new idea, and where it comes from (`twin/src/hazardFixes.js`, shown in the twin under "How we fight it").
+
+<p align="center"><img src="docs/img/slide-creative-solutions.jpg" alt="Creative solutions across six hazards" width="90%"></p>
+
+## How the city adapts
+
+Each term the mayors re-plan and hear what worked. The playbook (`runs/final/playbook.json`) then tests its own "if this, then that" rules against the scoreboards, with and without each rule, and keeps only the ones that pay. Untested rules are marked as assumptions.
+
+<p align="center"><img src="docs/img/slide-city-adapts.jpg" alt="How the city adapts: rules tested with and without" width="90%"></p>
+
+## Drone 3D: Gaussian splats
+
+We turned drone footage of Valparaíso's hillsides into Gaussian splats, trained on rented GPUs, and stream them into the twin through Cesium ion (`twin/src/map/splats3d.js`). Their placement in the city was set by hand (an assumption). Press **Drone 3D** in the twin; they run best locally (see the tip above).
+
+<p align="center"><img src="docs/img/1-hillside-homes-splat.jpg" alt="Gaussian splat of hillside homes" width="49%"> <img src="docs/img/5-drone-splat.jpg" alt="Drone splat in the twin" width="49%"></p>
+
+## Bonus: our own satellite model
+
+A small U-Net reads one Sentinel-2 image and finds built-up blocks and parks that already stand in the hazard zones. Ten picks are re-checked by PangeAI `read_sites` on their own polygons. Method, scores and every pick: [`bonus/README.md`](bonus/README.md).
+
+<p align="center"><img src="bonus/chips/01_building_landslide.png" alt="building in landslide zone" width="19%"> <img src="bonus/chips/02_building_wildfire.png" alt="building in wildfire zone" width="19%"> <img src="bonus/chips/04_park_wildfire.png" alt="park in wildfire zone" width="19%"> <img src="bonus/chips/05_park_landslide.png" alt="park in landslide zone" width="19%"> <img src="bonus/chips/07_building_wildfire.png" alt="building in wildfire zone" width="19%"></p>
+
 ## How it works
 
 1. **Tiles with receipts.** The city is cut into source tiles (about 1 km) and 179 safe destination tiles (about 500 m). Each tile has its own `read_sites` receipt. Tile sums match check_city to within one resident. Recipe: `data/build_tiles.py`.
@@ -116,6 +152,8 @@ The organisers keep flood zones fixed in the re-run; a defence can be argued sep
 5. **Steps, sandboxes and the hybrid (§7 council).** One step is one four-year mayoral term (`docs/SIM-STEPS.md`). In each sandbox the mayor proposes on its own state; in the hybrid the four propose on the hybrid's state and the §7 rule adopts one; a bulletin generated by code goes to all four, who answer keep / borrow / drop / new. Every LLM reply is recorded and replayed byte for byte (`mayors/replies/`).
 6. **What "better" means** (`docs/PLAN.md` §7): the hybrid (§7 council) uses §7, floor first and then the largest cut; each sandbox follows its persona. There is **no cap on how many people move**: the brief says "Unlimited money, zero committees". Pace and liveability come from computed limits: the density cap (today's densest tile, counting existing residents), the coverage cap, and free land per term (a labelled assumption). Ties go to the worst-off neighbourhood, and the ranking is shown under utilitarian, Rawlsian and sufficiency lenses. The Utopia is then picked by the judges' rubric above. The number of people left in two or more movable hazards (`floor_left`) is reported in the results. Deaths are not estimated.
 7. **Minimum utopia**: shelters and escape routes on safe ground (`read_sites` receipts in `mayors/asset_receipts.json`), tram stops where people live after the move, rooftop solar + wind sized against the hot-year demand with storage for the evening peak (`data/derived/power_inputs.json`), and green land and biomass tracked against today.
+
+<p align="center"><img src="docs/img/slide-mayors.jpg" alt="Four AI mayors, built from real policy documents" width="90%"></p>
 
 ## Re-run everything
 
