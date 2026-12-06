@@ -20,6 +20,8 @@ import modal
 
 app = modal.App("momentum-a6-unet")
 image = modal.Image.debian_slim(python_version="3.11").pip_install("torch==2.5.1", "numpy<2")
+# the 40 MB scene goes up once to a volume instead of once per call
+vol = modal.Volume.from_name("momentum-a6-scene", create_if_missing=True)
 
 BLOCK, FOLDS, SEED = 200, 4, 0
 CROP, STEPS, BATCH = 128, 2500, 32
@@ -128,16 +130,20 @@ def _train(npz: bytes, k: int, dev: str) -> bytes:
     return buf.getvalue()
 
 
-@app.function(image=image, gpu="A10G", timeout=3600)
-def train_fold(npz: bytes, k: int) -> bytes:
-    return _train(npz, k, "cuda")
+@app.function(image=image, gpu=["A10G", "L4", "T4"], timeout=3600, volumes={"/scene": vol})
+def train_fold(k: int) -> bytes:
+    import torch
+    print(f"net {k} on {torch.cuda.get_device_name(0)}", flush=True)
+    return _train(Path("/scene/scene.npz").read_bytes(), k, "cuda")
 
 
 @app.local_entrypoint()
 def main():
     work = Path(__file__).resolve().parent / "work"
-    npz = (work / "scene.npz").read_bytes()
-    stitch(list(train_fold.map([npz] * (FOLDS + 1), range(FOLDS + 1))), "Modal A10G")
+    with vol.batch_upload(force=True) as up:
+        up.put_file(str(work / "scene.npz"), "/scene.npz")
+    print("scene uploaded to volume momentum-a6-scene", flush=True)
+    stitch(list(train_fold.map(range(FOLDS + 1))), "Modal GPU (A10G/L4/T4), Shehryar's account")
 
 
 def stitch(outs: list[bytes], where: str) -> None:
