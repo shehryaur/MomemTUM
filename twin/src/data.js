@@ -35,7 +35,7 @@ export async function loadTwinData() {
 export function todayFrom(runs) {
   for (const run of Object.values(runs)) {
     for (const [phase, mayors] of Object.entries(run)) {
-      if (phase === 'bulletins' || phase === 'ethics') continue
+      if (phase === 'bulletins' || phase === 'ethics' || phase === 'frontier') continue
       const first = Object.values(mayors)[0]
       if (first?.scoreboard?.today) return first.scoreboard
     }

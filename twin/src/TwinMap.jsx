@@ -110,15 +110,30 @@ export default function TwinMap({ data, activeHazards, view, showBuildings, eart
     viewer.dataSources.add(refs.current.arcs)
     refs.current.points = scene.primitives.add(new Cesium.PointPrimitiveCollection())
 
-    for (const p of data.flood.polygons) {
-      refs.current.flood.entities.add({
-        polygon: {
-          hierarchy: Cesium.Cartesian3.fromDegreesArray(p.ring.flat()),
-          material: Cesium.Color.fromCssColorString(HAZARD_COLORS[p.hazard] ?? '#3b82f6').withAlpha(0.55),
-          classificationType: Cesium.ClassificationType.TERRAIN,
-        },
-      })
-    }
+    // Worst-case flood extents as an animated water surface draped on the ground
+    // (extent from PangeAI; surface_m is kept in the layer for the click card).
+    const water = new Cesium.GroundPrimitive({
+      geometryInstances: data.flood.polygons.map((p) => new Cesium.GeometryInstance({
+        geometry: new Cesium.PolygonGeometry({
+          polygonHierarchy: new Cesium.PolygonHierarchy(Cesium.Cartesian3.fromDegreesArray(p.ring.flat())),
+        }),
+      })),
+      appearance: new Cesium.EllipsoidSurfaceAppearance({
+        aboveGround: false,
+        material: new Cesium.Material({
+          fabric: {
+            type: 'Water',
+            uniforms: {
+              baseWaterColor: Cesium.Color.fromCssColorString('#1d6fb8').withAlpha(0.75),
+              normalMap: Cesium.buildModuleUrl('Assets/Textures/waterNormals.jpg'),
+              frequency: 1200.0, animationSpeed: 0.02, amplitude: 4.0, specularIntensity: 0.6,
+            },
+          },
+        }),
+      }),
+      classificationType: Cesium.ClassificationType.TERRAIN,
+    })
+    refs.current.water = scene.primitives.add(water)
 
     const handler = new Cesium.ScreenSpaceEventHandler(scene.canvas)
     handler.setInputAction((click) => {
@@ -160,7 +175,7 @@ export default function TwinMap({ data, activeHazards, view, showBuildings, eart
         properties: { tile: t },
       })
     }
-    refs.current.flood.show = activeHazards.has('flood_river') || activeHazards.has('flood_coast')
+    if (refs.current.water) refs.current.water.show = activeHazards.has('flood_river') || activeHazards.has('flood_coast')
   }, [data, activeHazards, earthTurn])
 
   // People dots (source tiles only) and move arcs for the selected plan.
@@ -210,6 +225,46 @@ export default function TwinMap({ data, activeHazards, view, showBuildings, eart
           arcType: Cesium.ArcType.NONE,
         },
       })
+    }
+  }, [data, view, activeHazards, earthTurn])
+
+  // Fire: particle plumes on inhabited wildfire tiles (not vacated) while wildfire is on during Earth's turn.
+  useEffect(() => {
+    const viewer = viewerRef.current
+    if (!viewer) return
+    const scene = viewer.scene
+    for (const ps of refs.current.fires ?? []) scene.primitives.remove(ps)
+    refs.current.fires = []
+    if (!earthTurn || !activeHazards.has('wildfire')) return
+    const vacated = new Set(view?.vacated ?? [])
+    const burning = data.tiles
+      .filter((t) => t.kind === 'source' && !vacated.has(t.id) && (t.in_zone?.wildfire?.residents ?? 0) > 0)
+      .sort((a, b) => (b.in_zone.wildfire.residents ?? 0) - (a.in_zone.wildfire.residents ?? 0))
+      .slice(0, 40)
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 32
+    const g = canvas.getContext('2d')
+    const grad = g.createRadialGradient(16, 16, 0, 16, 16, 16)
+    grad.addColorStop(0, 'rgba(255,240,180,1)')
+    grad.addColorStop(0.4, 'rgba(255,120,30,0.8)')
+    grad.addColorStop(1, 'rgba(120,20,0,0)')
+    g.fillStyle = grad
+    g.fillRect(0, 0, 32, 32)
+    for (const t of burning) {
+      const pos = Cesium.Cartesian3.fromDegrees(t.centroid[0], t.centroid[1], 20)
+      refs.current.fires.push(scene.primitives.add(new Cesium.ParticleSystem({
+        image: canvas,
+        startColor: Cesium.Color.ORANGE.withAlpha(0.9),
+        endColor: Cesium.Color.DARKGRAY.withAlpha(0.0),
+        startScale: 2.0, endScale: 7.0,
+        minimumParticleLife: 1.2, maximumParticleLife: 3.0,
+        minimumSpeed: 8.0, maximumSpeed: 20.0,
+        imageSize: new Cesium.Cartesian2(28, 28),
+        emissionRate: 30.0,
+        emitter: new Cesium.ConeEmitter(Cesium.Math.toRadians(25.0)),
+        modelMatrix: Cesium.Transforms.eastNorthUpToFixedFrame(pos),
+        lifetime: 8.0,
+      })))
     }
   }, [data, view, activeHazards, earthTurn])
 

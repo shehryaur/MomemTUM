@@ -167,11 +167,14 @@ def build_runs(meta: dict) -> None:
         for eth in sorted(d.glob("p*_hybrid_ethics.json")):
             k = eth.name.split("_")[0][1:]
             runs.setdefault(d.name, {}).setdefault("ethics", {})[k] = json.loads(eth.read_text())
+        fr = d / "frontier.json"
+        if fr.exists():
+            runs.setdefault(d.name, {})["frontier"] = json.loads(fr.read_text())
         for extra in ("bulletin_p*.md",):
             for b in sorted(d.glob(extra)):
                 runs.setdefault(d.name, {}).setdefault("bulletins", {})[b.stem.split("_p")[-1]] = b.read_text()
     (OUT / "runs.json").write_text(json.dumps(runs, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
-    meta["runs"] = {k: sorted(x for x in v if x not in ("bulletins", "ethics")) for k, v in runs.items()}
+    meta["runs"] = {k: sorted(x for x in v if x not in ("bulletins", "ethics", "frontier")) for k, v in runs.items()}
 
 
 def main() -> None:

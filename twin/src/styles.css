@@ -482,3 +482,11 @@ body,
 .regret th, .regret td { text-align: right; padding: 3px 4px; border-bottom: 1px solid rgba(148,163,184,.12); }
 .regret td:first-child, .regret th:first-child { text-align: left; }
 .regret tr.adopted td { color: #4ade80; font-weight: 700; }
+
+.earth-group { display: flex; gap: 6px; align-items: center; }
+.scene-btn { background: rgba(244,63,94,.12); border: 1px solid rgba(244,63,94,.45); color: #fecdd3; border-radius: 8px; padding: 6px 8px; font-size: 11px; cursor: pointer; }
+.receipts-btn { margin-top: 10px; width: 100%; background: transparent; border: 1px dashed rgba(148,163,184,.4); color: #cbd5e1; border-radius: 8px; padding: 6px; font-size: 12px; cursor: pointer; }
+.drawer { position: absolute; inset: 0; background: rgba(2,6,12,.55); display: flex; align-items: center; justify-content: center; z-index: 20; border-radius: 0; }
+.drawer-inner { width: min(640px, 92vw); max-height: 80vh; overflow: auto; background: #0b111b; border: 1px solid rgba(148,163,184,.3); border-radius: 12px; padding: 14px; }
+.receipt-list { display: flex; flex-wrap: wrap; gap: 4px; font-family: ui-monospace, monospace; font-size: 10px; }
+.receipt-list span { background: rgba(148,163,184,.1); border-radius: 4px; padding: 2px 5px; }
