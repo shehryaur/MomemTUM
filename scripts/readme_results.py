@@ -72,7 +72,7 @@ def build() -> str:
             f"of the {fmt(b['people_moved'])} people ({lo / moved:.1%} to {hi / moved:.1%}) lived outside all four zones; "
             "the range exists because tiles report zone totals, not per person, and zones can overlap.", ""]
 
-    g, bio, p, land = b["green_ha"], b["biomass_t"], b, b["land_split"]
+    g, bio, p = b["green_ha"], b["biomass_t"], b
     cs = b["contracted_clean_mwh_per_year"]
     lost = sorted(adoption["biomass_lost_t"].values(), reverse=True)
     rank = lost.index(bio["lost"])

@@ -51,12 +51,22 @@ Copy of `runs/final/adoption.json` plus `today`/`today_built` per hazard and the
 `after`, `after_built`, `people_moved`, `biomass_t`, `green_ha`, power summary. The sidebar reads only this
 for its big numbers.
 
+`sources` names each block's source (`today`: check_city call_id; `after`, `people_moved`:
+`computed:scoring/adopt.py`; `power`: `computed:mayors/power.py`).
+
+### `plan.json`
+The adopted plan for the Utopia view: `vacated` (tile ids emptied), `placed`
+(`{tile, residents, floors, footprint_m2, height_m, storey_m, source}`; floors and footprint from
+`scoring/export_plan.py`, height = floors x `storey_m`, an assumption shown as such), and `flows`
+(`{from, to, people}`). Moves are drawn only when the Moves chip is on.
+
 Existing files (`tiles.json`, `buildings.json`, `flood.json`, `boundary.json`, `people.json`,
 `finds.json`, `runs.json`, `meta.json`) keep their shape. `runs.json` gains nothing; the twin's main view
 is the adopted plan.
 
 ## Pick payload (TwinMap -> App)
-`onPick({kind: "project", id})` or `onPick({kind: "tile", id})` or `onPick({kind: "find", id})`.
+`onPick({kind: "project", id})`, `onPick({kind: "tile", id})`, `onPick({kind: "home", id: tile})` or
+`onPick({kind: "find", id})` with find ids `pick-<n>` (the ten checked picks) or `find-<index>`.
 App looks the id up in the loaded JSON; TwinMap never formats numbers.
 
 ## Hazards the twin can switch on (all six)
