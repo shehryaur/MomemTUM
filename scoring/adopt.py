@@ -27,7 +27,7 @@ from engine.io import read_json, write_json
 from engine.measures import covered_residents
 from engine.power import power_summary
 from engine.receipts import apply_receipt
-from mayors.council import INFRA, MAYORS, metrics, proof
+from mayors.council import INFRA, MAYORS, lenses, metrics, proof
 from mayors.power import close_gap, land_split, receipt_ids
 from scoring.score import load_tiles, score, today_from_check_city
 
@@ -101,6 +101,9 @@ def build() -> dict:
         board["within_reach"] = covered_residents(plan, tiles_doc, INFRA, plan.get("measures", []),
                                                   shelter_walk_m=walk)
     board["proof"] = proof(plan, tiles)
+    fl = lenses(tiles, plan, board)["floor_left"]
+    board["floor_left"] = {"value": fl, "source": "computed:mayors/council.py lenses"}
+    board["floor_met"] = {"value": fl == 0, "source": "computed:mayors/council.py lenses"}
     # Re-prove every asset of the adopted plan against the saved read_sites replies (a copy:
     # the saved plan keeps the call_ids the simulation already wrote).
     ids = receipt_ids(ROOT)

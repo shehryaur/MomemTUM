@@ -142,6 +142,7 @@ try {
     if (!text.includes(`Year ${sim.meta.start_year + MAX * sim.meta.step_years}`)) throw new Error(`year missing: ${text}`)
     const banner = await page.locator('[data-testid=sim-banner]').innerText()
     if (!banner.includes(`step ${MAX}`)) throw new Error(`banner: ${banner}`)
+    if (!banner.includes('Leading sandbox') || !banner.includes('The judged Utopia is')) throw new Error(`banner text: ${banner}`)
     const shown = await page.locator('[data-testid=sim-counter-planner-landslide]').innerText()
     if (!shown.includes(fmt(lastPlanner.scoreboard.after.landslide))) {
       throw new Error(`planner slide shows ${shown}, fixture has ${fmt(lastPlanner.scoreboard.after.landslide)}`)

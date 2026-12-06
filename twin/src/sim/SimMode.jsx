@@ -98,8 +98,8 @@ export default function SimMode({ data, onStep }) {
 
       {win && (
         <div className="sim-banner" data-testid="sim-banner">
-          Leading world at step {win.step} (judges' rubric)
-          {final && judged === win.mayor ? ' · Final step: this world becomes the Utopia' : ''}
+          Leading sandbox at step {win.step} (judges' rubric)
+          {final && judged ? ` · The judged Utopia is ${judged} (Utopia view)` : ''}
         </div>
       )}
 

@@ -70,6 +70,9 @@ def build() -> str:
     for m in sorted(won, key=lambda m: (-won[m], m)):
         out.append(f"| {m}{' (adopted)' if m == adoption['adopted'] else ''} | {'yes' if gate[m] else 'no'} | {won[m]} | {fmt(adoption['biomass_lost_t'][m])} |")
 
+    out += ["", f"People still in two or more movable-hazard zones (floor): {fmt(b['floor_left']['value'])}"
+            f"{' (floor met)' if b['floor_met']['value'] else ''}."]
+
     mz = export_plan.moved_not_in_zone(plan)
     moved, lo, hi = mz["vacated_residents"], mz["outside_all_zones_min"], mz["outside_all_zones_max"]
     out += ["", f"**People moved: {fmt(b['people_moved'])}**, all rehoused inside the city on safe land "
