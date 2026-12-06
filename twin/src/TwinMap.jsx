@@ -75,7 +75,7 @@ function addBuildings(scene, b) {
   return collection
 }
 
-export default function TwinMap({ data, activeHazards, view, showBuildings, earthTurn, onPick }) {
+export default function TwinMap({ data, activeHazards, view, showBuildings, earthTurn, onPick, homeTick }) {
   const container = useRef(null)
   const viewerRef = useRef(null)
   const refs = useRef({})
@@ -262,6 +262,14 @@ export default function TwinMap({ data, activeHazards, view, showBuildings, eart
     grad.addColorStop(1, 'rgba(120,20,0,0)')
     g.fillStyle = grad
     g.fillRect(0, 0, 32, 32)
+    if (burning[0]) {
+      const [lon, lat] = burning[0].centroid
+      viewer.camera.flyTo({
+        destination: Cesium.Cartesian3.fromDegrees(lon - 0.004, lat - 0.016, 1500),
+        orientation: { heading: Cesium.Math.toRadians(10), pitch: Cesium.Math.toRadians(-28), roll: 0 },
+        duration: 2.0,
+      })
+    }
     for (const t of burning) {
       const pos = Cesium.Cartesian3.fromDegrees(t.centroid[0], t.centroid[1], 20)
       refs.current.fires.push(scene.primitives.add(new Cesium.ParticleSystem({
@@ -272,7 +280,7 @@ export default function TwinMap({ data, activeHazards, view, showBuildings, eart
         sizeInMeters: true,
         minimumParticleLife: 1.2, maximumParticleLife: 3.0,
         minimumSpeed: 25.0, maximumSpeed: 60.0,
-        imageSize: new Cesium.Cartesian2(60, 60),
+        imageSize: new Cesium.Cartesian2(120, 120),
         emissionRate: 40.0,
         emitter: new Cesium.ConeEmitter(Cesium.Math.toRadians(25.0)),
         modelMatrix: Cesium.Transforms.eastNorthUpToFixedFrame(pos),
@@ -280,6 +288,12 @@ export default function TwinMap({ data, activeHazards, view, showBuildings, eart
       })))
     }
   }, [data, view, activeHazards, earthTurn])
+
+  // Home: back to the city view.
+  useEffect(() => {
+    const viewer = viewerRef.current
+    if (viewer && homeTick) viewer.camera.flyTo({ ...HOME, duration: 1.5 })
+  }, [homeTick])
 
   // Earth's turn: a short camera shake for the quake.
   useEffect(() => {

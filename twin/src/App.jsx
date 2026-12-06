@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { loadTwinData, todayFrom } from './data'
 import TwinMap from './TwinMap'
 import { HAZARD_COLORS, HAZARD_LABELS, fmt } from './theme'
@@ -209,6 +209,8 @@ export default function App() {
   const [tab, setTab] = useState('harm')
   const [drawer, setDrawer] = useState(false)
   const [scene, setScene] = useState(null)
+  const [homeTick, setHomeTick] = useState(0)
+  const runId = useRef(0)
 
   useEffect(() => {
     loadTwinData()
@@ -237,23 +239,32 @@ export default function App() {
   }, [])
 
   const playScene = useCallback((sc) => {
+    const id = ++runId.current
+    setTab('harm')
+    setEarthTurn(false)
     sc.steps.forEach((st, i) => {
       setTimeout(() => {
+        if (runId.current !== id) return
         setHazards(new Set(st.hazards))
         setEarthTurn(true)
         setScene({ title: sc.label, text: st.text })
-      }, i * 3500)
+      }, i * 3500 + 50)
     })
-    setTimeout(() => { setEarthTurn(false); setScene(null) }, sc.steps.length * 3500 + 1500)
+    setTimeout(() => {
+      if (runId.current !== id) return
+      setEarthTurn(false)
+      setScene(null)
+    }, sc.steps.length * 3500 + 1500)
   }, [])
 
   const earth = useCallback(() => {
+    const id = ++runId.current
     setHazards(new Set(MOVABLE))
     setTab('harm')
     setScene({ title: "Earth's turn", text: 'every worst case at once: 1-in-500 river flood, 1-in-1000 storm tide on 2100 sea level, wildfire, landslide, the 475-year quake' })
-    setTimeout(() => setScene(null), 6500)
+    setTimeout(() => { if (runId.current === id) setScene(null) }, 6500)
     setEarthTurn(true)
-    setTimeout(() => setEarthTurn(false), 6000)
+    setTimeout(() => { if (runId.current === id) setEarthTurn(false) }, 6000)
   }, [])
 
   if (error) {
@@ -285,6 +296,7 @@ export default function App() {
         showBuildings={showBuildings}
         earthTurn={earthTurn}
         onPick={setPicked}
+        homeTick={homeTick}
       />
 
       <header className="topbar panel">
@@ -330,6 +342,9 @@ export default function App() {
             {HAZARD_LABELS[h]}
           </button>
         ))}
+        <button className="hz" onClick={() => setHomeTick((n) => n + 1)}>
+          <span className="dot" style={{ background: '#38bdf8' }} />City view (home)
+        </button>
         <button className={`hz ${showBuildings ? 'on' : ''}`} onClick={() => setShowBuildings((v) => !v)}>
           <span className="dot" style={{ background: '#e2e8f0' }} />Buildings
         </button>
@@ -428,7 +443,7 @@ export default function App() {
         </div>
       )}
 
-      {earthTurn && <div className="earth-banner">EARTH'S TURN</div>}
+      {earthTurn && <div className="earth-banner">{(scene?.title ?? "Earth's turn").toUpperCase()}</div>}
 
       <footer className="chronicler panel">
         📜 {scene ? `${scene.title}: ${scene.text}` : view
