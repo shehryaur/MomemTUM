@@ -1,48 +1,57 @@
-# Demo script (3 minutes)
+# Demo script (3 minutes live, plus the 1-minute film)
 
-Every number has a footnote to a saved reply (`data/raw/replies/<call_id>.json`) or a committed
-file. The final plan is the adopted one (`runs/final/adopted_*.json`, README results).
+Every number below is read from `runs/final/adopted_scoreboard.json` (cited as scoreboard) or
+`runs/final/adoption.json` (cited as adoption). The adopted plan is the **hybrid (§7 council)** world at
+step 18 of the 18-step sandbox simulation: one step is one four-year mayoral term, 2026 to 2098
+(adoption.json: `adopted`, `step`, `came_from`).
 
-## 0:00 to 0:25 - The problem
-Valparaíso, mainland. 264,210 people live here.[^1] 193,447 of them live in the wildfire zone,[^2]
-140,661 in the landslide zone.[^2] Together, 219,848 people are in at least one of the two.[^3]
-And the whole city sits in the 475-year earthquake zone.[^2]
+## Live flythrough (3:00)
 
-## 0:25 to 0:50 - The baseline
-Coastal flood: 316 people, an upper bound with no defences.[^2] River flood: 102.[^2]
-Safe buildable land: 3,540 hectares.[^4] That's all the room we have to move people into.
+### 0:00 to 0:30 - Today
+Valparaíso, Chile. Click the Landslide chip, then the Wildfire chip (`hz-landslide`, `hz-wildfire`).
+Today, 193,447 people sit in the wildfire zone and 140,661 in the landslide zone (scoreboard `today.wildfire`, `today.landslide`).
+Coastal flood reaches 316 people and river flood 102 (scoreboard `today.flood_coast`, `today.flood_river`).
 
-## 0:50 to 1:20 - Four mayors
+### 0:30 to 1:10 - Four mayors, one sandbox each
 Four AI mayors, each from a real governance framework (docs/PERSONAS.md). Same model, same data.
-The LLM picks strategy only; a solver places the moves; code does every sum.
+The model picks strategy only; a solver places the moves; code does every sum.
+A fifth world, the hybrid council, adopts one proposal per step by the §7 rule.
 
-## 1:20 to 1:55 - Learning, phase by phase
-Five phases, 2026 to 2050. After each one the best moves join the shared city and every mayor
-hears what worked. The council's per-phase record is in the README (council history). The final plan is chosen by the
-judges' rubric: fewer people and buildings in each of landslide, wildfire, river flood and coastal flood, then most cells won.[^5]
-Power: 130.4 MW average demand, 491.1 MW clean design capacity, 77.2% of demand met locally; the rest
-depends on bought curtailed power (an assumption).[^6]
+### 1:10 to 1:50 - Simulation: press Run
+Open the Simulation tab (`sim`) and press Run (`sim-run`). Four mayor worlds and the hybrid each play
+18 steps in their own sandbox (adoption.json: `step` = 18, five entries in `boards`). Show the Feed and Council tabs
+while it steps. At step 18 the hybrid council wins 6 of 8 scoring cells (adoption.json: `cells_won.hybrid` = 6;
+the others win 0, 1 and 2).
 
-## 1:55 to 2:20 - Why this plan
-The sidebar's 'Why this plan' table shows which mayor won each of the 8 cells.[^5]
+### 1:50 to 2:20 - Utopia
+Switch to the Utopia view. The judges' rubric picks the adopted plan: the hybrid world (adoption.json: `winner`, `rule`).
+It rehouses 192,089 people on safer ground (scoreboard `people_moved`; adoption.json `boards.hybrid.people_moved`).
+Local clean power covers 40.1% of demand (scoreboard `clean_share_local`); the rest rests on an assumption
+about bought curtailed power, labelled in the scoreboard (`contracted_clean_mwh_per_year.assumption`).
 
-## 2:20 to 2:40 - The ethics choice
+### 2:20 to 2:50 - Earth's turn
+Press "Earth's turn" and end with every worst case on (`hz-all` lit). Wildfire exposure falls from 193,447 to 9,091 and
+landslide from 140,661 to 25,295 (scoreboard `today` vs `after`). Coastal flood falls from 316 to 162 and river flood
+from 102 to 48 (same keys).
+
+### 2:50 to 3:00 - The ethics choice
 We never count a quake retrofit as fewer people exposed: moving people can't lower the earthquake.
-It's reported as a structural measure only (docs/PLAN.md, section 2).
+It is reported as a structural measure only (docs/PLAN.md, section 2).
 
-## 2:40 to 3:00 - Earth's turn
-Press "Earth's turn": every worst case at once. Coast flood, river flood, landslide and wildfire each in its zone, then all four at once.[^7] The sidebar shows today against the adopted plan: landslide 140,661 to 10,260 people, wildfire 193,447 to 3,468.[^5]
+## The 1-minute film (`demo/capture.mjs`)
+| Time | Beat | Caption (source) |
+|---|---|---|
+| 0:00-0:06 | PangeAI intro | none |
+| 0:06-0:14 | Today: Landslide then Wildfire chips | "Today, 193,447 people sit in the wildfire zone and 140,661 in the landslide zone." (scoreboard `today`) |
+| 0:14-0:30 | Simulation: Run, 4 mayor worlds + hybrid, to step 18 | "Four AI mayors and a hybrid council each play 18 steps in their own sandbox." (adoption.json `step`, `boards`) |
+| 0:26-0:30 | Simulation end | "At step 18 the hybrid council wins 6 of 8 scoring cells." (adoption.json `cells_won.hybrid`) |
+| 0:30-0:38 | Utopia | "The adopted plan rehouses 192,089 people on safer ground." (scoreboard `people_moved`) |
+| 0:38-0:48 | Earth's turn, ends with all worst cases on | "Earth strikes: wildfire exposure falls from 193,447 to 9,091; landslide from 140,661 to 25,295." (scoreboard `today` vs `after`) |
+| 0:48-0:54 | Team | none |
+| 0:54-1:00 | PangeAI outro | optional: "Local clean power covers 40.1% of demand." (scoreboard `clean_share_local`) |
 
 ## Rehearsal notes
-1. Timing: aim for 2:45 spoken; the twin's Earth's turn runs about 11 s, so start it at 2:40.
-   Rehearse twice with a stopwatch; cut the power line first if over time.
-2. Clicks: Utopia view -> Tour (3 min) or the Coastal flood, River flood, Landslide and Wildfire chips (of six; the others are Liquefaction and Heat days) -> click a project -> Earth's turn at 2:40.
-   Warm the tile cache before going on stage.
-
-[^1]: check_city `533b3725f338e2f4` (cross-check `aabada0aa4173e52`: 264,336).
-[^2]: check_city `533b3725f338e2f4`.
-[^3]: Local-grid script step: export_grid `098cd9df0c2cdf13` + land_budget.py.
-[^4]: Sum of the 179 receipted destination tiles, `data/derived/tiles.json`.
-[^5]: `runs/final/adopted_scoreboard.json` and `adoption.json`, computed by `scoring/adopt.py`.
-[^6]: `runs/final/adopted_scoreboard.json` (demand_mw, clean_mw, clean_share_local); the curtailed-power assumption is in `README.md:69`.
-[^7]: `data/derived/flood.geojson`, served to the twin as `twin/public/layers/flood.json` (built by `twin/scripts/build_layers.py`).
+1. Timing: aim for 2:45 spoken. The simulation replay runs 18 steps at 1.5 s each (about 27 s); Earth's turn runs about 11 s.
+   Rehearse twice with a stopwatch; cut the clean-power line first if over time.
+2. Clicks: Today chips (Landslide, Wildfire) -> Simulation -> Run -> wait for step 18/18 -> Utopia -> Earth's turn.
+   Warm the tile cache before going on stage (needs internet for imagery).
