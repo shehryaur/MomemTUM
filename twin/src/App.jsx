@@ -74,7 +74,8 @@ function Numbers({ board, hazard, utopia }) {
   const hazardRows = (h) => {
     return [
       <NumRow key="p" label={`People in ${HAZARD_LABELS[h].toLowerCase()} zone`} from={board.today?.[h]} to={after(board.after?.[h])} source={src} />,
-      <NumRow key="b" label="Buildings in zone" from={board.today_built?.[h]} to={after(board.after_built?.[h])} unit="m² footprint" source={srcBuilt} />,
+      <NumRow key="b" label="Buildings in zone" from={board.today_built?.[h]} to={after(board.after_built?.[h])} unit="m² footprint"
+        source={h === 'liquefaction' && srcs.liquefaction_after ? srcOf('today_built', 'liquefaction_after') : srcBuilt} />,
     ]
   }
   const bio = board.biomass_t

@@ -40,7 +40,7 @@ How the work on [docs/PLAN.md](docs/PLAN.md) is split between the two machines. 
 | A3 | Mayor persona prompts (4) from PERSONAS.md | `docs/PERSONAS.md`, state brief | `mayors/prompts/<mayor>.md` | Sat 21:00 |
 | A4 | Mayor loop, phase 1 end to end, with record-replay | E1 state brief, E2 solver, A3 | `mayors/replies/<run>/<phase>_<mayor>.json`, `runs/<run>/p<phase>_<mayor>_events.jsonl` | **Sat 23:00** |
 | A5 | Full runs: 5 phases × 4 mayors × 3 seeds, hybrid, playbook | A4, E2–E4 | `runs/final/` (`p<phase>_<mayor>_events.jsonl` and `_scoreboard.json`, `playbook.json`) | **frozen Sun 06:00** |
-| A6 | Bonus model (+10), **on hold until A4–A8 are built** | Sentinel-2 2026 scene ca12e518afce72c5, a ~2020 scene, Overture 7524f3d5d05c0fcc, grid 098cd9df0c2cdf13 | `bonus/finds.geojson`, `bonus/metrics.json`, `bonus/chips/*.png`, `bonus/README.md` | Sun 06:00 |
+| A6 | Bonus model (+10), **on hold until A4–A9, D2, D3 are built** (hold lifted: built in parallel per PLAN §12.5, merge 6e37cc6) | Sentinel-2 2026 scene ca12e518afce72c5, a ~2020 scene, Overture 7524f3d5d05c0fcc, grid 098cd9df0c2cdf13 | `bonus/finds.geojson`, `bonus/metrics.json`, `bonus/chips/*.png`, `bonus/README.md` | Sun 06:00 |
 | A7 | Building heights retry (building_height_100m) | export_grid | `data/derived/heights.json` (footprint id → m), or a "design heights, labelled" note | Sun 03:00 |
 | A8 | State-brief data: exposure per neighbourhood, safe land, slope, land cover, solar/wind, roads, grid | ledger exports | `data/derived/brief_inputs.json` | Sat 21:00 |
 | A9 | Receipts check: every number in README, twin and film traces to the ledger | all outputs | `data/derived/receipts_check.md` (pass/fail); the tests under "Tests before the freeze" (`tests/test_a9.py`) | Sun 11:30 |

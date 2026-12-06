@@ -45,6 +45,8 @@ const browser = await chromium.launch({
 })
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } })
 const page = await ctx.newPage()
+page.on('crash', () => console.log('PAGE CRASHED (renderer died)'))
+browser.on('disconnected', () => console.log('BROWSER DISCONNECTED (closed or killed from outside)'))
 const tokenReqs = []
 const tileStatus = {}
 page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(redact(m.text()).slice(0, 300)) })
@@ -352,6 +354,13 @@ await step('sidebar', async (ev) => {
   if (!/planner/.test(row) || adoptionJson.adopted !== 'planner') throw new Error('planner not shown as adopted')
   const adoptedCount = await page.locator('.why tr.adopted').count()
   if (adoptedCount !== 1) throw new Error(`${adoptedCount} adopted rows`)
+  await page.locator('[data-testid=hz-liquefaction]').click()
+  await sleep(800)
+  const liqSrc = await page.locator('.side [data-testid=num-row]').evaluateAll((els) => els.find((e) => /Buildings/.test(e.textContent))?.dataset.source)
+  ev('liquefaction buildings source:', liqSrc)
+  if (!liqSrc?.includes(adoptionJson.sources?.liquefaction_after ?? 'build_layers.py')) throw new Error(`liquefaction buildings-after source '${liqSrc}' is not sources.liquefaction_after`)
+  await page.locator('[data-testid=hz-liquefaction]').click()
+  await sleep(800)
   ev('assumption-tagged rows', await page.locator('.side .src.amber').count())
   await shot('sidebar')
 })

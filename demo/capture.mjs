@@ -64,5 +64,8 @@ const problems = [];
 if (missing.length) problems.push(`controls not found: ${missing.join(', ')}`);
 if (shots.at(-1) !== 'earths_turn') problems.push("last shot (Earth's turn) did not run");
 if (Math.abs(dur - TARGET_S) > 3) problems.push(`film is ${dur.toFixed(1)} s, expected about ${TARGET_S} s`);
+const stretch = len / TARGET_S;
+console.log(`shot list took ${len.toFixed(1)} s of real time; film plays at ${stretch.toFixed(2)}x`);
+if (stretch > 2 || stretch < 0.5) problems.push(`shot list took ${len.toFixed(1)} s, too far from ${TARGET_S} s for a clean speed change`);
 if (problems.length) { console.error(`FAIL: ${problems.join('; ')}`); process.exit(1); }
 console.log(`wrote ${OUT}/film.mp4 and film.zip`);

@@ -44,8 +44,8 @@ TILE_HAZARDS = ("landslide", "wildfire")
 HAZARDS = ("landslide", "wildfire", "flood_river", "flood_coast")
 # Find rules. Chosen on the out-of-fold predictions so that a random building find is almost always
 # a real built-up block (precision vs Overture >= 0.95); the rules themselves use imagery + hazard only.
-# 0.7 was tuned on the baseline; on the U-Net a sweep (P_MIN 0.6-0.9 x MIN_PX 12-50) showed 0.6 keeps ~3x the
-# finds at the same ~97-98 % precision vs Overture, so the U-Net run uses 0.6.
+# 0.7 was tuned on the baseline; for the U-Net run 0.6 was chosen by hand on the same out-of-fold set
+# (assumption: no sweep output is committed). Its measured precision is in metrics.json.
 P_MIN = {"building": 0.6 if "unet" in sys.argv[1:] else 0.7, "park": 0.7}  # pixel probability for the class
 MIN_PX = {"building": 20, "park": 100}        # 10 m pixels: 2,000 m2 and 1 ha
 PARK_CONF_MIN = 0.8                           # mean park probability over the blob
@@ -317,7 +317,7 @@ def _readme(m: dict, picked: list[dict]) -> None:
         f"![]({Path(f['chip']).relative_to('bonus')}) |"
         for k, f in enumerate(picked, 1))
     model = {"baseline": "gradient-boosted pixel classifier on RGB and local texture (CPU)",
-             "unet": "small U-Net (4 levels, 32-256 channels), 4 spatial-fold nets trained in parallel on Modal A10 GPUs (Shehryar's account)"}[m["model"]]
+             "unet": "small U-Net (4 levels, 32-256 channels), 4 spatial-fold nets trained in parallel on Modal GPUs (A10G/L4/T4 fallback, per `unet_modal.py`) (Shehryar's account)"}[m["model"]]
     fh = m["finds_by_hazard"]
     text = f"""# Bonus model: what already stands in the hazard zones, seen from space
 
