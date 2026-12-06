@@ -5,7 +5,7 @@ for residents and built_m2. in_zone values are read_sites polygon totals; zone_s
 area share, so placed people count in a zone by the share of the tile inside it. Every
 number comes from tiles.json (read_sites call_ids) or the check_city baseline.
 
-Usage: python scoring/score.py tiles.json plan.json today.json > scoreboard.json
+Usage: python scoring/score.py tiles.json plan.json data/raw/replies/533b3725f338e2f4.json
 """
 
 import json
@@ -40,10 +40,11 @@ def check_locks(tiles: dict, plan: dict) -> None:
         for h in MOVABLE:
             if t["in_zone"][h]["zone_share"] > 0:
                 raise LockError(f"placed tile {p['tile']} is in the {h} zone")
-    moved = sum(tiles[t]["residents"] for t in vacated)
+    # same rounding as engine/locks.py: each vacated tile moves round(residents) whole people
+    moved = sum(round(tiles[t]["residents"]) for t in vacated)
     housed = sum(p["residents"] for p in placed)
-    if round(moved) != round(housed):
-        raise LockError(f"everyone stays: {round(moved)} moved but {round(housed)} housed")
+    if moved != housed:
+        raise LockError(f"everyone stays: {moved} moved but {housed} housed")
 
 
 def score(tiles: dict, plan: dict, today: dict) -> dict:
@@ -67,7 +68,7 @@ def score(tiles: dict, plan: dict, today: dict) -> dict:
         "after": after["residents"],
         "today_built": {h: round(today["built_m2"][h]) for h in HAZARDS},
         "after_built": after["built_m2"],
-        "people_moved": round(sum(t["residents"] for t in vac)),
+        "people_moved": sum(round(t["residents"]) for t in vac),
         "safe_ha_used": round(sum(tiles[p["tile"]]["area_ha"] for p in placed), 2),
         "locks_ok": True,
         "receipts": receipts,
@@ -79,12 +80,21 @@ def load_tiles(path: str) -> dict:
         return {t["id"]: t for t in json.load(f)["tiles"]}
 
 
+def today_from_check_city(path: str) -> dict:
+    """today.json from a saved check_city reply (residents and built_m2 in zone per hazard)."""
+    with open(path) as f:
+        reply = json.load(f)
+    hz = {h["layer"]: h for h in reply["payload"]["hazards"]}
+    return {"call_id": reply["call_id"],
+            "residents": {h: hz[h]["residents_in_zone"] for h in HAZARDS},
+            "built_m2": {h: hz[h]["built_m2_in_zone"] for h in HAZARDS}}
+
+
 def main(argv: list[str]) -> None:
     tiles = load_tiles(argv[1])
     with open(argv[2]) as f:
         plan = json.load(f)
-    with open(argv[3]) as f:
-        today = json.load(f)
+    today = today_from_check_city(argv[3])
     json.dump(score(tiles, plan, today), sys.stdout, sort_keys=True, indent=1)
     print()
 
