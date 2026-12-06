@@ -1,20 +1,21 @@
 # Sim steps: what one step means, how long it is, and its budget
 
-This note fixes the time step and per-step delivery budget of the step simulation
+This note fixes the time step and the per-step limits of the step simulation
 (`mayors/sim.py`). The hazard layers are fixed worst cases, so a step never changes a
-hazard: it only changes who and what stands in it. The step is therefore a **delivery
-period**, and its length and budget come from how fast rehousing is actually delivered,
-not from how fast a hazard changes.
+hazard: it only changes who and what stands in it. The step is a **delivery period**, and
+the only thing it can run out of is liveable land, not people.
 
 ## Choice
 
 - **step_years = 4.** One step is one four-year mayoral term: a mayor sets one term's
-  strategy, and the step delivers at most its rehousing and land budget within that term.
+  strategy, and the step delivers its moves and land within that term.
 - **max_steps = 18**, so the horizon runs from 2026 to 2098 (2026 + 18 × 4). 2100 is the
   furthest hazard year (sea level), so the last whole term before it is the horizon.
-- **people_per_step = 5,000** (kind `assumption`, reasoning below).
-- **land_ha_per_step = 196** (kind `computed`: 3,540 safe ha ÷ 18 steps = 196.67, floored),
-  so the full horizon can open the receipted safe-land stock at most once.
+- **people_per_step = none.** There is no cap on how many people move in a step (below).
+- **land_ha_per_step = 194.36 ha** (kind `assumption`: 3,498.56 free ha ÷ 18 steps), so the
+  full horizon can open the receipted safe-land stock at most once.
+- **density ≤ 169.5459 people/ha**, the densest tile that exists today (below).
+- **built share ≤ 0.4036** of a tile, the largest built share observed today (below).
 
 ## Why four years
 
@@ -34,40 +35,47 @@ The step length is a policy clock, not a claim that the hazards change: landslid
 wildfire, river and coastal flood and sea level are the worst-case layers in
 `data/derived/tiles.json`, fixed for every step.
 
-## Why 5,000 people per step
+## There is no people cap
 
-Delivery, not planning, is the limit. Comparable programmes delivered:
+The brief's premise is "You have total control over a city… Unlimited money, zero
+committees." Money and committees are what used to cap a step, so the final brief removes
+the cap: *There is NO cap on how many people move per step: money and committees are
+removed by the brief. But every new neighbourhood must be liveable, with every limit taken
+from Valparaíso's own receipted data* (FINAL-BRIEF). `mayors/sim.py` therefore records
+`people_per_step` as `{"value": null, "kind": "none"}` and never passes a
+`relocation_cap` to the solver. What paces a world instead is liveability:
 
-- Valparaíso 2024 fire: 481 homes delivered or finished in about two years (≈240 a year).
-- Valparaíso 2014 fire: 2,900+ homes destroyed, 26 housing/urban works planned over the
-  reconstruction, 22 finished by 2023 (≈320 homes a year if all 2,900 are counted over
-  nine years).
-- Christchurch red zone, New Zealand: over 8,000 properties bought and cleared, with the
-  last demolition completed in October 2021, about ten years after the 2011 earthquake
-  (≈800 properties a year).
+- **Density.** A new neighbourhood may not be denser than the densest tile that exists in
+  Valparaíso today: `max residents / area_ha` over `data/derived/tiles.json`, which is
+  **169.5459 people/ha** on D5-r025-c135 (3,543.51 residents on 20.9 ha). It is computed in
+  `engine/limits.py`, never typed in. Mayors may still ask for 20–300
+  (`mayors/strategy.py` RANGES), because their recorded replies must replay; `mayors/sim.py`
+  clamps the value to the computed cap and logs a `density_clamp` event with its reason.
+- **Building share.** New floors are storeys, and a tile's built share after the new homes
+  may not exceed the largest share observed in today's tiles: `max built_m2 / (area_ha ×
+  10,000)` = **0.4036** on D5-r020-c135 (84,357.8 m² of 209,000 m²). One function,
+  `engine.limits.new_home_footprint`, gives that footprint to the solver, the scoreboard,
+  the metrics and the export, so `built_m2` means one thing everywhere: footprint, not
+  floor space. Floor space per resident today is **47.165276 m²** (check_city
+  `quake_pga`: 12,461,514.16 m² built / 264,209.50 residents), and homes are at least four
+  storeys, so enough storeys always fit in any positive room under the cap.
+- **Services.** Shelters within walking distance, tram stops, power sized for peak cooling:
+  unchanged, checked as before.
 
-So observed delivery is 240 to 800 homes a year. Converting homes to people needs a
-household size, which no source fetched here states: **assumption: 3.3 people per home**,
-a round mid-range figure. That gives 790 to 2,640 people a year, or 3,200 to 10,600 per
-four-year step. 5,000 per step (1,250 a year, about 380 homes a year at 3.3) sits in the
-lower half of that range, because Valparaíso's own delivery is the slow end, and because
-the city also has to build the non-housing works (shelters, measures) inside the same
-budget. Over 18 steps the cap is 90,000 people, about 41% of the 219,848 people in the
-union of the four movable hazard zones, so the horizon matters: a longer slider rehouses
-more, never less.
+A mayor may still move fewer people than it could, and once a sandbox has no exposed
+residents left its call is skipped with a recorded "no further moves" reason.
 
-The budget is a cap, not a quota: a mayor may move fewer people, and once a sandbox has
-no exposed residents left its call is skipped with a recorded "no further moves" reason.
+## Why 194.36 ha per step
 
-## Why 196 ha per step
-
-The safe land is receipted: 3,540 ha of destination tiles (`brief_inputs.json`,
-`computed: sum of destination tile area_ha`). Splitting it over the full horizon gives
-196 ha per step (3,540 ÷ 18, floored); over 18 steps the worlds can open at most 3,528 ha,
-so safe land is used at most once. This is a computed planning limit, not a market
-forecast. At the 5,000-person budget it implies an average density of about 25 people
-per hectare, inside the solver's allowed 20–300 band, so a mayor that clusters densely
-leaves land unused, and one that sprawls is held to a finite stock.
+The safe land is receipted: destination tiles total 3,539.78 ha, of which 412,166 m²
+(41.2166 ha) is already built, leaving 3,498.5634 free ha (sums over
+`data/derived/tiles.json`). Splitting the free land over the full horizon gives
+**194.3646 ha per step** (3,498.5634 ÷ 18); over 18 steps a world can open at most
+3,498.56 ha, so safe land is used at most once. This is a planning assumption (a city can
+prepare one term's worth of land in a term), not a market forecast. At the density cap
+169.5459 people/ha, one step's land could house about 32,952 people, far above what any
+recorded world actually moves, so land is not binding in practice either: the cap that
+binds is density on each destination tile.
 
 ## Sources
 
@@ -90,12 +98,11 @@ leaves land unused, and one that sprawls is held to a finite stock.
 
 ## Labelled assumptions
 
-- `assumption`: 3.3 people per home, used only to turn observed homes-per-year into
-  people-per-step. No fetched source states it.
-- `assumption`: 5,000 people per step, the lower-middle of the observed range, as argued
-  above.
-- `computed`: 196 ha per step = 3,540 safe ha ÷ 18 steps. The use of safe land at most
-  once over the horizon is a planning choice, stated here.
+- `assumption`: 194.3646 ha per step = 3,498.5634 free safe ha ÷ 18 steps. The use of safe
+  land at most once over the horizon is a planning choice, stated here.
+- `computed`: density cap 169.5459 people/ha and built-share cap 0.4036, both the maximum
+  observed in today's tiles; floor space 47.165276 m² per resident from check_city.
+- No people cap: the brief removes money and committees, so none is invented.
 - `assumption`: the four-year term is treated as the delivery period; real programmes
   straddle terms, so steps are not budget years.
 - `assumption`: steps are term-length periods counted from 2026 (the present), not aligned to

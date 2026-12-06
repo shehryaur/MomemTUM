@@ -26,6 +26,7 @@ from engine import MOVABLE_HAZARDS
 from engine.brief import build_brief
 from engine.bulletin import bulletin
 from engine.io import read_json, write_json
+from engine.limits import today_green_biomass
 from engine.measures import covered_residents, place_measures
 from engine.metrics import plan_metrics
 from engine.power import power_summary
@@ -51,7 +52,8 @@ SHELTER_WALK_M = 500
 
 
 def metrics(plan: dict, tiles_doc: dict) -> dict:
-    m = plan_metrics(plan, tiles_doc, today_green_ha=26967, today_biomass_t=860091,
+    today = today_green_biomass()  # brief_inputs.json: green and biomass are receipts, never literals
+    m = plan_metrics(plan, tiles_doc, today_green_ha=today["green_ha"], today_biomass_t=today["biomass_t"],
                      shelter_walk_m=SHELTER_WALK_M, transit_walk_m=TRANSIT_WALK_M)
     return {k: m[k] for k in ("green_ha", "biomass_t", "shelter_coverage", "transit_coverage")}
 

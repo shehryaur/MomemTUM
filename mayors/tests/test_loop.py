@@ -71,7 +71,9 @@ def test_phase_budget_is_a_fifth():
     assert b == {"relocation_cap": 43969, "land_cap_ha": 712}
 
 
-def test_committed_run_r1_replays_byte_identical(tmp_root):
+def test_committed_run_r1_replays_deterministically(tmp_root):
+    """r1's replies are the record; its committed outputs predate the density/coverage/footprint
+    rules (FIX-SPEC 5a-5d), so replay is compared to a second replay, not to old bytes."""
     import shutil
 
     real = loop.Path(__file__).resolve().parents[2]
@@ -79,4 +81,10 @@ def test_committed_run_r1_replays_byte_identical(tmp_root):
         pytest.skip("run r1 not recorded")
     shutil.copytree(real / "mayors/replies/r1", tmp_root / "mayors/replies/r1")
     loop.run("r1", replay=True)
-    assert _outputs(tmp_root, "r1") == _outputs(real, "r1")
+    first = _outputs(tmp_root, "r1")
+    loop.run("r1", replay=True)
+    assert _outputs(tmp_root, "r1") == first
+    # the recorded replies are still read verbatim, never re-asked
+    strat = json.loads((tmp_root / "runs/r1/p1_engineer_strategy.json").read_text())
+    rec = json.loads((tmp_root / "mayors/replies/r1/p1_engineer.json").read_text())
+    assert strat["mayor"] == rec["mayor"]
