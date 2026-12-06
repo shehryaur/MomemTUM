@@ -1,0 +1,1 @@
+{"code":"too_many_cells","message":"9728 x 7726 cells with 1 bands is over 1,000,000 cells or 16,000,000 across bands","hint":"use a larger cell_m, a smaller area or fewer layers","extras":{"what_fits":{"cell_m":1000,"bands":21}}}

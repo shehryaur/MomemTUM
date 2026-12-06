@@ -1,0 +1,45 @@
+{
+  "source_call_id": "098cd9df0c2cdf13",
+  "zones": {
+    "landslide": {
+      "png": "zones/landslide.png",
+      "bounds": [
+        -71.76011984131974,
+        -33.230478990149344,
+        -71.36935269272774,
+        -33.009493430255944
+      ],
+      "band": "landslide:in_zone"
+    },
+    "wildfire": {
+      "png": "zones/wildfire.png",
+      "bounds": [
+        -71.76011984131974,
+        -33.230478990149344,
+        -71.36935269272774,
+        -33.009493430255944
+      ],
+      "band": "wildfire:in_zone"
+    },
+    "flood_river": {
+      "png": "zones/flood_river.png",
+      "bounds": [
+        -71.76011984131974,
+        -33.230478990149344,
+        -71.36935269272774,
+        -33.009493430255944
+      ],
+      "band": "flood_river:in_zone"
+    },
+    "flood_coast": {
+      "png": "zones/flood_coast.png",
+      "bounds": [
+        -71.76011984131974,
+        -33.230478990149344,
+        -71.36935269272774,
+        -33.009493430255944
+      ],
+      "band": "flood_coast"
+    }
+  }
+}
