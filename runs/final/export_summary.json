@@ -1,0 +1,31 @@
+{
+ "computed_by": "scoring/export_plan.py on check_city 533b3725f338e2f4, flood zones 2888399a123baed0 and tiles.json",
+ "area_share_counts": {
+  "landslide": {
+   "people": 10313.413227741343,
+   "buildings_m2": 409209.3127440745
+  },
+  "wildfire": {
+   "people": 3332.8746931064225,
+   "buildings_m2": 119812.03245114532
+  },
+  "flood_river": {
+   "people": 0.0,
+   "buildings_m2": 28.23057041894444
+  },
+  "flood_coast": {
+   "people": 119.0044756648918,
+   "buildings_m2": 10831.516311216123
+  }
+ },
+ "moved_not_in_zone": {
+  "vacated_residents": 219320,
+  "outside_all_zones_min": 7597,
+  "outside_all_zones_max": 13753
+ },
+ "left_out": {
+  "left_out_pieces": 229,
+  "left_out_residents": 0.36,
+  "left_out_built_m2": 68
+ }
+}

@@ -1,0 +1,1319 @@
+{
+ "assets": [
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.653207,
+    -33.027138
+   ],
+   "kind": "source",
+   "tile": "T10-r010-c110"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.646444,
+    -33.024577
+   ],
+   "kind": "source",
+   "tile": "T10-r010-c120"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.638952,
+    -33.023236
+   ],
+   "kind": "source",
+   "tile": "T10-r010-c130"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.632817,
+    -33.024723
+   ],
+   "kind": "source",
+   "tile": "T10-r010-c140"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.65447,
+    -33.032445
+   ],
+   "kind": "source",
+   "tile": "T10-r020-c110"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.64783,
+    -33.031951
+   ],
+   "kind": "source",
+   "tile": "T10-r020-c120"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.638847,
+    -33.031951
+   ],
+   "kind": "source",
+   "tile": "T10-r020-c130"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.630758,
+    -33.031986
+   ],
+   "kind": "source",
+   "tile": "T10-r020-c140"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.623179,
+    -33.029703
+   ],
+   "kind": "source",
+   "tile": "T10-r020-c150"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.599377,
+    -33.035834
+   ],
+   "kind": "source",
+   "tile": "T10-r020-c170"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.59316,
+    -33.034389
+   ],
+   "kind": "source",
+   "tile": "T10-r020-c180"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.585971,
+    -33.033194
+   ],
+   "kind": "source",
+   "tile": "T10-r020-c190"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.655551,
+    -33.041204
+   ],
+   "kind": "source",
+   "tile": "T10-r030-c110"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.64783,
+    -33.040934
+   ],
+   "kind": "source",
+   "tile": "T10-r030-c120"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.638847,
+    -33.040934
+   ],
+   "kind": "source",
+   "tile": "T10-r030-c130"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.629911,
+    -33.041
+   ],
+   "kind": "source",
+   "tile": "T10-r030-c140"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.621651,
+    -33.043477
+   ],
+   "kind": "source",
+   "tile": "T10-r030-c150"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.611478,
+    -33.043896
+   ],
+   "kind": "source",
+   "tile": "T10-r030-c160"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.60237,
+    -33.04148
+   ],
+   "kind": "source",
+   "tile": "T10-r030-c170"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.593931,
+    -33.040934
+   ],
+   "kind": "source",
+   "tile": "T10-r030-c180"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.585103,
+    -33.041069
+   ],
+   "kind": "source",
+   "tile": "T10-r030-c190"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.578157,
+    -33.043293
+   ],
+   "kind": "source",
+   "tile": "T10-r030-c200"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.656381,
+    -33.049892
+   ],
+   "kind": "source",
+   "tile": "T10-r040-c110"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.64783,
+    -33.049917
+   ],
+   "kind": "source",
+   "tile": "T10-r040-c120"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.611897,
+    -33.049917
+   ],
+   "kind": "source",
+   "tile": "T10-r040-c160"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.602914,
+    -33.049917
+   ],
+   "kind": "source",
+   "tile": "T10-r040-c170"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.593931,
+    -33.049917
+   ],
+   "kind": "source",
+   "tile": "T10-r040-c180"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.567425,
+    -33.052196
+   ],
+   "kind": "source",
+   "tile": "T10-r040-c210"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.560038,
+    -33.052566
+   ],
+   "kind": "source",
+   "tile": "T10-r040-c220"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.656637,
+    -33.058888
+   ],
+   "kind": "source",
+   "tile": "T10-r050-c110"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.64783,
+    -33.058901
+   ],
+   "kind": "source",
+   "tile": "T10-r050-c120"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.638847,
+    -33.058901
+   ],
+   "kind": "source",
+   "tile": "T10-r050-c130"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.566982,
+    -33.058901
+   ],
+   "kind": "source",
+   "tile": "T10-r050-c210"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.560056,
+    -33.059304
+   ],
+   "kind": "source",
+   "tile": "T10-r050-c220"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.647831,
+    -33.067884
+   ],
+   "kind": "source",
+   "tile": "T10-r060-c120"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.575965,
+    -33.067884
+   ],
+   "kind": "source",
+   "tile": "T10-r060-c200"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.566982,
+    -33.076868
+   ],
+   "kind": "source",
+   "tile": "T10-r070-c210"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.557999,
+    -33.076867
+   ],
+   "kind": "source",
+   "tile": "T10-r070-c220"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.728938,
+    -33.089797
+   ],
+   "kind": "source",
+   "tile": "T10-r080-c030"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.728674,
+    -33.094853
+   ],
+   "kind": "source",
+   "tile": "T10-r090-c030"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.720692,
+    -33.096378
+   ],
+   "kind": "source",
+   "tile": "T10-r090-c040"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.712145,
+    -33.098532
+   ],
+   "kind": "source",
+   "tile": "T10-r090-c050"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.611897,
+    -33.094834
+   ],
+   "kind": "source",
+   "tile": "T10-r090-c160"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.735778,
+    -33.10367
+   ],
+   "kind": "source",
+   "tile": "T10-r100-c020"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.728679,
+    -33.103817
+   ],
+   "kind": "source",
+   "tile": "T10-r100-c030"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.719696,
+    -33.103817
+   ],
+   "kind": "source",
+   "tile": "T10-r100-c040"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.71072,
+    -33.103828
+   ],
+   "kind": "source",
+   "tile": "T10-r100-c050"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.734663,
+    -33.112526
+   ],
+   "kind": "source",
+   "tile": "T10-r110-c020"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.728679,
+    -33.1128
+   ],
+   "kind": "source",
+   "tile": "T10-r110-c030"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.719696,
+    -33.1128
+   ],
+   "kind": "source",
+   "tile": "T10-r110-c040"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.727645,
+    -33.119988
+   ],
+   "kind": "source",
+   "tile": "T10-r120-c030"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.719677,
+    -33.121764
+   ],
+   "kind": "source",
+   "tile": "T10-r120-c040"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.611897,
+    -33.121783
+   ],
+   "kind": "source",
+   "tile": "T10-r120-c160"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.531049,
+    -33.121783
+   ],
+   "kind": "source",
+   "tile": "T10-r120-c250"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.513083,
+    -33.121783
+   ],
+   "kind": "source",
+   "tile": "T10-r120-c270"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.495116,
+    -33.121783
+   ],
+   "kind": "source",
+   "tile": "T10-r120-c290"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.593931,
+    -33.130766
+   ],
+   "kind": "source",
+   "tile": "T10-r130-c180"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.531049,
+    -33.130766
+   ],
+   "kind": "source",
+   "tile": "T10-r130-c250"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.708091,
+    -33.146317
+   ],
+   "kind": "source",
+   "tile": "T10-r150-c050"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.611142,
+    -33.163912
+   ],
+   "kind": "source",
+   "tile": "T10-r170-c160"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.602517,
+    -33.166081
+   ],
+   "kind": "source",
+   "tile": "T10-r170-c170"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.540032,
+    -33.166699
+   ],
+   "kind": "source",
+   "tile": "T10-r170-c240"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.531049,
+    -33.166699
+   ],
+   "kind": "source",
+   "tile": "T10-r170-c250"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.522066,
+    -33.166699
+   ],
+   "kind": "source",
+   "tile": "T10-r170-c260"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.557999,
+    -33.175682
+   ],
+   "kind": "source",
+   "tile": "T10-r180-c220"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.540032,
+    -33.175682
+   ],
+   "kind": "source",
+   "tile": "T10-r180-c240"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.531049,
+    -33.175682
+   ],
+   "kind": "source",
+   "tile": "T10-r180-c250"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.450201,
+    -33.175682
+   ],
+   "kind": "source",
+   "tile": "T10-r180-c340"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.540032,
+    -33.184665
+   ],
+   "kind": "source",
+   "tile": "T10-r190-c240"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.556389,
+    -33.189984
+   ],
+   "kind": "source",
+   "tile": "T10-r200-c220"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.531049,
+    -33.193648
+   ],
+   "kind": "source",
+   "tile": "T10-r200-c250"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.522066,
+    -33.193648
+   ],
+   "kind": "source",
+   "tile": "T10-r200-c260"
+  },
+  {
+   "asset": "rooftop_solar",
+   "centroid": [
+    -71.441217,
+    -33.193648
+   ],
+   "kind": "source",
+   "tile": "T10-r200-c350"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.636601,
+    -33.025214
+   ],
+   "kind": "destination",
+   "tile": "D5-r015-c135"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.636601,
+    -33.029705
+   ],
+   "kind": "destination",
+   "tile": "D5-r020-c135"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.636601,
+    -33.034197
+   ],
+   "kind": "destination",
+   "tile": "D5-r025-c135"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.63211,
+    -33.038688
+   ],
+   "kind": "destination",
+   "tile": "D5-r030-c140"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.596177,
+    -33.038688
+   ],
+   "kind": "destination",
+   "tile": "D5-r030-c180"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.579961,
+    -33.040503
+   ],
+   "kind": "destination",
+   "tile": "D5-r030-c200"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.60516,
+    -33.088096
+   ],
+   "kind": "destination",
+   "tile": "D5-r085-c170"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.600669,
+    -33.088096
+   ],
+   "kind": "destination",
+   "tile": "D5-r085-c175"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.519424,
+    -33.09879
+   ],
+   "kind": "destination",
+   "tile": "D5-r095-c265"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.523598,
+    -33.102314
+   ],
+   "kind": "destination",
+   "tile": "D5-r100-c260"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.596177,
+    -33.110554
+   ],
+   "kind": "destination",
+   "tile": "D5-r110-c180"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.591686,
+    -33.110554
+   ],
+   "kind": "destination",
+   "tile": "D5-r110-c185"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.524312,
+    -33.110554
+   ],
+   "kind": "destination",
+   "tile": "D5-r110-c260"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.51982,
+    -33.110554
+   ],
+   "kind": "destination",
+   "tile": "D5-r110-c265"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.515329,
+    -33.110554
+   ],
+   "kind": "destination",
+   "tile": "D5-r110-c270"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.528803,
+    -33.115046
+   ],
+   "kind": "destination",
+   "tile": "D5-r115-c255"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.524312,
+    -33.115046
+   ],
+   "kind": "destination",
+   "tile": "D5-r115-c260"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.51982,
+    -33.115046
+   ],
+   "kind": "destination",
+   "tile": "D5-r115-c265"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.515329,
+    -33.115046
+   ],
+   "kind": "destination",
+   "tile": "D5-r115-c270"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.528803,
+    -33.119537
+   ],
+   "kind": "destination",
+   "tile": "D5-r120-c255"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.524312,
+    -33.119537
+   ],
+   "kind": "destination",
+   "tile": "D5-r120-c260"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.51982,
+    -33.119537
+   ],
+   "kind": "destination",
+   "tile": "D5-r120-c265"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.515329,
+    -33.119537
+   ],
+   "kind": "destination",
+   "tile": "D5-r120-c270"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.533295,
+    -33.124029
+   ],
+   "kind": "destination",
+   "tile": "D5-r125-c250"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.528803,
+    -33.124029
+   ],
+   "kind": "destination",
+   "tile": "D5-r125-c255"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.524312,
+    -33.124029
+   ],
+   "kind": "destination",
+   "tile": "D5-r125-c260"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.51982,
+    -33.124029
+   ],
+   "kind": "destination",
+   "tile": "D5-r125-c265"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.533295,
+    -33.12852
+   ],
+   "kind": "destination",
+   "tile": "D5-r130-c250"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.528803,
+    -33.12852
+   ],
+   "kind": "destination",
+   "tile": "D5-r130-c255"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.524312,
+    -33.12852
+   ],
+   "kind": "destination",
+   "tile": "D5-r130-c260"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.537787,
+    -33.133012
+   ],
+   "kind": "destination",
+   "tile": "D5-r135-c245"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.533295,
+    -33.133012
+   ],
+   "kind": "destination",
+   "tile": "D5-r135-c250"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.528803,
+    -33.133012
+   ],
+   "kind": "destination",
+   "tile": "D5-r135-c255"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.537787,
+    -33.137504
+   ],
+   "kind": "destination",
+   "tile": "D5-r140-c245"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.533295,
+    -33.137504
+   ],
+   "kind": "destination",
+   "tile": "D5-r140-c250"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.694992,
+    -33.141995
+   ],
+   "kind": "destination",
+   "tile": "D5-r145-c070"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.533295,
+    -33.141995
+   ],
+   "kind": "destination",
+   "tile": "D5-r145-c250"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.694992,
+    -33.146487
+   ],
+   "kind": "destination",
+   "tile": "D5-r150-c070"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.663551,
+    -33.146487
+   ],
+   "kind": "destination",
+   "tile": "D5-r150-c105"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.627618,
+    -33.146487
+   ],
+   "kind": "destination",
+   "tile": "D5-r150-c145"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.623127,
+    -33.146487
+   ],
+   "kind": "destination",
+   "tile": "D5-r150-c150"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.618635,
+    -33.146487
+   ],
+   "kind": "destination",
+   "tile": "D5-r150-c155"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.627619,
+    -33.150978
+   ],
+   "kind": "destination",
+   "tile": "D5-r155-c145"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.623127,
+    -33.150978
+   ],
+   "kind": "destination",
+   "tile": "D5-r155-c150"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.618635,
+    -33.150978
+   ],
+   "kind": "destination",
+   "tile": "D5-r155-c155"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.614144,
+    -33.150978
+   ],
+   "kind": "destination",
+   "tile": "D5-r155-c160"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.551261,
+    -33.150978
+   ],
+   "kind": "destination",
+   "tile": "D5-r155-c230"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.54677,
+    -33.150978
+   ],
+   "kind": "destination",
+   "tile": "D5-r155-c235"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.537787,
+    -33.150978
+   ],
+   "kind": "destination",
+   "tile": "D5-r155-c245"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.627618,
+    -33.15547
+   ],
+   "kind": "destination",
+   "tile": "D5-r160-c145"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.623127,
+    -33.15547
+   ],
+   "kind": "destination",
+   "tile": "D5-r160-c150"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.618635,
+    -33.15547
+   ],
+   "kind": "destination",
+   "tile": "D5-r160-c155"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.614143,
+    -33.15547
+   ],
+   "kind": "destination",
+   "tile": "D5-r160-c160"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.551261,
+    -33.15547
+   ],
+   "kind": "destination",
+   "tile": "D5-r160-c230"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.54677,
+    -33.15547
+   ],
+   "kind": "destination",
+   "tile": "D5-r160-c235"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.542278,
+    -33.15547
+   ],
+   "kind": "destination",
+   "tile": "D5-r160-c240"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.537787,
+    -33.15547
+   ],
+   "kind": "destination",
+   "tile": "D5-r160-c245"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.617005,
+    -33.162518
+   ],
+   "kind": "destination",
+   "tile": "D5-r170-c155"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.609511,
+    -33.164012
+   ],
+   "kind": "destination",
+   "tile": "D5-r170-c165"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.474905,
+    -33.173436
+   ],
+   "kind": "destination",
+   "tile": "D5-r180-c315"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.452447,
+    -33.173436
+   ],
+   "kind": "destination",
+   "tile": "D5-r180-c340"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.447955,
+    -33.173436
+   ],
+   "kind": "destination",
+   "tile": "D5-r180-c345"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.398539,
+    -33.174758
+   ],
+   "kind": "destination",
+   "tile": "D5-r180-c400"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.537787,
+    -33.177928
+   ],
+   "kind": "destination",
+   "tile": "D5-r185-c245"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.533295,
+    -33.182419
+   ],
+   "kind": "destination",
+   "tile": "D5-r190-c250"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.533295,
+    -33.18691
+   ],
+   "kind": "destination",
+   "tile": "D5-r195-c250"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.528803,
+    -33.186911
+   ],
+   "kind": "destination",
+   "tile": "D5-r195-c255"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.470413,
+    -33.18691
+   ],
+   "kind": "destination",
+   "tile": "D5-r195-c320"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.452447,
+    -33.191402
+   ],
+   "kind": "destination",
+   "tile": "D5-r200-c340"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.524312,
+    -33.195894
+   ],
+   "kind": "destination",
+   "tile": "D5-r205-c260"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.51982,
+    -33.200385
+   ],
+   "kind": "destination",
+   "tile": "D5-r210-c265"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.51982,
+    -33.204877
+   ],
+   "kind": "destination",
+   "tile": "D5-r215-c265"
+  },
+  {
+   "asset": "shelter",
+   "centroid": [
+    -71.515329,
+    -33.204877
+   ],
+   "kind": "destination",
+   "tile": "D5-r215-c270"
+  }
+ ],
+ "why": "assets in runs/final*/p*_hybrid_plan.json with no read_sites receipt; shelters must show 0 in every zone and inside the boundary"
+}

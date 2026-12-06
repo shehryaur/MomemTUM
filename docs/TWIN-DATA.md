@@ -1,0 +1,81 @@
+# Twin data contract (v2, 2026-12-05)
+
+One rule: **the twin shows only what the backend computed, and every number on screen carries its source.**
+A source is a PangeAI `call_id`, `"computed:<script>"` for a committed step on receipted inputs, or
+`"assumption"` (shown in the UI with an "assumption" tag). Nothing else.
+
+## Adopted plan
+`scoring/adopt.py` picks the final plan by the brief's Hazard-proof rubric over the four phase-5 plans
+(gate: fewer people and buildings than today in every hazard; then most hazard x {people, buildings}
+cells won; then least biomass lost). It writes `runs/final/adopted_plan.json`,
+`runs/final/adopted_scoreboard.json` and `runs/final/adoption.json`. The council history
+(`runs/final/p*_hybrid_*`) stays as recorded. Everything downstream (export, README, twin) reads the
+adopted plan.
+
+## Files `twin/scripts/build_layers.py` writes (in `twin/public/layers/`)
+
+### `projects.json`
+```json
+{
+  "plan": "runs/final/adopted_plan.json",
+  "adopted_from": "planner",
+  "projects": [
+    {
+      "id": "asset-wind-0",               // unique, stable: <kind>-<type>-<index in plan list>
+      "kind": "asset",                    // "asset" | "measure" | "land_use"
+      "type": "wind",                     // plan type string
+      "label": "Wind turbine",            // short human name
+      "hazards": [],                      // hazards it defends (from mayors/infra.json for measures)
+      "tile": "D5-r175-c355",
+      "lon": -71.6, "lat": -33.0,         // tile centroid (tiles.json centroid), deterministic offset per index so icons don't stack
+      "what": "one line, from infra.json 'what' or a fixed label",
+      "rule": "G8",                       // paper rule id when the plan/infra names one, else the plan's rule string, else null
+      "numbers": [
+        {"name": "Power", "value": 0.6261, "unit": "MW", "source": "computed:engine/solver.py"},
+        {"name": "Site safety check", "value": null, "unit": "", "source": "8cbd1f32e1a6a783"},
+        {"name": "Wind power at 100 m", "value": 260.5, "unit": "W/m2", "source": "1e4073596ff3191e"}
+      ]
+    }
+  ]
+}
+```
+A call_id source is allowed only when that reply contains that exact value (or the tile field it carries).
+Numbers come only from the plan item itself (with its `call_id`) and the tile's receipted fields in
+`data/derived/tiles.json` (`solar_pvout`, `wind_power_100m`, `slope_mean_deg`, `biomass_t`,
+`green_ha`, `in_zone.*` from the tile `call_id`). A plan number with no call_id gets
+`"source": "computed:engine/<file>.py"` if the engine computed it from receipted inputs, else
+`"assumption"`.
+
+### `adoption.json`
+Copy of `runs/final/adoption.json` plus `today`/`today_built` per hazard and the adopted scoreboard's
+`after`, `after_built`, `people_moved`, `biomass_t`, `green_ha`, power summary. The sidebar reads only this
+for its big numbers.
+
+`sources` names each block's source (`today`: check_city call_id; `after`, `people_moved`:
+`computed:scoring/adopt.py`; `power`: `computed:mayors/power.py`).
+
+### `plan.json`
+The adopted plan for the Utopia view: `vacated` (tile ids emptied), `placed`
+(`{tile, residents, floors, footprint_m2, height_m, storey_m, source}`; floors and footprint from
+`scoring/export_plan.py`, height = floors x `storey_m`, an assumption shown as such), and `flows`
+(`{from, to, people}`). Moves are drawn only when the Moves chip is on.
+
+Existing files (`tiles.json`, `buildings.json`, `flood.json`, `boundary.json`, `people.json`,
+`finds.json`, `runs.json`, `meta.json`) keep their shape. `runs.json` gains nothing; the twin's main view
+is the adopted plan.
+
+## Pick payload (TwinMap -> App)
+`onPick({kind: "project", id})`, `onPick({kind: "tile", id})`, `onPick({kind: "home", id: tile})` or
+`onPick({kind: "find", id})` with find ids `pick-<n>` (the ten checked picks) or `find-<index>`.
+App looks the id up in the loaded JSON; TwinMap never formats numbers.
+
+## Hazards the twin can switch on (all six)
+`flood_coast`, `flood_river`, `landslide`, `wildfire`, `liquefaction`, `hot_days`.
+Draw each only inside its real zone (tile zone_share > 0, flood polygons for floods). Liquefaction has 0
+residents (say so). `hot_days` is city-wide at about 28 km (say so; draw as a light whole-city tint).
+One hazard at a time by default.
+
+## Test hook (always on)
+`window.__twin = { ready: bool, viewer, projects: [...ids], screenPos(id) -> {x, y} | null,
+  camera() -> {lon, lat, height, heading, pitch}, tour(): Promise, hazard(name|null), picked() }`.
+With render-on-demand, `screenPos` and `camera` call `viewer.scene.requestRender()` first.

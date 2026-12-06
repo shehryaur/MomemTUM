@@ -1,0 +1,158 @@
+{
+ "buildings": {
+  "count": 117235,
+  "receipts": [
+   "7524f3d5d05c0fcc",
+   "b16d0be7390a5ecb"
+  ],
+  "caption": "Overture footprints; height = GHSL 100 m cell mean at the footprint (measured, not per building); 3 m minimum shown for cells reading 0"
+ },
+ "tiles": {
+  "count": 624,
+  "receipt": "per-tile read_sites call_id",
+  "boundary_ref": "b608a41a0eabef52"
+ },
+ "people": {
+  "dots": 5276,
+  "residents": 264208,
+  "dot_residents": 50,
+  "caption": "1 dot ≈ 50 residents of its tile (PangeAI 2025 population, tile receipt); dot position inside the tile is visual only"
+ },
+ "flood": {
+  "count": 363,
+  "receipts": [
+   "2888399a123baed0",
+   "533b3725f338e2f4"
+  ],
+  "caption": "Worst-case water surface: river 1-in-500 depth; coast 1-in-1000 storm tide on 2100 sea level (upper bound, no defences)"
+ },
+ "runs": {
+  "final": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5"
+  ],
+  "final_s1": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5"
+  ],
+  "final_s2": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5"
+  ],
+  "r1": [
+   "1"
+  ]
+ },
+ "finds": {
+  "count": 436,
+  "picks": 10,
+  "metrics": {
+   "accuracy": 0.869,
+   "classes": {
+    "building": {
+     "f1": 0.514,
+     "iou": 0.346,
+     "pixels_labelled": 148244,
+     "precision": 0.388,
+     "recall": 0.759
+    },
+    "green": {
+     "f1": 0.953,
+     "iou": 0.91,
+     "pixels_labelled": 2582907,
+     "precision": 0.981,
+     "recall": 0.927
+    },
+    "other": {
+     "f1": 0.52,
+     "iou": 0.352,
+     "pixels_labelled": 380287,
+     "precision": 0.52,
+     "recall": 0.52
+    }
+   },
+   "evaluation": "out-of-fold, 4 folds of 2 km spatial blocks; every prediction is from a model that never saw that block's labels",
+   "find_precision_vs_overture": {
+    "after": 0.972,
+    "after_on_shipped_outlines": 0.972,
+    "before": 0.855,
+    "building_finds_after": 399,
+    "building_finds_before": 974,
+    "measure": "share of building finds whose pixels are >= 0.3 covered by Overture footprints; Overture is used only to measure, never to keep or drop a find"
+   },
+   "find_rules": {
+    "building_min_px": 20,
+    "building_p_min": 0.7,
+    "flood_share_min": 0.5,
+    "legacy_building_min_px": 12,
+    "legacy_building_p_min": 0.6,
+    "overture_overlap_ok": 0.3,
+    "park_confidence_min": 0.8,
+    "park_min_px": 100,
+    "park_p_min": 0.7,
+    "pick_server_zone_share_min": 0.5,
+    "tile_zone_share_min": 1.0
+   },
+   "finds": {
+    "building": 399,
+    "park": 37
+   },
+   "finds_by_hazard": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 194,
+    "wildfire": 242
+   },
+   "fold_accuracy": [
+    0.901,
+    0.841,
+    0.877,
+    0.859
+   ],
+   "input": "Sentinel-2 L2A true colour only (S2C_19HBD_20260502, find_scenes 0e0b075afe2c3603)",
+   "labels": {
+    "building": "Overture footprints cover >= 30 % of the pixel (7524f3d5d05c0fcc)",
+    "green": "tree + shrub + grass >= 60 % from 100 m land cover (098cd9df0c2cdf13), no building; coarse"
+   },
+   "model": "baseline",
+   "pick_call_ids": [
+    "2b833893bd041371",
+    "4ad636707d492215"
+   ],
+   "pick_relabelled": 0,
+   "picked": 10,
+   "pixel_m": 10,
+   "pixels": 3111438,
+   "server_dropped": [
+    "f77b908494812"
+   ],
+   "site_class": "dropped: it rested on a December 2019 vs May 2026 change, which mixes season with construction and cannot be checked from one image"
+  },
+  "caption": "Bonus model: Sentinel-2 RGB only (2026 scene) → buildings and parks in worst-case zones"
+ },
+ "projects": {
+  "count": 880,
+  "plan": "runs/final/adopted_plan.json"
+ },
+ "adoption": {
+  "adopted": "planner",
+  "people_moved": 219321
+ },
+ "plan": {
+  "vacated": 192,
+  "placed": 64,
+  "flows": 243
+ },
+ "boundary": {
+  "source": "OSM relation 110808, islands dropped"
+ }
+}

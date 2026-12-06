@@ -1,0 +1,27 @@
+{
+  "name": "momentum-valparaiso-twin",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "layers": "python3 scripts/build_layers.py"
+  },
+  "dependencies": {
+    "cesium": "1.124.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "vite-plugin-cesium": "^1.2.23"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.4.1",
+    "vite": "^6.3.5"
+  },
+  "overrides": {
+    "cesium": "1.124.0",
+    "@cesium/widgets": "10.1.0",
+    "@zip.js/zip.js": "2.7.57"
+  }
+}

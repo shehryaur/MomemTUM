@@ -1,2 +1,12 @@
 .claude/settings.local.json
 .DS_Store
+data/raw/scenes/*.tif
+__pycache__/
+*.pyc
+.pytest_cache/
+.env.local
+twin/.env.local
+.playwright-mcp/
+twin/e2e/shots/
+twin/e2e/last-run.json
+demo/out/

@@ -1,0 +1,19 @@
+{
+  "note": "Closed menu of measures. Mayors switch items on; code places them. No measure lowers a PangeAI exposure number (hazard maps are fixed): each reports residents covered, source computed from tile receipts, as a design assumption.",
+  "hazards": ["landslide", "wildfire", "flood_river", "flood_coast", "quake_pga", "hot_days"],
+  "cases": ["warned", "sudden"],
+  "measures": {
+    "slope_stabilisation": {"hazards": ["landslide"], "cases": ["sudden"], "place": "in-zone source tiles kept in place", "what": "retaining walls, soil nailing, slope drainage", "rules": ["E2", "E6", "P2"]},
+    "landslide_monitoring": {"hazards": ["landslide"], "cases": ["warned"], "place": "in-zone source tiles", "what": "rain-threshold alerts and slope sensors that trigger evacuation", "rules": ["N8", "E4"]},
+    "defensible_space": {"hazards": ["wildfire"], "cases": ["sudden"], "place": "in-zone source tiles kept in place", "what": "ember-resistant hardening of homes kept in place: non-combustible roofs (CONAF), ember-proof vents, clean gutters; no vegetation is cleared", "note": "Key kept so recorded replies replay. The recorded mayor prompt (prompts/common.md) still reads the old wording 'fuel-free rings'; no placement or score ever depended on clearing (measures change no land use, green or biomass)", "rules": ["G9", "N2"]},
+    "native_fire_belt": {"hazards": ["wildfire", "landslide"], "cases": ["sudden"], "place": "vacated or green tiles between homes and wildland", "what": "fire-resistant native vegetation replacing exotic plantations; roots hold slopes", "rules": ["G4", "G8", "G10"]},
+    "fire_detection": {"hazards": ["wildfire"], "cases": ["warned"], "place": "safe tiles with view of wildfire zones", "what": "fire cameras and sirens", "rules": ["N8", "E4"]},
+    "quebrada_drainage": {"hazards": ["flood_river", "landslide"], "cases": ["sudden"], "place": "tiles in river-flood and landslide paths", "what": "culverts and restored quebrada channels for floods with little or no warning", "rules": ["G8", "G3", "E3"]},
+    "flood_warning": {"hazards": ["flood_river", "flood_coast"], "cases": ["warned"], "place": "safe tiles next to flood zones", "what": "river gauges, weather station, tide alerts and sirens: a window for lockdown and evacuation", "rules": ["N8", "E4"]},
+    "living_shoreline": {"hazards": ["flood_coast"], "cases": ["sudden"], "place": "coastal tiles in the flood_coast zone", "what": "dunes, wetland and raised promenade in front of homes kept in place", "rules": ["G3", "G10", "P8"]},
+    "seismic_retrofit": {"hazards": ["quake_pga"], "cases": ["sudden"], "place": "all tiles with residents", "what": "retrofit to DS 61 / NCh433", "rules": ["E1", "E8"]},
+    "lifeline_redundancy": {"hazards": ["quake_pga", "flood_river", "flood_coast", "wildfire"], "cases": ["sudden"], "place": "safe tiles", "what": "looped water and power, backup links to hospitals and schools", "rules": ["E3", "E4"]},
+    "cool_city": {"hazards": ["hot_days"], "cases": ["warned", "sudden"], "place": "tiles with residents", "what": "shade trees, cool roofs, water points, cooling centres", "rules": ["G3", "P8", "N3"]},
+    "shelters_and_routes": {"hazards": ["landslide", "wildfire", "flood_river", "flood_coast", "quake_pga"], "cases": ["warned", "sudden"], "place": "safe tiles within walking distance", "what": "shelters and signed evacuation routes on safe ground", "rules": ["P3", "N2", "N3"]}
+  }
+}

@@ -1,0 +1,262 @@
+{
+ "per_capita_kwh": {
+  "value": 4322.993,
+  "unit": "kWh per person per year",
+  "year": 2023,
+  "source": "World Bank WDI EG.USE.ELEC.KH.PC (IEA statistics), Chile",
+  "url": "https://www.ceicdata.com/en/chile/environmental-energy-production-and-consumption",
+  "quote": "Electric Power Consumption per capita was reported at 4,322.993 kWh in 2023"
+ },
+ "solar_density": {
+  "acres_per_mwac": 8.9,
+  "source": "NREL/TP-6A20-56290 (Ong et al. 2013), total-area capacity-weighted avg",
+  "url": "https://www.osti.gov/biblio/1086349",
+  "mw_per_ha": 0.2776462505789618
+ },
+ "wind_density": {
+  "mw_per_km2": 3.0,
+  "source": "NREL/TP-6A2-45834 (Denholm et al. 2009), Conclusions",
+  "url": "https://www.osti.gov/biblio/964608",
+  "quote": "average value for the total project area was about 34 ± 22 hectares/MW",
+  "mw_per_ha": 0.03
+ },
+ "cooling_degree_days": {
+  "mean": 304.2494166880008,
+  "max": 394.489501953125,
+  "call_id": "fb3dff302f27c355",
+  "uplift": 0.0,
+  "note": "national per-capita figure already includes cooling"
+ },
+ "demand_mw": {
+  "value": 130.4,
+  "source": "computed",
+  "residents": 264209,
+  "formula": "residents x kWh/person/yr / 8760 / 1000"
+ },
+ "clean_mw_by_plan": {
+  "runs/smoke/p1_smoketest_greedy_plan.json": {
+   "solar_capacity_mw": 0,
+   "solar_avg_mw": {
+    "value": 0,
+    "source": "computed",
+    "formula": "capacity x solar_pvout (kWh/kWp/day) / 24",
+    "call_id": null
+   },
+   "wind_capacity_mw": 89.4,
+   "wind_note": "wind average output not computed: no cited power curve; capacity only",
+   "value": 89.4,
+   "source": "computed",
+   "formula": "design capacity, solar + wind"
+  },
+  "runs/smoke/p1_smoketest_cpsat_plan.json": {
+   "solar_capacity_mw": 0,
+   "solar_avg_mw": {
+    "value": 0,
+    "source": "computed",
+    "formula": "capacity x solar_pvout (kWh/kWp/day) / 24",
+    "call_id": null
+   },
+   "wind_capacity_mw": 89.1,
+   "wind_note": "wind average output not computed: no cited power curve; capacity only",
+   "value": 89.1,
+   "source": "computed",
+   "formula": "design capacity, solar + wind"
+  }
+ },
+ "asset_receipts": {
+  "save_shapes": [
+   "772aca09c3a65851",
+   "155f229a09516c33",
+   "4f0068efe9e21956",
+   "c5ae97a756f8b7f7"
+  ],
+  "shapes_ref": "a26625378c2002d4",
+  "boundary_ref": "b608a41a0eabef52",
+  "read_sites": [
+   "697c9bebc32297ca",
+   "c8df765627e282ea",
+   "3f5bd356ace8377e",
+   "6ae7171957e81990",
+   "7b6ed29b1f2f349c",
+   "8cbd1f32e1a6a783",
+   "b46dfc08e7f26806",
+   "b8ec4692f56300bc",
+   "5ee5e8a10f9ed0f4",
+   "ba4cfd9f5e5ddab0",
+   "8a7f75079f601497",
+   "d6a540c7fa5df535",
+   "d1a05dc4a5194cfa",
+   "ce5478afbbb71069",
+   "f7ededbd65dd867d"
+  ]
+ },
+ "constants": {
+  "per_capita_kwh": {
+   "value": 4322.993,
+   "year": 2023,
+   "unit": "kWh per person per year",
+   "source": "World Bank WDI EG.USE.ELEC.KH.PC (IEA statistics), Chile",
+   "url": "https://www.ceicdata.com/en/chile/environmental-energy-production-and-consumption",
+   "quote": "Electric Power Consumption per capita was reported at 4,322.993 kWh in 2023"
+  },
+  "cooling_w_per_degc_per_capita": {
+   "value": 90.0,
+   "range": [
+    35.0,
+    90.0
+   ],
+   "source": "Waite et al. 2017, Global trends in urban electricity demands for cooling and heating (Energy); upper end of the OECD range, used for the hottest projected year",
+   "url": "https://qsel.columbia.edu/assets/uploads/blog/2019/publications/global-trends-in-urban-electricity-demands-for-cooling-and-heating.pdf",
+   "quote": "cooling electricity response of 35-90 Watts per °C per capita above room temperature"
+  },
+  "peak": {
+   "peak_mw": 11897,
+   "energy_gwh": 83240,
+   "year": 2024,
+   "source": "CNE, Informe Final Estudio periodo de control de punta, Tabla 11 (Caso 2024)",
+   "url": "https://www.cne.cl/wp-content/uploads/2026/09/Informe-Final-Estudio-periodo-de-control-de-punta-1.pdf",
+   "quote": "Demanda total anual 83,24 TWh; Demanda máxima anual 11.897 MW",
+   "factor": 1.252
+  },
+  "wind_capacity_factor": {
+   "value": 0.36,
+   "year": 2023,
+   "source": "IRENA, Renewable Power Generation Costs in 2023 (summary): global weighted average capacity factor of new onshore wind",
+   "url": "https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2024/Sep/IRENA_TEC_Renewable-power-generation-costs_2023_Summary_ES.pdf",
+   "quote": "aumentó del 27 % en 2010 al 36 % en 2023"
+  },
+  "roof_share": {
+   "value": 0.26,
+   "source": "Gagnon et al. 2016, NREL/TP-6A20-65298: suitable share of small-building rooftop area",
+   "url": "https://www.solarpowerworldonline.com/2016/03/nrel-revises-energy-generating-potential-rooftop-solar/",
+   "quote": "only 26 percent of those buildings' total rooftop area is suitable for development"
+  },
+  "kwp_per_m2": {
+   "value": 0.1375,
+   "source": "Gagnon et al. 2018 (Environ. Res. Lett.): 1118 GW on 8.13 billion m2 suitable roof area",
+   "url": "https://nrel.gov/docs/fy18osti/70760.pdf",
+   "quote": "8.13 billion m2 of suitable roof area could host 1118 GW of PV capacity"
+  },
+  "storage_hours": {
+   "value": 4.0,
+   "source": "NREL Annual Technology Baseline 2024, utility-scale battery storage (4-hour default)",
+   "url": "https://atb.nrel.gov/electricity/2024/utility-scale_battery_storage",
+   "quote": "4-hour durations are anticipated to be more typical in the utility-scale market"
+  }
+ },
+ "summary_by_plan": {
+  "runs/smoke/p1_smoketest_greedy_plan.json": {
+   "demand_mw": {
+    "value": 130.4,
+    "source": "computed",
+    "formula": "residents x per-capita kWh/yr / 8760 / 1000"
+   },
+   "peak_demand_mw": {
+    "value": 170.6,
+    "source": "computed",
+    "formula": "demand_mwh_per_year / 8760 x peak factor 1.252 (CNE 2024 peak MW / average MW)"
+   },
+   "demand_mwh_per_year": {
+    "value": 1193803,
+    "source": "computed",
+    "formula": "demand_mw x 8760 + cooling_mwh_per_year"
+   },
+   "cooling_mwh_per_year": {
+    "value": 51499,
+    "source": "computed",
+    "call_id": "fb3dff302f27c355",
+    "formula": "(CDD p90 - CDD mean) x 90 W/°C/person x 24 h x residents; the national per-capita figure already covers average cooling, so only the hot-year excess is added",
+    "cdd_mean": 304.2494166880008,
+    "cdd_p90": 394.489501953125
+   },
+   "clean_mw": {
+    "value": 467.8,
+    "source": "computed",
+    "by_type": {
+     "solar": 0.0,
+     "rooftop_solar": 378.5,
+     "wind": 89.4
+    },
+    "formula": "design capacity: solar + rooftop solar + wind"
+   },
+   "clean_mwh_per_year": {
+    "value": 913017,
+    "source": "computed",
+    "by_type": {
+     "solar": 0,
+     "rooftop_solar": 631180,
+     "wind": 281837
+    },
+    "formula": "solar: MW x 1000 x pvout x 365 / 1000; wind: MW x 8760 x CF 0.36 (IRENA 2023)"
+   },
+   "clean_share_of_demand": {
+    "value": 0.765,
+    "source": "computed"
+   },
+   "peak_covered": false,
+   "storage": {
+    "mw": 81.2,
+    "mwh": 324.9,
+    "source": "computed",
+    "formula": "peak_demand_mw - wind MW (solar counted 0 at the evening peak); MWh = MW x 4 h (NREL ATB 2024)"
+   }
+  },
+  "runs/smoke/p1_smoketest_cpsat_plan.json": {
+   "demand_mw": {
+    "value": 130.4,
+    "source": "computed",
+    "formula": "residents x per-capita kWh/yr / 8760 / 1000"
+   },
+   "peak_demand_mw": {
+    "value": 170.6,
+    "source": "computed",
+    "formula": "demand_mwh_per_year / 8760 x peak factor 1.252 (CNE 2024 peak MW / average MW)"
+   },
+   "demand_mwh_per_year": {
+    "value": 1193803,
+    "source": "computed",
+    "formula": "demand_mw x 8760 + cooling_mwh_per_year"
+   },
+   "cooling_mwh_per_year": {
+    "value": 51499,
+    "source": "computed",
+    "call_id": "fb3dff302f27c355",
+    "formula": "(CDD p90 - CDD mean) x 90 W/°C/person x 24 h x residents; the national per-capita figure already covers average cooling, so only the hot-year excess is added",
+    "cdd_mean": 304.2494166880008,
+    "cdd_p90": 394.489501953125
+   },
+   "clean_mw": {
+    "value": 422.5,
+    "source": "computed",
+    "by_type": {
+     "solar": 0.0,
+     "rooftop_solar": 333.5,
+     "wind": 89.1
+    },
+    "formula": "design capacity: solar + rooftop solar + wind"
+   },
+   "clean_mwh_per_year": {
+    "value": 838328,
+    "source": "computed",
+    "by_type": {
+     "solar": 0,
+     "rooftop_solar": 557483,
+     "wind": 280846
+    },
+    "formula": "solar: MW x 1000 x pvout x 365 / 1000; wind: MW x 8760 x CF 0.36 (IRENA 2023)"
+   },
+   "clean_share_of_demand": {
+    "value": 0.702,
+    "source": "computed"
+   },
+   "peak_covered": false,
+   "storage": {
+    "mw": 81.5,
+    "mwh": 326.2,
+    "source": "computed",
+    "formula": "peak_demand_mw - wind MW (solar counted 0 at the evening peak); MWh = MW x 4 h (NREL ATB 2024)"
+   }
+  }
+ },
+ "helper": "engine.power.power_summary(plan, tiles_doc); engine.power.add_rooftop_solar(plan, tiles_doc)"
+}

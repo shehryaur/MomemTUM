@@ -1,0 +1,2357 @@
+{
+ "city": {
+  "biomass_t": {
+   "call_id": "533b3725f338e2f4",
+   "path": "payload.land_today.biomass_carbon_t",
+   "source": "receipt",
+   "value": 860091
+  },
+  "cooling_degree_days_p90": {
+   "call_id": "fb3dff302f27c355",
+   "path": "payload.sites[0].values.cooling_degree_days.p90",
+   "source": "receipt",
+   "value": 394
+  },
+  "green_ha": {
+   "call_id": "533b3725f338e2f4",
+   "path": "payload.land_today.green_ha",
+   "source": "receipt",
+   "value": 26967
+  },
+  "hot_days_p90": {
+   "call_id": "fb3dff302f27c355",
+   "path": "payload.sites[0].values.hot_days.p90",
+   "source": "receipt",
+   "value": 0.05
+  },
+  "residents": {
+   "call_id": "533b3725f338e2f4",
+   "path": "payload.population_2025",
+   "source": "receipt",
+   "value": 264210
+  },
+  "safe_land_ha": {
+   "formula": "sum of destination tile area_ha",
+   "source": "computed",
+   "value": 3540
+  }
+ },
+ "exposure": {
+  "flood_coast": {
+   "call_id": "533b3725f338e2f4",
+   "path": "payload.hazards[flood_coast]",
+   "source": "receipt",
+   "value": 316
+  },
+  "flood_river": {
+   "call_id": "533b3725f338e2f4",
+   "path": "payload.hazards[flood_river]",
+   "source": "receipt",
+   "value": 102
+  },
+  "landslide": {
+   "call_id": "533b3725f338e2f4",
+   "path": "payload.hazards[landslide]",
+   "source": "receipt",
+   "value": 140661
+  },
+  "wildfire": {
+   "call_id": "533b3725f338e2f4",
+   "path": "payload.hazards[wildfire]",
+   "source": "receipt",
+   "value": 193447
+  }
+ },
+ "names_source": "OpenStreetMap place nodes, data/raw/osm/places_valparaiso.manifest.json",
+ "neighbourhoods": [
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 5791,
+    "wildfire": 10506
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Cerro La Loma",
+   "osm_id": "node/2890305797",
+   "residents": 10506,
+   "source": "computed",
+   "tiles": [
+    "T10-r040-c140"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 5402,
+    "wildfire": 10535
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Cerro Bellavista",
+   "osm_id": "node/2890305501",
+   "residents": 10535,
+   "source": "computed",
+   "tiles": [
+    "T10-r040-c150"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 7909,
+    "wildfire": 7909
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Cerro La Cruz",
+   "osm_id": "node/271954454",
+   "residents": 7909,
+   "source": "computed",
+   "tiles": [
+    "T10-r050-c160"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 7216,
+    "wildfire": 7216
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Montedónico",
+   "osm_id": "node/6347521882",
+   "residents": 7216,
+   "source": "computed",
+   "tiles": [
+    "T10-r040-c130"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 32,
+    "flood_river": 0,
+    "landslide": 5017,
+    "wildfire": 9248
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Almendral",
+   "osm_id": "node/6346188986",
+   "residents": 9489,
+   "source": "computed",
+   "tiles": [
+    "T10-r030-c160",
+    "T10-r040-c160"
+   ],
+   "tiles_exposed_to_2plus": 2
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 6856,
+    "wildfire": 6856
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Barrio O'Higgins",
+   "osm_id": "node/297458429",
+   "residents": 6856,
+   "source": "computed",
+   "tiles": [
+    "T10-r050-c180"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 6697,
+    "wildfire": 6697
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Rocuant",
+   "osm_id": "node/2789051258",
+   "residents": 6697,
+   "source": "computed",
+   "tiles": [
+    "T10-r060-c180"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 6327,
+    "wildfire": 6327
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Cerro Merced",
+   "osm_id": "node/4511211389",
+   "residents": 6327,
+   "source": "computed",
+   "tiles": [
+    "T10-r050-c170"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 4071,
+    "wildfire": 7428
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Cerro Rodríguez",
+   "osm_id": "node/297460158",
+   "residents": 7428,
+   "source": "computed",
+   "tiles": [
+    "T10-r040-c170"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 5357,
+    "wildfire": 5357
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Tercer Sector",
+   "osm_id": "node/6347521986",
+   "residents": 5357,
+   "source": "computed",
+   "tiles": [
+    "T10-r040-c120"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 4726,
+    "wildfire": 5624
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Cerro Locera",
+   "osm_id": "node/302170936",
+   "residents": 10067,
+   "source": "computed",
+   "tiles": [
+    "T10-r030-c130"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 3278,
+    "wildfire": 6379
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "El Vergel Alto",
+   "osm_id": "node/6347502188",
+   "residents": 6379,
+   "source": "computed",
+   "tiles": [
+    "T10-r050-c150"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 4459,
+    "wildfire": 4797
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Rodelillo",
+   "osm_id": "node/1832651818",
+   "residents": 4797,
+   "source": "computed",
+   "tiles": [
+    "T10-r050-c200"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 4520,
+    "wildfire": 4520
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Villa Real",
+   "osm_id": "node/4396964043",
+   "residents": 4520,
+   "source": "computed",
+   "tiles": [
+    "T10-r060-c190"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 16,
+    "landslide": 4796,
+    "wildfire": 4069
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Primer Sector",
+   "osm_id": "node/6347521990",
+   "residents": 4796,
+   "source": "computed",
+   "tiles": [
+    "T10-r030-c110",
+    "T10-r030-c120"
+   ],
+   "tiles_exposed_to_2plus": 2
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 4120,
+    "wildfire": 4657
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Cincel",
+   "osm_id": "node/6346183169",
+   "residents": 5337,
+   "source": "computed",
+   "tiles": [
+    "T10-r040-c190"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 2841,
+    "wildfire": 5735
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Villa Berlín",
+   "osm_id": "node/5497596799",
+   "residents": 6210,
+   "source": "computed",
+   "tiles": [
+    "T10-r040-c200"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 3019,
+    "wildfire": 5496
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Cerro Polanco",
+   "osm_id": "node/297460083",
+   "residents": 5503,
+   "source": "computed",
+   "tiles": [
+    "T10-r040-c180"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 3813,
+    "wildfire": 3813
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Campamento Violeta Parra",
+   "osm_id": "node/6347555094",
+   "residents": 3813,
+   "source": "computed",
+   "tiles": [
+    "T10-r050-c140"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 0,
+    "wildfire": 7493
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Villa Mauricio Rugendas",
+   "osm_id": "node/11821159678",
+   "residents": 7496,
+   "source": "computed",
+   "tiles": [
+    "T10-r110-c200",
+    "T10-r110-c210"
+   ],
+   "tiles_exposed_to_2plus": 0
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 6,
+    "wildfire": 6334
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Nuevo Placilla",
+   "osm_id": "node/12610411182",
+   "residents": 6341,
+   "source": "computed",
+   "tiles": [
+    "T10-r100-c220",
+    "T10-r100-c230",
+    "T10-r110-c220",
+    "T10-r110-c230",
+    "T10-r120-c220",
+    "T10-r120-c230"
+   ],
+   "tiles_exposed_to_2plus": 3
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 3021,
+    "wildfire": 3021
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Bosque Inglés",
+   "osm_id": "node/4396964041",
+   "residents": 3021,
+   "source": "computed",
+   "tiles": [
+    "T10-r050-c190"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 5797,
+    "wildfire": 0
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Porvenir",
+   "osm_id": "node/6346188988",
+   "residents": 5797,
+   "source": "computed",
+   "tiles": [
+    "T10-r020-c120"
+   ],
+   "tiles_exposed_to_2plus": 0
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 5129,
+    "wildfire": 0
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "María Eislers",
+   "osm_id": "node/6346183167",
+   "residents": 7361,
+   "source": "computed",
+   "tiles": [
+    "T10-r030-c190"
+   ],
+   "tiles_exposed_to_2plus": 0
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 0,
+    "wildfire": 4917
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Villa Fundadores",
+   "osm_id": "node/11821159679",
+   "residents": 4917,
+   "source": "computed",
+   "tiles": [
+    "T10-r120-c210"
+   ],
+   "tiles_exposed_to_2plus": 0
+  },
+  {
+   "exposure": {
+    "flood_coast": 30,
+    "flood_river": 0,
+    "landslide": 4166,
+    "wildfire": 0
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Cerro Artillería",
+   "osm_id": "node/298106309",
+   "residents": 7956,
+   "source": "computed",
+   "tiles": [
+    "T10-r020-c140",
+    "T10-r020-c150"
+   ],
+   "tiles_exposed_to_2plus": 2
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 2085,
+    "wildfire": 2085
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Joaquín Lepeley",
+   "osm_id": "node/6347521884",
+   "residents": 2085,
+   "source": "computed",
+   "tiles": [
+    "T10-r050-c130"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 0,
+    "wildfire": 3957
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Llanos de Curauma",
+   "osm_id": "node/316884393",
+   "residents": 3957,
+   "source": "computed",
+   "tiles": [
+    "T10-r120-c200"
+   ],
+   "tiles_exposed_to_2plus": 0
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 1722,
+    "wildfire": 1705
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Andorra",
+   "osm_id": "node/4396964030",
+   "residents": 1722,
+   "source": "computed",
+   "tiles": [
+    "T10-r070-c190",
+    "T10-r070-c200"
+   ],
+   "tiles_exposed_to_2plus": 2
+  },
+  {
+   "exposure": {
+    "flood_coast": 50,
+    "flood_river": 0,
+    "landslide": 1703,
+    "wildfire": 1335
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Centro Cívico Valparaíso",
+   "osm_id": "node/13468421082",
+   "residents": 2052,
+   "source": "computed",
+   "tiles": [
+    "T10-r030-c150"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 0,
+    "wildfire": 2914
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Parque Industrial Curauma",
+   "osm_id": "node/9011154787",
+   "residents": 2914,
+   "source": "computed",
+   "tiles": [
+    "T10-r130-c220",
+    "T10-r130-c230",
+    "T10-r130-c240",
+    "T10-r140-c230"
+   ],
+   "tiles_exposed_to_2plus": 0
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 113,
+    "wildfire": 2709
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Placeres Alto",
+   "osm_id": "node/6347450101",
+   "residents": 2709,
+   "source": "computed",
+   "tiles": [
+    "T10-r040-c210"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 8,
+    "landslide": 2711,
+    "wildfire": 0
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Cerro Esperanza",
+   "osm_id": "node/259141073",
+   "residents": 3253,
+   "source": "computed",
+   "tiles": [
+    "T10-r020-c190"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 0,
+    "wildfire": 2629
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Pinares de Curauma",
+   "osm_id": "node/6023223823",
+   "residents": 2629,
+   "source": "computed",
+   "tiles": [
+    "T10-r140-c210",
+    "T10-r140-c220"
+   ],
+   "tiles_exposed_to_2plus": 0
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 0,
+    "wildfire": 2572
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Brisas de Curauma I",
+   "osm_id": "node/12256789605",
+   "residents": 2572,
+   "source": "computed",
+   "tiles": [
+    "T10-r130-c210"
+   ],
+   "tiles_exposed_to_2plus": 0
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 1726,
+    "wildfire": 788
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Placeres Bajo",
+   "osm_id": "node/6346183168",
+   "residents": 6551,
+   "source": "computed",
+   "tiles": [
+    "T10-r030-c180"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 45,
+    "flood_river": 0,
+    "landslide": 911,
+    "wildfire": 1523
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "El Edén",
+   "osm_id": "node/9641187278",
+   "residents": 1539,
+   "source": "computed",
+   "tiles": [
+    "T10-r100-c100"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 1231,
+    "wildfire": 1231
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Puertas Negras",
+   "osm_id": "node/6347521881",
+   "residents": 1231,
+   "source": "computed",
+   "tiles": [
+    "T10-r050-c120"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 1215,
+    "wildfire": 1215
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Lomas de Rodelillo",
+   "osm_id": "node/1832651820",
+   "residents": 1215,
+   "source": "computed",
+   "tiles": [
+    "T10-r060-c210"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 933,
+    "wildfire": 1344
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Población Las Palmas II Bajo",
+   "osm_id": "node/6346024373",
+   "residents": 1344,
+   "source": "computed",
+   "tiles": [
+    "T10-r050-c210"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 71,
+    "wildfire": 2150
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "La Virgen",
+   "osm_id": "node/9641187280",
+   "residents": 2151,
+   "source": "computed",
+   "tiles": [
+    "T10-r120-c090",
+    "T10-r120-c100",
+    "T10-r120-c110",
+    "T10-r130-c090",
+    "T10-r130-c100"
+   ],
+   "tiles_exposed_to_2plus": 2
+  },
+  {
+   "exposure": {
+    "flood_coast": 40,
+    "flood_river": 0,
+    "landslide": 406,
+    "wildfire": 1690
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Barrio Histórico de la Ciudad Portuaria de Valparaíso",
+   "osm_id": "node/14273264329",
+   "residents": 10717,
+   "source": "computed",
+   "tiles": [
+    "T10-r030-c140"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 595,
+    "wildfire": 1397
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Lomas del Parque",
+   "osm_id": "node/6345850138",
+   "residents": 1397,
+   "source": "computed",
+   "tiles": [
+    "T10-r050-c220"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 936,
+    "wildfire": 933
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "El Vergel",
+   "osm_id": "node/6347555097",
+   "residents": 936,
+   "source": "computed",
+   "tiles": [
+    "T10-r060-c160",
+    "T10-r070-c150",
+    "T10-r070-c160"
+   ],
+   "tiles_exposed_to_2plus": 3
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 171,
+    "wildfire": 1642
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Héroes del Mar",
+   "osm_id": "node/6346183164",
+   "residents": 1642,
+   "source": "computed",
+   "tiles": [
+    "T10-r040-c220"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 0,
+    "wildfire": 1645
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Puerta del Sol",
+   "osm_id": "node/11821159677",
+   "residents": 1645,
+   "source": "computed",
+   "tiles": [
+    "T10-r120-c190",
+    "T10-r130-c190"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 1469,
+    "wildfire": 0
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Pacífico",
+   "osm_id": "node/6346463650",
+   "residents": 9347,
+   "source": "computed",
+   "tiles": [
+    "T10-r020-c130"
+   ],
+   "tiles_exposed_to_2plus": 0
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 369,
+    "wildfire": 934
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Curaumilla Central",
+   "osm_id": "node/6401771220",
+   "residents": 935,
+   "source": "computed",
+   "tiles": [
+    "T10-r120-c070",
+    "T10-r120-c080",
+    "T10-r130-c060",
+    "T10-r130-c070",
+    "T10-r130-c080",
+    "T10-r140-c070"
+   ],
+   "tiles_exposed_to_2plus": 6
+  },
+  {
+   "exposure": {
+    "flood_coast": 13,
+    "flood_river": 0,
+    "landslide": 1283,
+    "wildfire": 0
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Porvenir Bajo",
+   "osm_id": "node/6347521989",
+   "residents": 1283,
+   "source": "computed",
+   "tiles": [
+    "T10-r020-c110"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 340,
+    "wildfire": 726
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Laguna Verde",
+   "osm_id": "node/214228110",
+   "residents": 726,
+   "source": "computed",
+   "tiles": [
+    "T10-r110-c100",
+    "T10-r110-c110"
+   ],
+   "tiles_exposed_to_2plus": 2
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 529,
+    "wildfire": 529
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Mesana",
+   "osm_id": "node/6347555095",
+   "residents": 529,
+   "source": "computed",
+   "tiles": [
+    "T10-r060-c140"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 0,
+    "wildfire": 1031
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Jardines del Bosque",
+   "osm_id": "node/11821159676",
+   "residents": 1031,
+   "source": "computed",
+   "tiles": [
+    "T10-r130-c200"
+   ],
+   "tiles_exposed_to_2plus": 0
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 0,
+    "wildfire": 1020
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Lomas de Curauma",
+   "osm_id": "node/316884350",
+   "residents": 1020,
+   "source": "computed",
+   "tiles": [
+    "T10-r150-c200",
+    "T10-r150-c210",
+    "T10-r150-c220"
+   ],
+   "tiles_exposed_to_2plus": 2
+  },
+  {
+   "exposure": {
+    "flood_coast": 16,
+    "flood_river": 0,
+    "landslide": 0,
+    "wildfire": 987
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Cerro Barón",
+   "osm_id": "node/214204207",
+   "residents": 3453,
+   "source": "computed",
+   "tiles": [
+    "T10-r030-c170"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 471,
+    "wildfire": 471
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Villa Rapa Nui",
+   "osm_id": "node/6346183184",
+   "residents": 471,
+   "source": "computed",
+   "tiles": [
+    "T10-r060-c200"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 4,
+    "wildfire": 884
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Villa Cardenal Samoré",
+   "osm_id": "node/316884398",
+   "residents": 884,
+   "source": "computed",
+   "tiles": [
+    "T10-r100-c200",
+    "T10-r110-c190"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 0,
+    "wildfire": 786
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Villa Edén Alto",
+   "osm_id": "node/5235754509",
+   "residents": 788,
+   "source": "computed",
+   "tiles": [
+    "T10-r100-c080",
+    "T10-r100-c090",
+    "T10-r110-c080",
+    "T10-r110-c090"
+   ],
+   "tiles_exposed_to_2plus": 2
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 224,
+    "wildfire": 527
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Tierra Roja",
+   "osm_id": "node/6401771218",
+   "residents": 528,
+   "source": "computed",
+   "tiles": [
+    "T10-r130-c110",
+    "T10-r130-c120",
+    "T10-r130-c130",
+    "T10-r140-c120",
+    "T10-r140-c130"
+   ],
+   "tiles_exposed_to_2plus": 5
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 369,
+    "wildfire": 369
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Quinto Sector",
+   "osm_id": "node/6347521988",
+   "residents": 369,
+   "source": "computed",
+   "tiles": [
+    "T10-r040-c110"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 173,
+    "wildfire": 561
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Curauma",
+   "osm_id": "node/6401771219",
+   "residents": 566,
+   "source": "computed",
+   "tiles": [
+    "T10-r140-c080",
+    "T10-r140-c090",
+    "T10-r140-c100",
+    "T10-r150-c080",
+    "T10-r150-c090",
+    "T10-r150-c100"
+   ],
+   "tiles_exposed_to_2plus": 6
+  },
+  {
+   "exposure": {
+    "flood_coast": 5,
+    "flood_river": 45,
+    "landslide": 639,
+    "wildfire": 0
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Población Cuatro Luces",
+   "osm_id": "node/5109751192",
+   "residents": 1199,
+   "source": "computed",
+   "tiles": [
+    "T10-r020-c180"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 3,
+    "flood_river": 0,
+    "landslide": 320,
+    "wildfire": 320
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Otaegui",
+   "osm_id": "node/9641187279",
+   "residents": 320,
+   "source": "computed",
+   "tiles": [
+    "T10-r090-c100",
+    "T10-r090-c110",
+    "T10-r100-c110"
+   ],
+   "tiles_exposed_to_2plus": 3
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 257,
+    "wildfire": 382
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Curaumilla",
+   "osm_id": "node/6212102304",
+   "residents": 389,
+   "source": "computed",
+   "tiles": [
+    "T10-r110-c050",
+    "T10-r110-c060",
+    "T10-r110-c070",
+    "T10-r120-c050",
+    "T10-r120-c060",
+    "T10-r130-c050"
+   ],
+   "tiles_exposed_to_2plus": 6
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 136,
+    "wildfire": 496
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Alto del Puerto",
+   "osm_id": "node/4396964045",
+   "residents": 496,
+   "source": "computed",
+   "tiles": [
+    "T10-r080-c190",
+    "T10-r080-c200",
+    "T10-r090-c190",
+    "T10-r090-c200"
+   ],
+   "tiles_exposed_to_2plus": 4
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 263,
+    "wildfire": 263
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Manuel Rodríguez",
+   "osm_id": "node/6347555096",
+   "residents": 263,
+   "source": "computed",
+   "tiles": [
+    "T10-r060-c150"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 60,
+    "flood_river": 0,
+    "landslide": 444,
+    "wildfire": 0
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Población Bueras",
+   "osm_id": "node/6346188987",
+   "residents": 1356,
+   "source": "computed",
+   "tiles": [
+    "T10-r000-c130",
+    "T10-r010-c140"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 250,
+    "wildfire": 250
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Las Torres",
+   "osm_id": "node/4396964036",
+   "residents": 250,
+   "source": "computed",
+   "tiles": [
+    "T10-r070-c180"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 0,
+    "wildfire": 481
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r100-c210)",
+   "osm_id": null,
+   "residents": 484,
+   "source": "computed",
+   "tiles": [
+    "T10-r100-c210"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 206,
+    "wildfire": 211
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "La Copa",
+   "osm_id": "node/6347555093",
+   "residents": 211,
+   "source": "computed",
+   "tiles": [
+    "T10-r060-c130"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 3,
+    "landslide": 207,
+    "wildfire": 206
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Quebrada Verde",
+   "osm_id": "node/214197850",
+   "residents": 207,
+   "source": "computed",
+   "tiles": [
+    "T10-r070-c110",
+    "T10-r070-c120",
+    "T10-r070-c130",
+    "T10-r080-c110",
+    "T10-r080-c120"
+   ],
+   "tiles_exposed_to_2plus": 5
+  },
+  {
+   "exposure": {
+    "flood_coast": 5,
+    "flood_river": 0,
+    "landslide": 403,
+    "wildfire": 0
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Playa Ancha",
+   "osm_id": "node/214196951",
+   "residents": 5434,
+   "source": "computed",
+   "tiles": [
+    "T10-r010-c130"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 7,
+    "flood_river": 2,
+    "landslide": 375,
+    "wildfire": 0
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Poblacion Miramar",
+   "osm_id": "node/11407544632",
+   "residents": 656,
+   "source": "computed",
+   "tiles": [
+    "T10-r010-c120"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 26,
+    "landslide": 37,
+    "wildfire": 316
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "La Foresta de Curauma",
+   "osm_id": "node/316884343",
+   "residents": 356,
+   "source": "computed",
+   "tiles": [
+    "T10-r140-c190",
+    "T10-r140-c200"
+   ],
+   "tiles_exposed_to_2plus": 2
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 151,
+    "wildfire": 140
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Cerro Colorado",
+   "osm_id": "node/214234405",
+   "residents": 151,
+   "source": "computed",
+   "tiles": [
+    "T10-r070-c140",
+    "T10-r080-c130",
+    "T10-r080-c140",
+    "T10-r080-c150",
+    "T10-r090-c130"
+   ],
+   "tiles_exposed_to_2plus": 5
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 96,
+    "wildfire": 167
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "El Sauce",
+   "osm_id": "node/6401771217",
+   "residents": 168,
+   "source": "computed",
+   "tiles": [
+    "T10-r140-c110"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 124,
+    "wildfire": 124
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Cuesta Colorada",
+   "osm_id": "node/4396964035",
+   "residents": 124,
+   "source": "computed",
+   "tiles": [
+    "T10-r060-c170"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 77,
+    "wildfire": 94
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Las Tablas",
+   "osm_id": "node/6212102302",
+   "residents": 118,
+   "source": "computed",
+   "tiles": [
+    "T10-r160-c230",
+    "T10-r170-c220",
+    "T10-r170-c230",
+    "T10-r180-c230",
+    "T10-r180-c240"
+   ],
+   "tiles_exposed_to_2plus": 5
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 66,
+    "wildfire": 68
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Pueblo Hundido",
+   "osm_id": "node/6347555092",
+   "residents": 68,
+   "source": "computed",
+   "tiles": [
+    "T10-r060-c120"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 54,
+    "wildfire": 74
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Población San Benito",
+   "osm_id": "node/12436919650",
+   "residents": 74,
+   "source": "computed",
+   "tiles": [
+    "T10-r060-c220",
+    "T10-r060-c230"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 55,
+    "wildfire": 56
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r110-c130)",
+   "osm_id": null,
+   "residents": 57,
+   "source": "computed",
+   "tiles": [
+    "T10-r110-c130"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 50,
+    "wildfire": 53
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r120-c130)",
+   "osm_id": null,
+   "residents": 54,
+   "source": "computed",
+   "tiles": [
+    "T10-r120-c130"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 0,
+    "wildfire": 92
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Las Mercedes",
+   "osm_id": "node/6401771216",
+   "residents": 97,
+   "source": "computed",
+   "tiles": [
+    "T10-r110-c240",
+    "T10-r110-c250",
+    "T10-r120-c240"
+   ],
+   "tiles_exposed_to_2plus": 2
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 9,
+    "wildfire": 77
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Parque Industrial Valparaíso",
+   "osm_id": "node/7682891901",
+   "residents": 95,
+   "source": "computed",
+   "tiles": [
+    "T10-r080-c160",
+    "T10-r090-c170",
+    "T10-r090-c180",
+    "T10-r100-c160",
+    "T10-r100-c170",
+    "T10-r100-c180"
+   ],
+   "tiles_exposed_to_2plus": 3
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 40,
+    "wildfire": 40
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r110-c120)",
+   "osm_id": null,
+   "residents": 40,
+   "source": "computed",
+   "tiles": [
+    "T10-r110-c120"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 29,
+    "wildfire": 43
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r100-c070)",
+   "osm_id": null,
+   "residents": 44,
+   "source": "computed",
+   "tiles": [
+    "T10-r100-c070"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 36,
+    "wildfire": 32
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "El Molino",
+   "osm_id": "node/6347521985",
+   "residents": 36,
+   "source": "computed",
+   "tiles": [
+    "T10-r050-c110"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 9,
+    "wildfire": 52
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r100-c190)",
+   "osm_id": null,
+   "residents": 52,
+   "source": "computed",
+   "tiles": [
+    "T10-r100-c190"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 30,
+    "wildfire": 28
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r100-c060)",
+   "osm_id": null,
+   "residents": 30,
+   "source": "computed",
+   "tiles": [
+    "T10-r100-c060"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 39,
+    "wildfire": 14
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Caleta Grande",
+   "osm_id": "node/3833211477",
+   "residents": 51,
+   "source": "computed",
+   "tiles": [
+    "T10-r090-c040",
+    "T10-r100-c030",
+    "T10-r100-c040"
+   ],
+   "tiles_exposed_to_2plus": 2
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 20,
+    "wildfire": 20
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r200-c270)",
+   "osm_id": null,
+   "residents": 20,
+   "source": "computed",
+   "tiles": [
+    "T10-r200-c270"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 0,
+    "wildfire": 31
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r190-c290)",
+   "osm_id": null,
+   "residents": 31,
+   "source": "computed",
+   "tiles": [
+    "T10-r190-c290"
+   ],
+   "tiles_exposed_to_2plus": 0
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 21,
+    "wildfire": 2
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r120-c040)",
+   "osm_id": null,
+   "residents": 21,
+   "source": "computed",
+   "tiles": [
+    "T10-r120-c040"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 13,
+    "wildfire": 6
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r100-c050)",
+   "osm_id": null,
+   "residents": 13,
+   "source": "computed",
+   "tiles": [
+    "T10-r100-c050"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 8,
+    "wildfire": 8
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r120-c120)",
+   "osm_id": null,
+   "residents": 9,
+   "source": "computed",
+   "tiles": [
+    "T10-r120-c120"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 0,
+    "wildfire": 16
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r220-c260)",
+   "osm_id": null,
+   "residents": 16,
+   "source": "computed",
+   "tiles": [
+    "T10-r220-c260"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 13,
+    "wildfire": 2
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r140-c060)",
+   "osm_id": null,
+   "residents": 15,
+   "source": "computed",
+   "tiles": [
+    "T10-r140-c060"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 4,
+    "wildfire": 11
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r200-c290)",
+   "osm_id": null,
+   "residents": 11,
+   "source": "computed",
+   "tiles": [
+    "T10-r200-c290"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 14,
+    "wildfire": 0
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Población Villa América",
+   "osm_id": "node/6346183176",
+   "residents": 2206,
+   "source": "computed",
+   "tiles": [
+    "T10-r030-c200"
+   ],
+   "tiles_exposed_to_2plus": 0
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 14,
+    "wildfire": 0
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r110-c030)",
+   "osm_id": null,
+   "residents": 14,
+   "source": "computed",
+   "tiles": [
+    "T10-r110-c030"
+   ],
+   "tiles_exposed_to_2plus": 0
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 7,
+    "wildfire": 7
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r210-c280)",
+   "osm_id": null,
+   "residents": 7,
+   "source": "computed",
+   "tiles": [
+    "T10-r210-c280"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 1,
+    "landslide": 6,
+    "wildfire": 6
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r090-c230)",
+   "osm_id": null,
+   "residents": 6,
+   "source": "computed",
+   "tiles": [
+    "T10-r090-c230"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 11,
+    "wildfire": 0
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Las Gaviotas",
+   "osm_id": "node/6401771221",
+   "residents": 14,
+   "source": "computed",
+   "tiles": [
+    "T10-r080-c030",
+    "T10-r090-c030",
+    "T10-r100-c020"
+   ],
+   "tiles_exposed_to_2plus": 2
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 8,
+    "wildfire": 3
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r110-c040)",
+   "osm_id": null,
+   "residents": 14,
+   "source": "computed",
+   "tiles": [
+    "T10-r110-c040"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 8,
+    "flood_river": 0,
+    "landslide": 0,
+    "wildfire": 0
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "Remodelación Balmaceda",
+   "osm_id": "node/6346463674",
+   "residents": 29,
+   "source": "computed",
+   "tiles": [
+    "T10-r020-c170"
+   ],
+   "tiles_exposed_to_2plus": 0
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 6,
+    "wildfire": 2
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r120-c140)",
+   "osm_id": null,
+   "residents": 6,
+   "source": "computed",
+   "tiles": [
+    "T10-r120-c140"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 3,
+    "wildfire": 4
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r190-c280)",
+   "osm_id": null,
+   "residents": 4,
+   "source": "computed",
+   "tiles": [
+    "T10-r190-c280"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 0,
+    "wildfire": 5
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r180-c260)",
+   "osm_id": null,
+   "residents": 5,
+   "source": "computed",
+   "tiles": [
+    "T10-r180-c260"
+   ],
+   "tiles_exposed_to_2plus": 0
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 0,
+    "wildfire": 5
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r180-c270)",
+   "osm_id": null,
+   "residents": 5,
+   "source": "computed",
+   "tiles": [
+    "T10-r180-c270"
+   ],
+   "tiles_exposed_to_2plus": 0
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 1,
+    "wildfire": 3
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r070-c230)",
+   "osm_id": null,
+   "residents": 4,
+   "source": "computed",
+   "tiles": [
+    "T10-r070-c230"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 2,
+    "wildfire": 2
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r190-c260)",
+   "osm_id": null,
+   "residents": 3,
+   "source": "computed",
+   "tiles": [
+    "T10-r190-c260"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 3,
+    "wildfire": 0
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r120-c030)",
+   "osm_id": null,
+   "residents": 3,
+   "source": "computed",
+   "tiles": [
+    "T10-r120-c030"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 1,
+    "wildfire": 2
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r200-c280)",
+   "osm_id": null,
+   "residents": 2,
+   "source": "computed",
+   "tiles": [
+    "T10-r200-c280"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 2,
+    "wildfire": 0
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r130-c160)",
+   "osm_id": null,
+   "residents": 2,
+   "source": "computed",
+   "tiles": [
+    "T10-r130-c160"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 2,
+    "wildfire": 0
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r150-c060)",
+   "osm_id": null,
+   "residents": 2,
+   "source": "computed",
+   "tiles": [
+    "T10-r150-c060"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 0,
+    "wildfire": 2
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r160-c240)",
+   "osm_id": null,
+   "residents": 3,
+   "source": "computed",
+   "tiles": [
+    "T10-r160-c240"
+   ],
+   "tiles_exposed_to_2plus": 0
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 1,
+    "wildfire": 0
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r080-c220)",
+   "osm_id": null,
+   "residents": 1,
+   "source": "computed",
+   "tiles": [
+    "T10-r080-c220"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 1,
+    "wildfire": 0
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r110-c020)",
+   "osm_id": null,
+   "residents": 1,
+   "source": "computed",
+   "tiles": [
+    "T10-r110-c020"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 1,
+    "wildfire": 0
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r110-c140)",
+   "osm_id": null,
+   "residents": 1,
+   "source": "computed",
+   "tiles": [
+    "T10-r110-c140"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 1,
+    "wildfire": 0
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r130-c040)",
+   "osm_id": null,
+   "residents": 1,
+   "source": "computed",
+   "tiles": [
+    "T10-r130-c040"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 0,
+    "wildfire": 1
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r170-c270)",
+   "osm_id": null,
+   "residents": 1,
+   "source": "computed",
+   "tiles": [
+    "T10-r170-c270"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 0,
+    "wildfire": 1
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r190-c300)",
+   "osm_id": null,
+   "residents": 1,
+   "source": "computed",
+   "tiles": [
+    "T10-r190-c300"
+   ],
+   "tiles_exposed_to_2plus": 0
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 1,
+    "wildfire": 0
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r200-c340)",
+   "osm_id": null,
+   "residents": 1,
+   "source": "computed",
+   "tiles": [
+    "T10-r200-c340"
+   ],
+   "tiles_exposed_to_2plus": 0
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 0,
+    "wildfire": 1
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r220-c270)",
+   "osm_id": null,
+   "residents": 1,
+   "source": "computed",
+   "tiles": [
+    "T10-r220-c270"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 0,
+    "wildfire": 0
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r100-c150)",
+   "osm_id": null,
+   "residents": 17,
+   "source": "computed",
+   "tiles": [
+    "T10-r100-c150"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 0,
+    "wildfire": 0
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r120-c270)",
+   "osm_id": null,
+   "residents": 1,
+   "source": "computed",
+   "tiles": [
+    "T10-r120-c270"
+   ],
+   "tiles_exposed_to_2plus": 0
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 0,
+    "wildfire": 0
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r150-c070)",
+   "osm_id": null,
+   "residents": 1,
+   "source": "computed",
+   "tiles": [
+    "T10-r150-c070"
+   ],
+   "tiles_exposed_to_2plus": 0
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 0,
+    "wildfire": 0
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r170-c170)",
+   "osm_id": null,
+   "residents": 1,
+   "source": "computed",
+   "tiles": [
+    "T10-r170-c170"
+   ],
+   "tiles_exposed_to_2plus": 0
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 0,
+    "wildfire": 0
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r180-c340)",
+   "osm_id": null,
+   "residents": 4,
+   "source": "computed",
+   "tiles": [
+    "T10-r180-c340"
+   ],
+   "tiles_exposed_to_2plus": 0
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 0,
+    "wildfire": 0
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r190-c240)",
+   "osm_id": null,
+   "residents": 1,
+   "source": "computed",
+   "tiles": [
+    "T10-r190-c240"
+   ],
+   "tiles_exposed_to_2plus": 1
+  },
+  {
+   "exposure": {
+    "flood_coast": 0,
+    "flood_river": 0,
+    "landslide": 0,
+    "wildfire": 0
+   },
+   "formula": "sum of tile read_sites receipts",
+   "name": "unnamed area (T10-r190-c250)",
+   "osm_id": null,
+   "residents": 4,
+   "source": "computed",
+   "tiles": [
+    "T10-r190-c250"
+   ],
+   "tiles_exposed_to_2plus": 0
+  }
+ ],
+ "quake": "scored through liquefaction: 0 residents in liquefaction zones today; new homes and assets stay out of them"
+}
