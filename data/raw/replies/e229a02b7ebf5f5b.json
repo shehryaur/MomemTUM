@@ -1,0 +1,227 @@
+{
+ "args": {
+  "boundary_ref": "b608a41a0eabef52",
+  "layers": [
+   "landslide",
+   "wildfire",
+   "flood_river",
+   "flood_coast"
+  ],
+  "sites": "4 inline tile polygons from data/derived/tiles.json"
+ },
+ "call_id": "e229a02b7ebf5f5b",
+ "data_version": "2026-12-02b",
+ "note": "saved by a5; exposure kept for the 4 movable hazards (quake/hot_days/liquefaction omitted), values kept as shares",
+ "ok": true,
+ "payload": {
+  "next_offset": null,
+  "sites": [
+   {
+    "area_m2": 209006.9769194126,
+    "exposure": {
+     "flood_coast": {
+      "approx": false,
+      "built_m2_in_zone": 0,
+      "modelled": true,
+      "reason": null,
+      "residents_in_zone": 0,
+      "zone_share": 0
+     },
+     "flood_river": {
+      "approx": false,
+      "built_m2_in_zone": 0,
+      "modelled": true,
+      "reason": null,
+      "residents_in_zone": 0,
+      "zone_share": 0
+     },
+     "landslide": {
+      "approx": false,
+      "built_m2_in_zone": 0,
+      "modelled": true,
+      "reason": null,
+      "residents_in_zone": 0,
+      "zone_share": 0
+     },
+     "wildfire": {
+      "approx": false,
+      "built_m2_in_zone": 0,
+      "modelled": true,
+      "reason": null,
+      "residents_in_zone": 0,
+      "zone_share": 0
+     }
+    },
+    "id": "D5-r025-c135",
+    "outside_boundary": false,
+    "values": {
+     "landslide": {
+      "shares": {
+       "low": 1
+      }
+     },
+     "wildfire": {
+      "shares": {
+       "non-WUI dense built-up": 1
+      }
+     }
+    }
+   },
+   {
+    "area_m2": 208927.95522975922,
+    "exposure": {
+     "flood_coast": {
+      "approx": false,
+      "built_m2_in_zone": 0,
+      "modelled": true,
+      "reason": null,
+      "residents_in_zone": 0,
+      "zone_share": 0
+     },
+     "flood_river": {
+      "approx": false,
+      "built_m2_in_zone": 0,
+      "modelled": true,
+      "reason": null,
+      "residents_in_zone": 0,
+      "zone_share": 0
+     },
+     "landslide": {
+      "approx": false,
+      "built_m2_in_zone": 0,
+      "modelled": true,
+      "reason": null,
+      "residents_in_zone": 0,
+      "zone_share": 0
+     },
+     "wildfire": {
+      "approx": false,
+      "built_m2_in_zone": 0,
+      "modelled": true,
+      "reason": null,
+      "residents_in_zone": 0,
+      "zone_share": 0
+     }
+    },
+    "id": "D5-r085-c175",
+    "outside_boundary": false,
+    "values": {
+     "landslide": {
+      "shares": {
+       "low": 1
+      }
+     },
+     "wildfire": {
+      "shares": {
+       "non-WUI wildland, forest/shrubland/wetland": 1
+      }
+     }
+    }
+   },
+   {
+    "area_m2": 208875.5832080841,
+    "exposure": {
+     "flood_coast": {
+      "approx": false,
+      "built_m2_in_zone": 0,
+      "modelled": true,
+      "reason": null,
+      "residents_in_zone": 0,
+      "zone_share": 0
+     },
+     "flood_river": {
+      "approx": false,
+      "built_m2_in_zone": 0,
+      "modelled": true,
+      "reason": null,
+      "residents_in_zone": 0,
+      "zone_share": 0
+     },
+     "landslide": {
+      "approx": false,
+      "built_m2_in_zone": 0,
+      "modelled": true,
+      "reason": null,
+      "residents_in_zone": 0,
+      "zone_share": 0
+     },
+     "wildfire": {
+      "approx": false,
+      "built_m2_in_zone": 0,
+      "modelled": true,
+      "reason": null,
+      "residents_in_zone": 0,
+      "zone_share": 0
+     }
+    },
+    "id": "D5-r110-c185",
+    "outside_boundary": false,
+    "values": {
+     "landslide": {
+      "shares": {
+       "low": 1
+      }
+     },
+     "wildfire": {
+      "shares": {
+       "non-WUI wildland, forest/shrubland/wetland": 1
+      }
+     }
+    }
+   },
+   {
+    "area_m2": 208734.754778862,
+    "exposure": {
+     "flood_coast": {
+      "approx": false,
+      "built_m2_in_zone": 0,
+      "modelled": true,
+      "reason": null,
+      "residents_in_zone": 0,
+      "zone_share": 0
+     },
+     "flood_river": {
+      "approx": false,
+      "built_m2_in_zone": 0,
+      "modelled": true,
+      "reason": null,
+      "residents_in_zone": 0,
+      "zone_share": 0
+     },
+     "landslide": {
+      "approx": false,
+      "built_m2_in_zone": 0,
+      "modelled": true,
+      "reason": null,
+      "residents_in_zone": 0,
+      "zone_share": 0
+     },
+     "wildfire": {
+      "approx": false,
+      "built_m2_in_zone": 0,
+      "modelled": true,
+      "reason": null,
+      "residents_in_zone": 0,
+      "zone_share": 0
+     }
+    },
+    "id": "D5-r155-c230",
+    "outside_boundary": false,
+    "values": {
+     "landslide": {
+      "shares": {
+       "low": 1
+      }
+     },
+     "wildfire": {
+      "shares": {
+       "non-WUI wildland, forest/shrubland/wetland": 0.7036,
+       "water": 0.2964
+      }
+     }
+    }
+   }
+  ]
+ },
+ "tool": "read_sites"
+}
