@@ -121,7 +121,8 @@ def build(manifest: dict) -> dict:
                                 "built_m2": round(ex[h]["built_m2_in_zone"], 1),
                                 "zone_share": round(ex[h]["zone_share"], 6)} for h in MOVABLE},
                 "liquefaction": {"residents": round(ex["liquefaction"]["residents_in_zone"] or 0, 2),
-                                 "zone_share": round(ex["liquefaction"]["zone_share"] or 0, 6)},
+                                 "zone_share": round(ex["liquefaction"]["zone_share"] or 0, 6),
+                                 "modelled": ex["liquefaction"]["zone_share"] is not None},
                 **_local(geoms[s["id"]], grid),
             }
             if kind == "destination" and tile["liquefaction"]["zone_share"] > 0:
