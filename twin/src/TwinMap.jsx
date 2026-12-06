@@ -212,6 +212,7 @@ export default function TwinMap({ data, activeHazards, view, showBuildings, eart
         color: danger ? DANGER : SAFE,
         outlineColor: Cesium.Color.BLACK.withAlpha(0.4),
         outlineWidth: 1,
+        disableDepthTestDistance: Number.POSITIVE_INFINITY, // dots sit at 30 m; never hide them under hills
       })
     }
     // Arrivals: dots at destination tiles, one per ~dot_residents moved, plus arcs from origin.
@@ -226,6 +227,7 @@ export default function TwinMap({ data, activeHazards, view, showBuildings, eart
         points.add({
           position: Cesium.Cartesian3.fromDegrees(b[0] + (j - 0.5) * 0.004, b[1] + (((i * 0.3819) % 1) - 0.5) * 0.004, 30),
           pixelSize: 4, color: MOVED,
+          disableDepthTestDistance: Number.POSITIVE_INFINITY,
         })
       }
       const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
@@ -270,13 +272,22 @@ export default function TwinMap({ data, activeHazards, view, showBuildings, eart
         duration: 2.0,
       })
     }
-    for (const t of burning) {
-      const pos = Cesium.Cartesian3.fromDegrees(t.centroid[0], t.centroid[1], 20)
+    let cancelled = false
+    const carto = burning.map((t) => Cesium.Cartographic.fromDegrees(t.centroid[0], t.centroid[1]))
+    const heights = viewer.terrainProvider instanceof Cesium.EllipsoidTerrainProvider
+      ? Promise.resolve(carto)
+      : Cesium.sampleTerrainMostDetailed(viewer.terrainProvider, carto).catch(() => carto)
+    heights.then((sampled) => {
+      if (cancelled || viewer.isDestroyed()) return
+      burning.forEach((t, i) => {
+      // emitters at ground level + 20 m: hill tiles sit 50-400 m above the ellipsoid
+      const ground = sampled[i]?.height ?? scene.globe.getHeight(carto[i]) ?? 0
+      const pos = Cesium.Cartesian3.fromDegrees(t.centroid[0], t.centroid[1], ground + 20)
       refs.current.fires.push(scene.primitives.add(new Cesium.ParticleSystem({
         image: canvas,
         startColor: Cesium.Color.ORANGE.withAlpha(0.9),
         endColor: Cesium.Color.DARKGRAY.withAlpha(0.0),
-        startScale: 1.0, endScale: 4.0,
+        startScale: 2.0, endScale: 8.0,
         sizeInMeters: true,
         minimumParticleLife: 1.2, maximumParticleLife: 3.0,
         minimumSpeed: 25.0, maximumSpeed: 60.0,
@@ -286,7 +297,9 @@ export default function TwinMap({ data, activeHazards, view, showBuildings, eart
         modelMatrix: Cesium.Transforms.eastNorthUpToFixedFrame(pos),
         lifetime: 8.0,
       })))
-    }
+      })
+    })
+    return () => { cancelled = true }
   }, [data, view, activeHazards, earthTurn])
 
   // Home: back to the city view.
