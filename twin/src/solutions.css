@@ -1,0 +1,16 @@
+/* "How we fight it" cards in the numbers panel (Solutions.jsx). Colours come from styles.css's palette. */
+.solutions { margin-top: 14px; display: grid; gap: 8px; --hz: var(--good); }
+.solutions-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.solutions-head h3 { margin: 0; font-size: 13px; font-weight: 700; color: var(--text); }
+.solutions-head span { font-size: 11px; color: var(--muted); }
+.sol-card { display: grid; gap: 4px; padding: 9px 10px 9px 12px; border: 1px solid var(--line); border-left: 3px solid var(--hz); border-radius: 8px; background: var(--paper); }
+.sol-card.sol-off { opacity: 0.65; }
+.sol-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sol-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.sol-what { margin: 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
+.sol-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+.sol-tag, .sol-chip { padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); font-size: 10.5px; line-height: 1.5; white-space: nowrap; }
+.sol-tag { color: var(--hz); border-color: var(--hz); }
+.sol-chip.plan { color: var(--good); border-color: var(--good); }
+.sol-chip.idea { color: var(--amber); border-color: var(--amber); border-style: dashed; }
+.sol-mayor { color: var(--text); }

@@ -351,7 +351,7 @@ await step('sidebar', async (ev) => {
   ev('big numbers checked against adoption.json:', rows.filter((x) => x.big).length)
   const row = await page.locator('.why tr.adopted').first().textContent()
   ev('adopted row:', row.replace(/\s+/g, ' ').trim().slice(0, 80), '| adoption.json adopted =', adoptionJson.adopted)
-  if (!row.includes(A.adopted)) throw new Error(`${A.adopted} not shown as adopted`)
+  if (!row.includes(adoptionJson.adopted)) throw new Error(`${adoptionJson.adopted} not shown as adopted`)
   const adoptedCount = await page.locator('.why tr.adopted').count()
   if (adoptedCount !== 1) throw new Error(`${adoptedCount} adopted rows`)
   await page.locator('[data-testid=hz-liquefaction]').click()

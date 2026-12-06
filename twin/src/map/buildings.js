@@ -1,7 +1,13 @@
 import * as Cesium from 'cesium'
 
 const BATCH = 6000
-const BASE = Cesium.Color.fromCssColorString('#e2e8f0')
+const BASE = Cesium.Color.fromCssColorString('#ece5da') // warm plaster, reads as Valparaíso under a low sun
+// Valparaíso's weathered plaster, concrete and faded paint: mostly warm greys and creams, a few dusty terracotta,
+// ochre and faded-blue walls; each building gets one tone, picked by a hash of its index
+// (a look, not data). Hazard tints lerp from this colour.
+const PALETTE = ['#d9d2c5', '#cfc7b8', '#e3ddd1', '#bfb8ab', '#c9c3b9', '#d6cdbd', '#b8b2a8', '#ddd5c6', '#c8a58e', '#b9a17e', '#9fb0ba', '#c4ad98', '#a9a49b', '#d1c3a8']
+  .map((h) => Cesium.Color.fromCssColorString(h))
+const baseOf = (i) => PALETTE[((i * 2654435761) >>> 0) % PALETTE.length] ?? BASE
 const SINK_M = 6 // footprints start a little under the sampled ground so slopes don't show a gap
 
 // Decode the compact layer into degree rings plus one centroid per building.
@@ -63,7 +69,7 @@ export function addBuildings(scene, fp, ground) {
           vertexFormat: Cesium.PerInstanceColorAppearance.VERTEX_FORMAT,
         }),
         attributes: {
-          color: Cesium.ColorGeometryInstanceAttribute.fromColor(BASE),
+          color: Cesium.ColorGeometryInstanceAttribute.fromColor(baseOf(i)),
           show: new Cesium.ShowGeometryInstanceAttribute(true),
         },
       }))
@@ -94,7 +100,7 @@ export function tintBuildings(bld, levels, which, hexes) {
     if (code === bld.tint[i]) continue
     const attrs = bld.batches[Math.floor(i / BATCH)]?.getGeometryInstanceAttributes(i)
     if (!attrs) continue
-    Cesium.Color.lerp(BASE, targets[k] ?? BASE, lv ? 0.15 + 0.45 * (lv / LEVELS) : 0, c)
+    Cesium.Color.lerp(baseOf(i), targets[k] ?? baseOf(i), lv ? 0.3 + 0.6 * (lv / LEVELS) : 0, c)
     attrs.color = Cesium.ColorGeometryInstanceAttribute.toValue(c)
     bld.tint[i] = code
   }

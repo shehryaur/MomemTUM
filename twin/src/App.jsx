@@ -6,6 +6,7 @@ import CameraHud, { FlyOverlay } from './CameraHud'
 import { SplatStrip, SplatView, useSplats } from './SplatGallery.jsx'
 import { createSound } from './sound'
 import { hazardSfx, playSfx, preloadSfx, stopAllSfx } from './sfx'
+import Solutions from './Solutions.jsx'
 import { HAZARDS, HAZARD_COLORS, HAZARD_LABELS, fmt } from './theme'
 
 const MOVABLE = ['flood_coast', 'flood_river', 'landslide', 'wildfire']
@@ -113,6 +114,8 @@ function Numbers({ board, hazard, utopia }) {
 function WhyTable({ adoption }) {
   if (!adoption?.cells) return null
   const metrics = ['people', 'buildings_m2']
+  // the four mayors, plus the adopted board when it is a mix of them (the hybrid plan)
+  const rows = MAYORS.includes(adoption.adopted) ? MAYORS : [...MAYORS, adoption.adopted]
   const best = {}
   for (const h of MOVABLE) {
     for (const m of metrics) {
@@ -129,7 +132,7 @@ function WhyTable({ adoption }) {
           <tr className="sub"><th />{MOVABLE.flatMap((h) => [<th key={`${h}p`}>ppl</th>, <th key={`${h}b`}>m²</th>])}<th /></tr>
         </thead>
         <tbody>
-          {MAYORS.map((x) => (
+          {rows.map((x) => (
             <tr key={x} className={x === adoption.adopted ? 'adopted' : ''}>
               <td className="who">{x}{x === adoption.adopted && <span title="adopted"> ★</span>}</td>
               {MOVABLE.flatMap((h) => metrics.map((m) => {
@@ -255,13 +258,13 @@ export default function App() {
   const [tourTick, setTourTick] = useState(0)
   const [earthTurn, setEarthTurn] = useState(0)
   const [allWorst, setAllWorst] = useState(false)
+  const [sideOpen, setSideOpen] = useState(true) // the numbers panel on the right; × hides it, "Numbers" brings it back
   const [showMoves, setShowMoves] = useState(false)
   const [showFinds, setShowFinds] = useState(false)
   const [picked, setPicked] = useState(null)
   const [simOn, setSimOn] = useState(false)
   const [simInfo, setSimInfo] = useState(null)
   const [hudOpen, setHudOpen] = useState(false)
-  const [sideOpen, setSideOpen] = useState(true)
   const [viewer, setViewer] = useState(null)
   const spots = useSplats()
   const [showSplats, setShowSplats] = useState(false)
@@ -436,6 +439,7 @@ export default function App() {
         {utopia && !hazard && <Hero board={board} />}
         <h2>{hazard ? HAZARD_LABELS[hazard] : '4 movable hazards'} · {utopia ? 'today → utopia' : 'today'}</h2>
         <Numbers board={board} hazard={hazard} utopia={utopia} />
+        {hazard && <Solutions hazard={hazard} utopia={utopia} />}
         <WhyTable adoption={board} />
       </aside>
 
