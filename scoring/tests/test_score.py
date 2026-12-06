@@ -20,15 +20,13 @@ def _tile(tid, residents, built, shares, outside=False):
 
 
 SRC = _tile("src", 1000, 5000, {"landslide": 1.0, "wildfire": 0.5, "flood_river": 0.0,
-                                "flood_coast": 0.0, "quake_pga": 1.0})
+                                "flood_coast": 0.0})
 DST = _tile("dst", 0, 0, {"landslide": 0.0, "wildfire": 0.0, "flood_river": 0.0,
-                          "flood_coast": 0.0, "quake_pga": 1.0})
+                          "flood_coast": 0.0})
 TILES = {"src": SRC, "dst": DST}
 TODAY = {"call_id": "baseline",
-         "residents": {"landslide": 1000, "wildfire": 500, "flood_river": 0, "flood_coast": 0,
-                       "quake_pga": 1000},
-         "built_m2": {"landslide": 5000, "wildfire": 2500, "flood_river": 0, "flood_coast": 0,
-                      "quake_pga": 5000}}
+         "residents": {"landslide": 1000, "wildfire": 500, "flood_river": 0, "flood_coast": 0},
+         "built_m2": {"landslide": 5000, "wildfire": 2500, "flood_river": 0, "flood_coast": 0}}
 MOVE = {"vacated": ["src"], "placed": [{"tile": "dst", "residents": 1000, "built_m2": 5000}]}
 
 
@@ -38,10 +36,9 @@ def test_empty_plan_scores_exactly_today():
     assert s["people_moved"] == 0 and s["receipts"] == ["baseline"]
 
 
-def test_move_clears_movable_zones_and_keeps_quake():
+def test_move_clears_movable_zones():
     s = score(TILES, MOVE, TODAY)
     assert s["after"]["landslide"] == 0 and s["after"]["wildfire"] == 0
-    assert s["after"]["quake_pga"] == 1000  # whole city is in the quake zone
     assert s["after_built"]["landslide"] == 0
     assert s["people_moved"] == 1000
     assert set(s["receipts"]) == {"baseline", "c-src", "c-dst"}

@@ -12,7 +12,8 @@ import json
 import sys
 
 MOVABLE = ("landslide", "wildfire", "flood_river", "flood_coast")
-HAZARDS = MOVABLE + ("quake_pga",)
+HAZARDS = MOVABLE  # tiles.json carries only these (engine/locks.py). The quake zone is the
+# whole city, so moving people inside it never changes quake exposure; it is reported, not scored.
 KEYS = ("residents", "built_m2")
 
 
