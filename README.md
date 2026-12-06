@@ -157,7 +157,7 @@ Every PangeAI call is logged with tool, full arguments, call_id and data version
 | Twin | `cd twin && npm install && npm run dev` (runs without a key on keyless imagery, with no terrain; an ArcGIS key adds terrain and Esri imagery); public link: **https://momentum-valparaiso-twin.vercel.app** |
 | Film (1 min) | **to do (Ali)**: record it and add the zipped MP4 to the repo |
 | Plan shapes | `runs/final/plan_city.geojson` (whole city: `residents`, `built_m2` = footprint, `floors`); floor space = footprint × floors; PangeAI save_shapes ref **`bd55b2ca53a2f0f0`** (113 shapes from commit 9dc7a13; calls in `data/ledger/calls_valparaiso_utopia.jsonl`; the earlier ref `aac3a1aaf6c6dc96` is the superseded old plan, kept as history) |
-| Team | MomenTUM (placeholder: Ali to confirm the team and organisation name) |
+| Team | **Pangetir**: Shehryar Hassan and Muhammad Ali |
 
 ## Honest limits
 
