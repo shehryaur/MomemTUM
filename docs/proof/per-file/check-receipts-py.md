@@ -1,9 +1,15 @@
-# data/check_receipts.py: FAIL (one real problem; the script runs and fails correctly on bad input)
+# data/check_receipts.py: PASS
 
 Checks run:
-- `python3 data/check_receipts.py` -> "PASS: 3323/3323 traced", exit 0. The output file was identical to HEAD; `git checkout data/derived/receipts_check.md` run anyway.
-- Negative test in a temp copy: README 193,447 -> 193,448 gave "FAIL 3321/3323", exit 1, both lines listed. Changing id 533b3725f338e2f4 to ...f5 gave "FAIL 3319/3323", exit 1. Temp copy deleted.
-- Probe of `_lookup` with invented decimals: 12.34, 7.77, 0.97, 3.7, 45.6 and 99.9 all trace to some reply or derived JSON.
+- `python3 data/check_receipts.py` -> "PASS: 3340/3340 traced -> data/derived/receipts_check.md", exit 0. No number is untraced and none matches only an uncited reply.
+- `uv run --with pytest pytest tests/test_receipts_check.py -q` -> 1 passed.
+- Negative test, invented number: README "25,295" -> "25,296" gave "FAIL: 3339/3340 traced", exit 1, with README.md:35 25,296 listed as not traced. Restored -> PASS.
+- Negative test, uncited reply: adding "474.72" to README gave "FAIL: 3340/3341 traced", exit 1 (only reply 6df423482f027302 holds it and README does not cite it). Adding that citation on the same line gave "PASS: 3342/3342 traced", exit 0. Both edits reverted.
 
-Real problems:
-1. check_receipts.py:`_lookup` (used in `check()`, the `seen` lookup) tries `_forms(doc_number)`, which includes the doc number rounded to 0, 1 and 2 decimals. Rounding is applied to both sides, so a made-up 12.34 passes because some reply holds 12. Of 6,000+ replies' 17,437 forms, nearly any decimal collides. This breaks the "no made-up numbers" rule and the docstring ("same value as written, or rounded"). Fix: look up only the doc number as written, plus its trailing-zero-stripped form. Keep `_forms` on the reply side only. Probe: all 121 decimals in the current docs still trace, 0 break.
+What changed:
+- `_lookup` tries only the number as written and its trailing-zero-stripped form; the source side keeps its rounded forms. A doc number must be a rounding of a source value, never the reverse, so an invented decimal can no longer match a coarser neighbour.
+- A number whose only match is a reply the file does not cite now FAILS. Before, it was marked "(not cited here)" and still counted as traced. A reply match is accepted when any reply holding the value is cited.
+- Receipted derived/run files are indexed before raw replies, so a number that both a JSON source and a reply contain is reported against the source that derives it, not as a reply-only match.
+- The README results block is checked against `runs/final/adopted_scoreboard.json` (`scripts/readme_results.py`), including the percentage renderings of shares, so the generated block traces to the file that generates it.
+
+Real problems: none open. The source-side rounding tolerance is intended: a doc 12.34 still matches a source 12.3456, because the doc rounded the source, not the other way round.

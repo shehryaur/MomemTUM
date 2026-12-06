@@ -352,8 +352,10 @@ def build_projects(meta: dict) -> None:
             asset_numbers(a, tiles[a["tile"]], walk_m))
     for i, u in enumerate(plan["land_use"]):
         add("land_use", u["to"], i, LAND_LABELS[u["to"]], [], u["tile"], LAND_WHAT[u["to"]], None, land_numbers(tiles[u["tile"]]))
+    adoption = load("runs/final/adoption.json")
     (OUT / "projects.json").write_text(json.dumps(
-        {"plan": "runs/final/adopted_plan.json", "adopted_from": plan["mayor"], "projects": projects},
+        {"plan": "runs/final/adopted_plan.json", "adopted_from": adoption.get("adopted") or plan["mayor"],
+         "projects": projects},
         separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     meta["projects"] = {"count": len(projects), "plan": "runs/final/adopted_plan.json"}
 

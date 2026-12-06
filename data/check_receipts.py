@@ -13,7 +13,9 @@ corroborate them ("corroborated_by"). A number passes when (allow-list first):
   from bonus/finds_top10.geojson picks and bonus/metrics.json find rules (bonus/finds.py).
 The council's own computed JSON is re-traced: each ethics candidate and frontier archive entry must
 equal the cut, people moved and floor left of the receipted scoreboard it summarises.
-A number found only in a reply its file never cites is marked "(not cited here)": a weaker match.
+A number found only in a reply its file never cites FAILS: a reply counts only when the file cites
+its call_id. A number that also sits in a receipted derived/run file passes on that source (it does
+not trace only to a reply), and a reply match counts when any reply holding the value is cited.
 Every 16-hex id written in the scanned files must be a logged call_id or a ref one returned or used.
 twin/public/layers/projects.json: each number's source must be a logged call_id (and the value
 must be in that reply when the reply reads sites or a city; for an unverified call, in one of its
@@ -132,13 +134,9 @@ def _walk_receipted(v, ctx: set[str], calls: dict, acc: dict[str, str]) -> None:
 
 
 def index(calls: dict[str, dict]) -> dict[str, str]:
-    """value form -> 'reply <id>' or '<file> via <id>'."""
+    """value form -> '<file> via <id>' or 'reply <id>'. A receipted derived/run file wins over a
+    reply, so a number in both is reported by the source that actually derives it."""
     seen: dict[str, str] = {}
-    for c in sorted(calls):
-        acc: set[str] = set()
-        _numbers_in(json.loads((REPLIES / f"{c}.json").read_text()), acc)
-        for k in acc:
-            seen.setdefault(k, f"reply {c}")
     for pat in SOURCES:
         for f in sorted(glob.glob(str(ROOT / pat))):
             acc2: dict[str, str] = {}
@@ -146,7 +144,23 @@ def index(calls: dict[str, dict]) -> dict[str, str]:
             rel = str(Path(f).relative_to(ROOT))
             for k, via in acc2.items():
                 seen.setdefault(k, f"{rel} via {via}")
+    for c in sorted(calls):
+        acc: set[str] = set()
+        _numbers_in(json.loads((REPLIES / f"{c}.json").read_text()), acc)
+        for k in acc:
+            seen.setdefault(k, f"reply {c}")
     return seen
+
+
+def reply_hits(calls: dict[str, dict]) -> dict[str, list[str]]:
+    """value form -> every verified reply holding it, so a cited one can satisfy a match."""
+    out: dict[str, list[str]] = {}
+    for c in sorted(calls):
+        acc: set[str] = set()
+        _numbers_in(json.loads((REPLIES / f"{c}.json").read_text()), acc)
+        for k in acc:
+            out.setdefault(k, []).append(c)
+    return out
 
 
 def allow_ok(reason: str, calls: dict) -> bool:
@@ -351,15 +365,49 @@ def computed(calls: dict) -> tuple[dict[str, dict], list[dict]]:
         for f in acc:
             forms.setdefault(f, "computed: bonus/finds.py, value in bonus/metrics.json")
     per_doc["bonus/README.md"] = {None: forms}
+    sb = _receipted("runs/final/adopted_scoreboard.json", calls)
+    if sb:  # the README results block is generated from this scoreboard by scripts/readme_results.py
+        tag = "computed: scripts/readme_results.py from runs/final/adopted_scoreboard.json"
+        forms = {}
+        for v in _leaves(sb):
+            for f in _forms(v):
+                forms.setdefault(f, tag)
+            if 0 <= v <= 1:  # a share, printed as a percentage
+                for f in _forms(round(v * 100, 1)):
+                    forms.setdefault(f, tag + " (percent)")
+        text = (ROOT / "README.md").read_text().splitlines()
+        try:
+            start = next(i for i, line in enumerate(text) if "<!-- results:start -->" in line)
+            end = next(i for i, line in enumerate(text) if "<!-- results:end -->" in line)
+            per_doc.setdefault("README.md", {})
+            for n in range(start + 1, end + 1):
+                per_doc["README.md"][n + 1] = forms
+        except StopIteration:
+            pass
     return per_doc, rows
 
 
-def _lookup(raw: str, seen: dict[str, str]) -> str | None:
+def _leaves(v):
+    """Every numeric leaf, for percent renderings of shares."""
+    if isinstance(v, dict):
+        for x in v.values():
+            yield from _leaves(x)
+    elif isinstance(v, list):
+        for x in v:
+            yield from _leaves(x)
+    elif isinstance(v, (int, float)) and not isinstance(v, bool):
+        yield float(v)
+
+
+def _lookup(raw: str, seen: dict[str, str]) -> tuple[str, str] | None:
     # Only the number as written (and without trailing zeros): rounding happens on the reply side, never here,
     # so an invented decimal cannot match a rounded neighbour.
     v = raw.replace(",", "")
     stripped = v.rstrip("0").rstrip(".") if "." in v else v
-    return seen.get(v) or seen.get(stripped)
+    for k in (v, stripped):
+        if k in seen:
+            return seen[k], k
+    return None
 
 
 def check() -> tuple[list[dict], list[dict]]:
@@ -368,6 +416,7 @@ def check() -> tuple[list[dict], list[dict]]:
     weak = {c: e for c, e in lines.items() if not e.get("verified")}
     refs = known_refs(lines)
     seen = index(calls)
+    hits = reply_hits(calls)
     made, made_rows = computed(calls)
     allow = json.loads(ALLOW.read_text()) if ALLOW.exists() else {}
     rows = []
@@ -381,11 +430,15 @@ def check() -> tuple[list[dict], list[dict]]:
                 src = f"allowed: {reason}" if allow_ok(reason, calls) else None
             else:
                 mine = made.get(rel, {})
-                src = _lookup(raw, mine.get(line, mine.get(None, {})))
-                if not src and not rel.startswith("runs/final/bulletin_"):  # bulletins: own boards only
-                    src = _lookup(raw, seen)
-                if src and src.startswith("reply ") and src.split()[1] not in cited:
-                    src += " (not cited here)"
+                hit = _lookup(raw, mine.get(line, mine.get(None, {})))
+                if not hit and not rel.startswith("runs/final/bulletin_"):  # bulletins: own boards only
+                    hit = _lookup(raw, seen)
+                src = hit[0] if hit else None
+                if src and src.startswith("reply "):
+                    # a reply counts only when the file cites it; any reply holding the value will do
+                    ids = hits.get(hit[1], [])
+                    good = [c for c in ids if c in cited]
+                    src = f"reply {good[0]}" if good else None
             rows.append({"file": rel, "line": line, "number": raw, "source": src})
         for i, line in enumerate(text.splitlines(), 1):
             for h in HEX.findall(line):
