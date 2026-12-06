@@ -1,5 +1,6 @@
 {
   "140,660": "computed: sum of source tiles' in_zone.landslide.residents in data/derived/tiles.json (140,660.35)",
   "47.17": "computed: engine.BUILT_M2_PER_RESIDENT = check_city built area 12,461,514 m2 / 264,210 residents (533b3725f338e2f4)",
-  "4000": "not a data claim: twin/src/App.jsx scene timer, 4,000 ms"
+  "4000": "not a data claim: twin/src/App.jsx scene timer, 4,000 ms",
+  "3.7": "computed: biomass loss 31,805 t / 860,091 t today = 3.698% (runs/final/p5_hybrid_scoreboard.json)"
 }

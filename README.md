@@ -45,6 +45,20 @@ People moved by 2050: **219,845**, all rehoused inside the city on safe land.
 | 5 | engineer | 219,845 | 13,697 | 3,697 |
 <!-- results:end -->
 
+### Sustainable: what the plan costs in green and biomass
+
+- **Biomass falls 3.7%**: 860,091 t today → 828,286 t in 2050 (31,805 t lost), because new homes cover green land (`runs/final/p5_hybrid_scoreboard.json`). The goal in `docs/PLAN.md` (biomass after ≥ today) is **not met**. We add no offsets; the data has no growth rate for rewilded land.
+- **Green land rises only under an assumption**: 26,967 ha → 29,657.5 ha, which is 913.6 ha lost under homes plus 3,604 ha from counting rewilded vacated hillsides as green. That rewilding gain is a design assumption, not a PangeAI measurement.
+- **No vegetation is cleared for fire.** `defensible_space` means ember-resistant hardening of homes kept in place (non-combustible roofs, ember-proof vents, clean gutters), not fuel-free rings. Firebreaks are not counted as green (`engine/metrics.py`).
+
+### Coastal defence: an argued case (not in the re-run)
+
+The organisers keep flood zones fixed in the re-run; a defence can be argued separately with data. Ours, for the 5 `living_shoreline` measures (dunes, wetland, raised promenade):
+
+- **Worst-case water level: 2.084 m** = 1.338 m storm tide (1-in-1000) + 0.746 m sea-level rise to 2100 (check_city `533b3725f338e2f4`, `coastal` block). Every coastal polygon in `data/derived/flood.geojson` has `surface_m` 2.084 (datum EGM2008).
+- **So a barrier or living shoreline must keep a crest above 2.084 m (EGM2008)** to hold that water out. The toolkit gives no wave run-up or freeboard, so this is the minimum, not a design height, and we don't claim the measure reaches it.
+- **Scored numbers don't change:** 114 residents stay in the coastal zone in the re-run; 113.48 of them are within reach of a living shoreline (a design assumption). The toolkit notes that defences are not modelled.
+
 ## How it works
 
 1. **Tiles with receipts.** The city is cut into 445 source tiles (1 km) and 179 safe destination tiles (500 m). Each tile has its own `read_sites` receipt. Tile sums match check_city (264,209 vs 264,210 residents). Recipe: `data/build_tiles.py`.

@@ -25,7 +25,7 @@ Sources: IUCN Global Standard for NbS (2020) V · CONAF community wildfire preve
 - G6 State trade-offs; respect existing land rights, including informal housing in the quebradas (IUCN 6.1, 6.2)
 - G7 Monitor and adapt; "insufficient" on any criterion means non-adherence (IUCN 7.1–7.3)
 - G8 Quebradas as green infrastructure: restore hydrology, replace fire-prone species, keep corridors (2014 plan §2, §3.2)
-- G9 [NUM] Defensible space rings 0–2, 2–10, 10–30, 30–60 m; non-combustible roofs (CONAF ch. 2–3)
+- G9 [NUM] Defensible space rings 0–2, 2–10, 10–30, 30–60 m; non-combustible roofs (CONAF ch. 2–3). Our `defensible_space` measure uses only the hardening part; it clears no vegetation
 - G10 Protect natural buffers (MCR2030 Essential 5)
 
 ## Neighbour: community and disaster-risk governance

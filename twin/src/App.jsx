@@ -118,7 +118,7 @@ function PowerPanel({ sb }) {
 const SCENES = [
   { id: 'qf', label: 'Quake → fire', steps: [
     { hazards: [], text: 'the ground shakes across the whole city; retrofits and looped water keep hydrants working' },
-    { hazards: ['wildfire'], text: 'fires break out at the wildland edge; defensible space and native fire belts hold the line' },
+    { hazards: ['wildfire'], text: 'fires break out at the wildland edge; ember-hardened homes and native fire belts face it, with no vegetation cleared' },
   ] },
   { id: 'fl', label: 'Fire → landslide', steps: [
     { hazards: ['wildfire'], text: 'a fire strips the hillsides' },

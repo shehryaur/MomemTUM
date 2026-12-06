@@ -22,7 +22,7 @@ Closed menu in `mayors/infra.json`; mayors switch items on, code places them on 
 | Liquefaction | 0 residents today (check_city 533b3725f338e2f4): no new homes on it | same |
 
 ## Compound cases (scripted in "Earth's turn")
-- **Quake, then fire:** retrofit and looped water keep hydrants working; defensible space holds.
+- **Quake, then fire:** retrofit and looped water keep hydrants working; ember-hardened homes (defensible_space: non-combustible roofs, vents, gutters; no clearing) hold.
 - **Fire, then landslide:** burned slopes slide in the next rain; native_fire_belt and quebrada_drainage on burned tiles.
 - **Storm tide plus river flood:** living_shoreline and quebrada_drainage together; flood_warning gives the lockdown window.
 

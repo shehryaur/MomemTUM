@@ -316,3 +316,15 @@ def test_metrics_green_biomass_and_coverage(tiles):
     assert m["biomass_t"]["after"] < 9000
     assert m["shelter_coverage"]["value"] == 1.0 and m["transit_coverage"]["value"] == 1.0
     assert all(s["capacity"] == 0 for s in plan["assets"] if s["type"] == "shelter")  # no cited capacity → not claimed
+
+
+def test_firebreak_is_not_counted_as_green(tiles):
+    from engine.metrics import plan_metrics
+    plan = solve_greedy(strategy(rewild_vacated=True), tiles)
+    tid = "s2"  # 10 ha, no green today
+    fire = {**plan, "land_use": [{"tile": tid, "to": "firebreak"}]}
+    forest = {**plan, "land_use": [{"tile": tid, "to": "native_forest"}]}
+    args = (tiles, 1000.0, 9000.0)
+    kw = {"shelter_walk_m": 500, "transit_walk_m": 500}
+    assert plan_metrics(fire, *args, **kw)["green_ha"]["gained_by_rewilding"] == 0
+    assert plan_metrics(forest, *args, **kw)["green_ha"]["gained_by_rewilding"] == 10.0

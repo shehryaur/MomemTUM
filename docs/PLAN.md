@@ -50,7 +50,7 @@ Three facts shape everything:
 Compliance with the brief (full table in git history of this file, §0c):
 - **Minimum utopia, all mandatory in every plan:** power and grid **sized for the hottest projected cooling demand** (MW = design capacity × solar_pvout; demand = residents × cited per-capita use + cooling from degree-days) · transit where people live **after** the move · shade, trees, water where heat lands (city-level data, stated as a limit) · shelters and routes out on safe ground (read_sites proof: 0 in every zone, inside the boundary, near residents).
 - Hazard-proof counts **people and buildings**; vacated hillside buildings are removed and rewilded.
-- Sustainable: green ha and biomass after ≥ today; soil carbon isn't a live layer (say so).
+- Sustainable: green ha and biomass after ≥ today; soil carbon isn't a live layer (say so). Outcome (run `final`): biomass is not met, it falls (see docs/DATA-LIMITS.md); green rises only under the rewilding assumption.
 - Everything inside the boundary; the scorer fails anything outside.
 - Twin must **open and play** the worst cases from the repo (static build + public link; imagery falls back automatically if a key fails).
 - 3-minute flythrough at judging, ending with the worst cases on: scripted and rehearsed twice.
@@ -70,7 +70,7 @@ PangeAI's read_sites **ignores residents and built_m2 we place** on saved shapes
 | Mayor | Frameworks | Leans towards |
 |---|---|---|
 | Engineer | World Bank *Lifelines* · NIBS *Mitigation Saves* · UN Sendai · Chile DS 61 / NCh433 | codes, critical infrastructure, steering growth to safe areas |
-| Gardener | IUCN Global Standard for Nature-based Solutions · CONAF wildfire manual · Valparaíso 2014 post-fire plan | rewilding ravines, no fire-prone exotics, defensible space |
+| Gardener | IUCN Global Standard for Nature-based Solutions · CONAF wildfire manual · Valparaíso 2014 post-fire plan | rewilding ravines, no fire-prone exotics, defensible space as ember-resistant hardening (no clearing) |
 | Neighbour | UN Sendai Framework · UNDRR Making Cities Resilient 2030 | early warning, drills, shelters, relocation only with consultation |
 | Planner | Chile PNDU 2014 · UN New Urban Agenda | compact infill, risk zones not re-inhabited, upgrade informal settlements |
 
