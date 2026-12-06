@@ -25,8 +25,8 @@ Sources: cool-apron draft 1 → Fable research + fetching-agouti critique (Ali's
 - Labels: 219,848 (union) and 114,260 (overlap) are **local-grid script steps** (land_budget.py on export_grid 098cd9df0c2cdf13). Only the 69,898 lower bound (140,661 + 193,447 − 264,210) is pure receipts.
 
 ## 4. Who decides what
-- **Mayor (LLM):** sets 6–8 parameters from its fixed persona: hazard weights w_h, density cap ρ, distance cap D, relocation cap R, land cap L ≤ 3,540 ha, reserved green tiles, protect-in-place tiles. Plus creative project ideas.
-- **Solver (deterministic):** OR-Tools CP-SAT (fixed seed, 1 worker, 10–30 s) or PuLP/CBC; a greedy solver first, as fallback and sanity bound. Transport model: vacate source tiles, open destination tiles, flows f_ij; everyone rehoused; density, land, relocation and distance caps; floor tiles forced. Objective: max weighted cut − λ·people-km − μ·land, or lexicographic.
+- **Mayor (LLM):** sets 6–8 parameters from its fixed persona: hazard weights w_h, density preference ρ, distance cap D, land preference L ≤ 3,540 ha, reserved green tiles, protect-in-place tiles. Plus creative project ideas. It sets no number that code measures: a requested cap above the computed limit is clamped in code and the clamp is logged.
+- **Solver (deterministic):** OR-Tools CP-SAT (fixed seed, 1 worker, 10–30 s) or PuLP/CBC; a greedy solver first, as fallback and sanity bound. Transport model: vacate source tiles, open destination tiles, flows f_ij; everyone rehoused; density, coverage, land and distance limits; floor tiles forced. Objective: max weighted cut − λ·people-km − μ·land, or lexicographic. **No cap on people moved** (the brief gives "Unlimited money, zero committees"); density is capped at today's densest tile, counting the residents already there.
 - **Evaluator:** sums of tile receipts; finalists re-checked with fresh PangeAI calls.
 - **Reflection (LLM):** reads the scored result and the bulletin, adjusts its parameters next round.
 
@@ -37,28 +37,31 @@ Sources: cool-apron draft 1 → Fable research + fetching-agouti critique (Ali's
 - **Quality-Diversity archive:** a grid over *people moved × safe land used*, best plan per cell. That is real QD (cite MAP-Elites for it), and it doubles as the frontier chart.
 - Same model for all four mayors. SubQ is off the critical path (vendor claims only, 2 Dec 2026 launch, its own hallucination caveat); optional "historian" prose around code-templated numbers, with a Claude fallback.
 
-## 6. Phases: the city changes step by step (override of the research, see §9)
-- 5 phases (2026–30 … 2046–50); each phase has a relocation budget R/5 and a land budget (labelled design assumptions).
-- Phase k's adopted plan = phase k−1's plan + the new tiles. Because scores are additive tile sums, a cumulative phase is scored against **today** at no extra cost. That removes the "next state vs today" conflict the research raised.
-- Each phase is one Delphi round. The UI timeline shows Today → Phase 5, with the learning curve per mayor and for the adopted plan (the §7 winner each phase).
+## 6. Steps: the city changes term by term (override of the research, see §9)
+- **One step = one four-year Chilean mayoral term**, 2026–2098, 18 steps (`docs/SIM-STEPS.md` has the evidence). Four sandbox worlds (each mayor alone) and one hybrid (§7 council) world.
+- Free land per term is a labelled assumption (3,540 safe ha ÷ 18); the density cap (today's densest tile, counting existing residents) and the coverage cap are computed from today's city.
+- Step k's adopted plan = step k−1's plan + the new tiles. Because scores are additive tile sums, a cumulative step is scored against **today** at no extra cost. That removes the "next state vs today" conflict the research raised.
+- Each step is one Delphi round. The UI timeline shows Today → the final step, with the learning curve per mayor and for the hybrid (the §7 winner each step).
 
 ## 7. Ethics rule (final)
 0. Locks.
-1. **Floor (sufficiency):** nobody stays exposed to ≥2 movable hazards (landslide, wildfire, flood). The quake is excluded, and we say why. If it forces too much relocation, weaken it to "double-exposed tiles first" under cap R and call it prioritarian.
-2. **Above the floor (utilitarian, ALARP-shaped):** max total cut under the relocation and distance caps; show the frontier and where extra moves stop paying.
+1. **Floor (sufficiency):** people left in two or more movable hazards (landslide, wildfire, flood) are counted, not hidden: `floor_left` is reported for the Utopia in the results. The quake is excluded, and we say why.
+2. **Above the floor (utilitarian, ALARP-shaped):** the largest cut under the distance cap and the computed density, coverage and land limits; show the frontier and where extra moves stop paying. There is no cap on people moved.
 3. **Near-ties (Rawls):** within 1% of the best cut, prefer the plan whose worst-off neighbourhood tile is best off, then the one that moves fewest people.
 4. **Robustness (RDM):** rank the finalists under utilitarian, Rawlsian and sufficiency; report the worst regret; adopt the least-worst regret; say where the lenses disagree.
 Precedents for the shape only: Dutch flood standard (individual flood-death risk ≤ 1 in 100,000 per year by 2050, in force 2017); UK HSE R2P2 (2001) tolerability and ALARP.
 **Pitch line:** "A floor for everyone first, then the most exposure removed per person uprooted, and we show how the ranking changes under each theory instead of hiding the choice."
 
+**Who uses which rule:** the **hybrid (§7 council)** uses this rule (floor first, then the cut); each **sandbox** follows its persona; the **Utopia** is the judges' Hazard-proof rubric winner at the final step.
+
 ## 8. Event log and outputs
-- One JSON line per primitive (fetching-agouti's schema): event_id, round/phase, mayor, solver {name, seed, time_limit}, primitive, cause, from/to tile, people, delta {hazard: value, source (receipt / computed / local-grid), call_id or formula}, state_after_hash, llm {model, prompt_hash, response_file}.
+- One JSON line per primitive (fetching-agouti's schema): event_id, step (the field is named round/phase in the recorded schema), mayor, solver {name, seed, time_limit}, primitive, cause, from/to tile, people, delta {hazard: value, source (receipt / computed / local-grid), call_id or formula}, state_after_hash, llm {model, prompt_hash, response_file}.
 - No value without a source. CI fails on any untagged number in the deck or UI.
 - **Deaths: not estimated, not even as an illustrative range.** Judge answer: "The toolkit measures exposure. Deaths need shaking intensity and fragility data we don't have, so we refuse to invent them."
-- Outputs: final adopted plan, i.e. the §7 winner each phase, not a merge of moves (twin), frontier and learning-curve charts, ethics/regret table, resilience playbook (trigger → action rules with evidence, each marked tested or untested).
+- Outputs: the Utopia (the rubric winner at the final step, not a merge of moves) for the twin, the four sandbox worlds and the hybrid, frontier and learning-curve charts, ethics/regret table, resilience playbook (trigger → action rules with evidence, each marked tested or untested).
 
 ## 9. Where cool-apron overrode the research
 1. **MW is not dropped.** The brief's Smart minimum says "Sun, wind and the grid, sized for the hottest projected cooling demand", and Sustainable scores clean power. Installed capacity is a design value; yield = capacity × solar_pvout (receipted); demand = residents × per-capita use from a cited source (e.g. Chile's official electricity statistics) + cooling from cooling_degree_days. Every step is logged as "own data with source", which the brief allows.
 2. **Shelters, routes and assets are not dropped.** They change no hazard number, but they are judged under Smart ("each system cites the numbers that place it"): read_sites proves each shelter sits outside the zones, inside the boundary, near residents.
-3. **Phases are in the minimum, not a stretch.** Additive tiles make cumulative phases free to score against today, and Shehryar wants the step-by-step change visible.
+3. **Steps are in the minimum, not a stretch.** Additive tiles make cumulative steps free to score against today, and Shehryar wants the step-by-step change visible.
 4. Tile size: check the call budget (§3) before assuming 300–500 tiles.

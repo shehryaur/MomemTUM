@@ -38,8 +38,8 @@ How the work on [docs/PLAN.md](docs/PLAN.md) is split between the two machines. 
 | A1 | Tile catalogue + additivity tests (a, b, c) | boundary b608a41a0eabef52, export_grid lattice, read_sites | `data/derived/tiles.json`, `data/derived/additivity_a.md` (test a, pass/fail + call_ids; b and c have no file yet) | Sat 20:00 |
 | A2 | Scorer: today − vacated + placed × zone_share | `tiles.json`, `plan.json` | `scoring/score.py`, `scoring/tests/`; `runs/<run>/p<phase>_<mayor>_scoreboard.json` | Sat 21:00 |
 | A3 | Mayor persona prompts (4) from PERSONAS.md | `docs/PERSONAS.md`, state brief | `mayors/prompts/<mayor>.md` | Sat 21:00 |
-| A4 | Mayor loop, phase 1 end to end, with record-replay | E1 state brief, E2 solver, A3 | `mayors/replies/<run>/<phase>_<mayor>.json`, `runs/<run>/p<phase>_<mayor>_events.jsonl` | **Sat 23:00** |
-| A5 | Full runs: 5 phases × 4 mayors × 3 seeds, hybrid, playbook | A4, E2–E4 | `runs/final/` (`p<phase>_<mayor>_events.jsonl` and `_scoreboard.json`, `playbook.json`) | **frozen Sun 06:00** |
+| A4 | Mayor loop, step 1 end to end, with record-replay | E1 state brief, E2 solver, A3 | `mayors/replies/<run>/<step>_<mayor>.json`, `runs/<run>/p<step>_<mayor>_events.jsonl` | **Sat 23:00** |
+| A5 | Full runs: the step simulation (four sandbox mayors + hybrid), playbook | A4, E2–E4 | `runs/sim/` (`run.json`, per-step plans and scoreboards, `playbook.json`); the earlier shared-city council run stays in `runs/final/` as history | **frozen Sun 06:00** |
 | A6 | Bonus model (+10), **on hold until A4–A9, D2, D3 are built** (hold lifted: built in parallel per PLAN §12.5, merge 6e37cc6) | Sentinel-2 2026 scene ca12e518afce72c5, a ~2020 scene, Overture 7524f3d5d05c0fcc, grid 098cd9df0c2cdf13 | `bonus/finds.geojson`, `bonus/metrics.json`, `bonus/chips/*.png`, `bonus/README.md` | Sun 06:00 |
 | A7 | Building heights retry (building_height_100m) | export_grid | `data/derived/heights.json` (footprint id → m), or a "design heights, labelled" note | Sun 03:00 |
 | A8 | State-brief data: exposure per neighbourhood, safe land, slope, land cover, solar/wind, roads, grid | ledger exports | `data/derived/brief_inputs.json` | Sat 21:00 |
@@ -49,11 +49,11 @@ How the work on [docs/PLAN.md](docs/PLAN.md) is split between the two machines. 
 
 | # | Item | Inputs | Outputs (format) | Checkpoint |
 |---|---|---|---|---|
-| E1 | State brief builder | `brief_inputs.json`, last phase's `scoreboard.json`, mayor's own lessons | `engine/brief.py` → `brief_<phase>_<mayor>.md` | Sat 21:30 |
+| E1 | State brief builder | `brief_inputs.json`, last step's `scoreboard.json`, mayor's own lessons | `engine/brief.py` → `brief_<step>_<mayor>.md` | Sat 21:30 |
 | E2 | Solver: greedy first, then CP-SAT (fixed seed, 1 worker) | `tiles.json`, `strategy.json` | `engine/solver.py` → `plan.json` | greedy Sat 21:30, CP-SAT Sun 01:00 |
 | E3 | Lock checks: everyone housed, inside boundary, worst case only | `plan.json`, `tiles.json` | `engine/locks.py` (raises on a violation) | Sat 21:30 |
 | E4 | Bulletin + event log writer | `plan.json`, `scoreboard.json` | `engine/bulletin.py` → `bulletin_<phase>.md`; `engine/events.py` → `events.jsonl` | Sat 22:30 |
-| T1 | CesiumJS twin on real data (no synthetic data) | `data/`, `runs/final/`, `bonus/finds.geojson` | `twin/` static build + public link | first view Sun 02:00, final Sun 09:00 |
+| T1 | CesiumJS twin on real data (no synthetic data) | `data/`, `runs/final/`, `bonus/finds.geojson` | `twin/` static build (public link: to do) | first view Sun 02:00, final Sun 09:00 |
 | T2 | Dashboard: timeline, mayor rail, frontier, learning curve, Chronicler, ethics tab, receipts drawer | `scoreboard.json`, `events.jsonl` | `twin/src/` | Sun 09:00 |
 | D1 | README + data limits | everything | `README.md`, `docs/DATA-LIMITS.md` | Sun 11:30 |
 | D2 (owner A) | 3-minute demo script + two rehearsals | twin | `demo/script.md` | Sun 11:00 |
