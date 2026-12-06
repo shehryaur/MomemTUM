@@ -16,11 +16,14 @@ Outputs (twin/public/layers/):
   people.json     one dot per DOT_RESIDENTS residents of each source tile, placed on a seeded jitter
                   inside the tile (visual only; counts come from the tile receipt)
   flood.json      flood polygons with surface_m and hazard
+  projects.json   one entry per measure, asset and land-use item of the adopted plan, each number with its source
+  adoption.json   adopted plan's board: today vs after, people moved, biomass, green, power summary
   meta.json       receipts and captions for every layer
 """
 from __future__ import annotations
 
 import json
+import math
 import random
 from pathlib import Path
 
@@ -29,6 +32,24 @@ OUT = ROOT / "twin" / "public" / "layers"
 DOT_RESIDENTS = 50
 MIN_HEIGHT_M = 3.0
 SCALE = 1e5
+RING_M = 40.0
+TRAM_WALK_M = 600.0  # scoring/adopt.py place_transit(walk_m=600)
+CHECK_CITY = "533b3725f338e2f4"
+RING_SLOTS = 6
+GOLDEN_DEG = 137.508
+M_PER_DEG = 111320.0
+
+ASSET_LABELS = {"shelter": "Shelter", "wind": "Wind turbine", "rooftop_solar": "Rooftop solar",
+                "tram_stop": "Tram stop", "storage": "Battery storage"}
+ASSET_WHAT = {"shelter": "shelter on safe ground, placed so people after the move live within walking reach",
+              "wind": "wind turbine on a safe destination tile",
+              "rooftop_solar": "solar panels on the roofs of homes that stay or are built",
+              "tram_stop": "tram stop where people live after the move",
+              "storage": "battery that covers the evening peak the wind cannot"}
+LAND_LABELS = {"native_forest": "Native forest"}
+LAND_WHAT = {"native_forest": "vacated tile given back to native forest (design assumption: every vacated tile is rewilded)"}
+HAZARD_ZONES = ("flood_coast", "flood_river", "landslide", "wildfire")
+HAZARD_TITLES = {"flood_coast": "coastal flood", "flood_river": "river flood", "landslide": "landslide", "wildfire": "wildfire"}
 
 
 def load(p: str):
@@ -209,6 +230,148 @@ def build_finds(meta: dict) -> None:
                      "caption": "Bonus model: Sentinel-2 RGB only (2026 scene) → buildings and parks in worst-case zones"}
 
 
+def tile_field(tile: dict, key: str, name: str, unit: str) -> list:
+    f = tile.get(key)
+    if not isinstance(f, dict) or f.get("value") is None or not f.get("call_id"):
+        return []
+    return [{"name": name, "value": f["value"], "unit": unit, "source": f["call_id"]}]
+
+
+def tile_zone_numbers(tile: dict, hazards: list) -> list:
+    out = []
+    for h in hazards:
+        z = tile.get("in_zone", {}).get(h)
+        if z and tile.get("call_id"):
+            out.append({"name": f"Residents of this tile in the {HAZARD_TITLES[h]} zone today",
+                        "value": round(z.get("residents", 0) or 0), "unit": "people", "source": tile["call_id"]})
+    return out
+
+
+def tile_residents(tile: dict, name: str) -> list:
+    if tile.get("residents") is None or not tile.get("call_id"):
+        return []
+    return [{"name": name, "value": round(tile["residents"]), "unit": "people", "source": tile["call_id"]}]
+
+
+def item_number(item: dict, key: str, name: str, unit: str, computed_by: str) -> list:
+    """Plan item field: always computed by the named engine step (the item's call_id only receipts the site)."""
+    if item.get(key) is None:
+        return []
+    return [{"name": name, "value": item[key], "unit": unit, "source": f"computed:{computed_by}"}]
+
+
+def site_check(item: dict) -> list:
+    return [{"name": "Site safety check", "value": None, "unit": "", "source": item["call_id"]}] if item.get("call_id") else []
+
+
+def spread(lon: float, lat: float, k: int) -> tuple:
+    """Deterministic spot on a ring around the tile centroid (k-th project on the tile)."""
+    r = RING_M * (1 + k // RING_SLOTS)
+    a = math.radians(k * GOLDEN_DEG)
+    return (round(lon + r * math.cos(a) / (M_PER_DEG * math.cos(math.radians(lat))), 6),
+            round(lat + r * math.sin(a) / M_PER_DEG, 6))
+
+
+def asset_numbers(a: dict, tile: dict, walk_m: dict) -> list:
+    t = a["type"]
+    if t == "wind":
+        return (item_number(a, "mw", "Power", "MW", "engine/solver.py")
+                + tile_field(tile, "wind_power_100m", "Wind power at 100 m", "W/m2")
+                + tile_field(tile, "slope_mean_deg", "Mean slope", "deg") + site_check(a))
+    if t == "rooftop_solar":
+        pv = tile.get("solar_pvout") or {}
+        own_pv = [{"name": "Solar output", "value": a["pvout"], "unit": "kWh/kWp/day", "source": pv["call_id"]}] \
+            if pv.get("value") == a.get("pvout") and pv.get("call_id") else []
+        return (item_number(a, "mw", "Power", "MW", "engine/solver.py")
+                + item_number(a, "mwh_per_year", "Energy per year", "MWh", "engine/solver.py") + own_pv)
+    if t == "shelter":
+        return item_number(a, "within_reach", f"Residents newly covered within {walk_m['shelter']:g} m", "people",
+                           "engine/solver.py") + tile_field(tile, "slope_mean_deg", "Mean slope", "deg") + site_check(a)
+    if t == "tram_stop":
+        return item_number(a, "capacity", f"Residents newly covered within {walk_m['tram_stop']:g} m", "people",
+                           "engine/solver.py")
+    if t == "storage":
+        return (item_number(a, "mw", "Power", "MW", "engine/power.py")
+                + item_number(a, "mwh", "Energy", "MWh", "engine/power.py") + site_check(a))
+    return []
+
+
+def measure_numbers(m: dict, tile: dict, hazards: list, walk_m: dict) -> list:
+    out = item_number(m, "within_reach", f"Residents newly covered within {walk_m['shelter']:g} m", "people",
+                      "engine/solver.py")
+    out += tile_residents(tile, "Residents of this tile today")
+    out += tile_zone_numbers(tile, [h for h in hazards if h in HAZARD_ZONES])
+    if m["type"] in ("slope_stabilisation", "landslide_monitoring", "quebrada_drainage"):
+        out += tile_field(tile, "slope_mean_deg", "Mean slope", "deg")
+    if m["type"] in ("native_fire_belt", "cool_city"):
+        out += tile_field(tile, "green_ha", "Green area today", "ha")
+    return out
+
+
+def land_numbers(tile: dict) -> list:
+    return (tile_residents(tile, "Residents who live here today")
+            + tile_field(tile, "biomass_t", "Biomass today", "t") + tile_field(tile, "green_ha", "Green area today", "ha"))
+
+
+def build_projects(meta: dict) -> None:
+    plan = load("runs/final/adopted_plan.json")
+    infra = load("mayors/infra.json")["measures"]
+    tiles = {t["id"]: t for t in load("data/derived/tiles.json")["tiles"]}
+    walk_m = {"shelter": load("runs/final/p5_planner_strategy.json")["assets"]["shelter_max_walk_m"],
+              "tram_stop": TRAM_WALK_M}
+    seen: dict = {}
+    projects = []
+
+    def add(kind: str, typ: str, idx: int, label: str, hazards: list, tile_id: str, what: str, rule, numbers: list) -> None:
+        c = val_centroid(tiles[tile_id])
+        k = seen.get(tile_id, 0)
+        seen[tile_id] = k + 1
+        lon, lat = spread(c[0], c[1], k)
+        projects.append({"id": f"{kind}-{typ}-{idx}", "kind": kind, "type": typ, "label": label, "hazards": hazards,
+                         "tile": tile_id, "lon": lon, "lat": lat, "what": what, "rule": rule, "numbers": numbers})
+
+    for i, m in enumerate(plan["measures"]):
+        spec = infra[m["type"]]
+        add("measure", m["type"], i, m["type"].replace("_", " ").capitalize(), spec["hazards"], m["tile"], spec["what"],
+            ", ".join(spec.get("rules", [])) or m.get("rule"), measure_numbers(m, tiles[m["tile"]], spec["hazards"], walk_m))
+    for i, a in enumerate(plan["assets"]):
+        add("asset", a["type"], i, ASSET_LABELS[a["type"]], [], a["tile"], ASSET_WHAT[a["type"]], None,
+            asset_numbers(a, tiles[a["tile"]], walk_m))
+    for i, u in enumerate(plan["land_use"]):
+        add("land_use", u["to"], i, LAND_LABELS[u["to"]], [], u["tile"], LAND_WHAT[u["to"]], None, land_numbers(tiles[u["tile"]]))
+    (OUT / "projects.json").write_text(json.dumps(
+        {"plan": "runs/final/adopted_plan.json", "adopted_from": plan["mayor"], "projects": projects},
+        separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    meta["projects"] = {"count": len(projects), "plan": "runs/final/adopted_plan.json"}
+
+
+def val_centroid(tile: dict) -> list:
+    c = tile["centroid"]
+    return c["value"] if isinstance(c, dict) else c
+
+
+POWER_KEYS = ("clean_mw", "clean_mwh_per_year", "clean_share_local", "clean_share_of_demand", "clean_share_total",
+              "demand_mw", "demand_mwh_per_year", "peak_demand_mw", "peak_covered", "peak_covered_by", "storage",
+              "cooling_mwh_per_year", "contracted_clean_mwh_per_year", "shelter_coverage", "transit_coverage")
+
+
+def build_adoption(meta: dict) -> None:
+    adoption = load("runs/final/adoption.json")
+    sb = load("runs/final/adopted_scoreboard.json")
+    check = {h["layer"]: h for h in load(f"data/raw/replies/{CHECK_CITY}.json")["payload"]["hazards"]}
+    liq = check["liquefaction"]
+    out = dict(adoption)
+    out.update({k: sb[k] for k in ("today", "today_built", "after", "after_built", "people_moved", "biomass_t", "green_ha")})
+    out["today"] = {**out["today"], "liquefaction": round(liq["residents_in_zone"])}
+    out["today_built"] = {**out["today_built"], "liquefaction": round(liq["built_m2_in_zone"])}
+    out["after_built"] = {**out["after_built"], "liquefaction": 0}
+    out["sources"] = {"today": CHECK_CITY, "today_built": CHECK_CITY, "after": "computed:scoring/adopt.py",
+                      "after_built": "computed:scoring/adopt.py", "people_moved": "computed:scoring/adopt.py"}
+    out["power"] = {k: sb[k] for k in POWER_KEYS if k in sb}
+    (OUT / "adoption.json").write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+    meta["adoption"] = {"adopted": adoption["adopted"], "people_moved": sb["people_moved"]}
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     meta: dict = {}
@@ -217,6 +380,8 @@ def main() -> None:
     build_flood(meta)
     build_runs(meta)
     build_finds(meta)
+    build_projects(meta)
+    build_adoption(meta)
     b = load("data/boundary/valparaiso_mainland_osm.geojson")
     (OUT / "boundary.json").write_text(json.dumps(b, separators=(",", ":")), encoding="utf-8")
     meta["boundary"] = {"source": "OSM relation 110808, islands dropped"}

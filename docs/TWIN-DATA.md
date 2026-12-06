@@ -31,13 +31,15 @@ adopted plan.
       "what": "one line, from infra.json 'what' or a fixed label",
       "rule": "G8",                       // paper rule id when the plan/infra names one, else the plan's rule string, else null
       "numbers": [
-        {"name": "Power", "value": 0.6261, "unit": "MW", "source": "8cbd1f32e1a6a783"},
+        {"name": "Power", "value": 0.6261, "unit": "MW", "source": "computed:engine/solver.py"},
+        {"name": "Site safety check", "value": null, "unit": "", "source": "8cbd1f32e1a6a783"},
         {"name": "Wind power at 100 m", "value": 260.5, "unit": "W/m2", "source": "1e4073596ff3191e"}
       ]
     }
   ]
 }
 ```
+A call_id source is allowed only when that reply contains that exact value (or the tile field it carries).
 Numbers come only from the plan item itself (with its `call_id`) and the tile's receipted fields in
 `data/derived/tiles.json` (`solar_pvout`, `wind_power_100m`, `slope_mean_deg`, `biomass_t`,
 `green_ha`, `in_zone.*` from the tile `call_id`). A plan number with no call_id gets
