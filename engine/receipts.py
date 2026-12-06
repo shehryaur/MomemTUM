@@ -41,7 +41,8 @@ def asset_features(plan: dict[str, Any], tiles_doc: dict[str, Any]) -> list[dict
     return out
 
 
-def apply_receipt(plan: dict[str, Any], replies: dict[str, Any] | list[dict[str, Any]]) -> list[str]:
+def apply_receipt(plan: dict[str, Any], replies: dict[str, Any] | list[dict[str, Any]],
+                  tiles_doc: dict[str, Any] | None = None) -> list[str]:
     """Write call_id on every proven asset; return failures (missing site, hazard share > 0, outside).
     Sites may be keyed by asset id ("type:tile") or by tile id; several paged replies may be given."""
     if isinstance(replies, dict):
@@ -62,6 +63,14 @@ def apply_receipt(plan: dict[str, Any], replies: dict[str, Any] | list[dict[str,
         bad = [h for h in MOVABLE_HAZARDS
                if (s.get("exposure", {}).get(h, {}).get("zone_share") or 0) > 0
                or not s.get("exposure", {}).get(h, {}).get("modelled", True)]
+        # quake is scored through liquefaction: the site reply (if it carries the layer) or the tile's
+        # own read_sites receipt in tiles.json must show 0
+        liq = s.get("exposure", {}).get("liquefaction", {}).get("zone_share")
+        if liq is None and tiles_doc is not None:
+            t = next((x for x in tiles_doc["tiles"] if x["id"] == a["tile"]), {})
+            liq = (t.get("liquefaction") or {}).get("zone_share")
+        if liq is None or liq > 0:
+            bad.append("liquefaction" if liq else "liquefaction not proven")
         if s.get("outside_boundary") is not False:
             bad.append("outside_boundary")
         if bad:
@@ -78,7 +87,8 @@ def main(argv: list[str]) -> int:
         tiles = json.loads(Path(argv[2] if len(argv) > 2 else TILES_PATH).read_text())
         print(json.dumps(asset_features(plan, tiles)))
         return 0
-    failures = apply_receipt(plan, [json.loads(Path(p).read_text()) for p in argv[2:]])
+    tiles = json.loads(Path(TILES_PATH).read_text()) if Path(TILES_PATH).exists() else None
+    failures = apply_receipt(plan, [json.loads(Path(p).read_text()) for p in argv[2:]], tiles)
     with open(plan_path, "w") as f:
         json.dump(plan, f, indent=1, sort_keys=True)
     for x in failures:

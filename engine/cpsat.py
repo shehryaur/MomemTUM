@@ -63,10 +63,8 @@ def solve_cpsat(strategy: dict[str, Any], tiles_doc: dict[str, Any], seed: int |
             m.Add(sum(arcs) == r * x[s["id"]])
         else:
             m.Add(x[s["id"]] == 0)
-        if strategy.get("floor"):
-            z = s.get("in_zone", {})
-            if sum(1 for h in MOVABLE_HAZARDS if (z.get(h, {}).get("residents", 0) or 0) > 0) >= 2:
-                m.Add(x[s["id"]] == 1)
+        # floor (exposed to >= 2 movable hazards) is a strong preference, not a hard constraint: a hard
+        # floor can exceed the relocation cap and make the model infeasible (then greedy ran instead)
     for d in D:
         arcs = [f[k] for k in f if k[1] == d["id"]]
         if arcs:
@@ -76,7 +74,13 @@ def solve_cpsat(strategy: dict[str, Any], tiles_doc: dict[str, Any], seed: int |
 
     # λ: exposure units given up per person-km; μ: per hectare opened. Both small, so the cut leads.
     W = 100_000
-    obj = [int(round(W * _exposure(s, weights))) * x[s["id"]] for s in S]
+    floor_w = float(strategy.get("floor_weight", 2.0)) if strategy.get("floor") else 0.0
+
+    def _floor(s):
+        z = s.get("in_zone", {})
+        return sum(1 for h in MOVABLE_HAZARDS if (z.get(h, {}).get("residents", 0) or 0) > 0) >= 2
+
+    obj = [int(round(W * _exposure(s, weights) * (1 + (floor_w if _floor(s) else 0.0)))) * x[s["id"]] for s in S]
     obj += [-int(round(W * lam * dist[k])) * f[k] for k in f]
     obj += [-int(round(W * mu * float(d.get("area_ha", 0)))) * y[d["id"]] for d in D]
     m.Maximize(sum(obj))

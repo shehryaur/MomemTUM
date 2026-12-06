@@ -78,6 +78,15 @@ def check(plan: dict[str, Any], tiles_doc: dict[str, Any]) -> None:
         if p["residents"] < 0 or int(p["residents"]) != p["residents"]:
             raise LockViolation(f"placed residents on {p['tile']} must be a whole number ≥ 0")
 
+    for a in plan.get("assets", []):
+        if a.get("type") == "rooftop_solar":
+            continue  # existing roofs of homes people keep; no land
+        t = tiles.get(a["tile"])
+        if t is None:
+            raise LockViolation(f"asset {a['type']} on {a['tile']} is not in tiles.json")
+        if ((t.get("liquefaction") or {}).get("zone_share", 0) or 0) > 0:
+            raise LockViolation(f"asset {a['type']} on {a['tile']} sits in the liquefaction zone")
+
     out_by_tile: dict[str, int] = defaultdict(int)
     in_by_tile: dict[str, int] = defaultdict(int)
     for f in flows:

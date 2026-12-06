@@ -72,4 +72,4 @@ def test_lock_unknown_and_double_tiles():
 
 def test_deterministic():
     assert score(TILES, MOVE, TODAY) == score(TILES, MOVE, TODAY)
-    assert set(score(TILES, MOVE, TODAY)["after"]) == set(HAZARDS)
+    assert set(score(TILES, MOVE, TODAY)["after"]) == set(HAZARDS) | {"liquefaction"}
