@@ -75,7 +75,7 @@ function addBuildings(scene, b) {
   return collection
 }
 
-export default function TwinMap({ data, activeHazards, view, showBuildings, earthTurn, onPick, homeTick }) {
+export default function TwinMap({ data, activeHazards, view, showBuildings, earthTurn, onPick, homeTick, fireKey }) {
   const container = useRef(null)
   const viewerRef = useRef(null)
   const refs = useRef({})
@@ -242,65 +242,86 @@ export default function TwinMap({ data, activeHazards, view, showBuildings, eart
     }
   }, [data, view, activeHazards, earthTurn])
 
-  // Fire: particle plumes on inhabited wildfire tiles (not vacated) while wildfire is on during Earth's turn.
+  // Fire, keyed on the sequence (fireKey from App), not on object identity, so re-renders can't tear it down.
+  // 1) glowing, pulsing patches clamped to the ground (follow terrain automatically: always visible)
+  // 2) particle plumes added after the camera arrives, at the loaded terrain height + 20 m
   useEffect(() => {
     const viewer = viewerRef.current
     if (!viewer) return
     const scene = viewer.scene
-    for (const ps of refs.current.fires ?? []) scene.primitives.remove(ps)
-    refs.current.fires = []
-    if (!earthTurn || !activeHazards.has('wildfire')) return
+    const clear = () => {
+      for (const ps of refs.current.fires ?? []) if (!scene.isDestroyed()) scene.primitives.remove(ps)
+      refs.current.fires = []
+      if (refs.current.fireSrc) refs.current.fireSrc.entities.removeAll()
+    }
+    clear()
+    if (!fireKey) return clear
+    if (!refs.current.fireSrc) {
+      refs.current.fireSrc = new Cesium.CustomDataSource('fire')
+      viewer.dataSources.add(refs.current.fireSrc)
+    }
     const vacated = new Set(view?.vacated ?? [])
     const burning = data.tiles
       .filter((t) => t.kind === 'source' && !vacated.has(t.id) && (t.in_zone?.wildfire?.residents ?? 0) > 0)
       .sort((a, b) => (b.in_zone.wildfire.residents ?? 0) - (a.in_zone.wildfire.residents ?? 0))
       .slice(0, 40)
+    const t0 = performance.now()
+    for (const t of burning) {
+      const r = 120 + Math.min(260, (t.in_zone.wildfire.residents ?? 0) / 15)
+      refs.current.fireSrc.entities.add({
+        position: Cesium.Cartesian3.fromDegrees(t.centroid[0], t.centroid[1]),
+        ellipse: {
+          semiMajorAxis: r, semiMinorAxis: r,
+          heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
+          material: new Cesium.ColorMaterialProperty(new Cesium.CallbackProperty(() => {
+            const k = 0.55 + 0.35 * Math.sin((performance.now() - t0) / 180 + t.centroid[0] * 1000)
+            return Cesium.Color.fromCssColorString('#ff5a1f').withAlpha(k)
+          }, false)),
+        },
+      })
+    }
+    console.count('fire patches added')
+    if (!burning[0]) return clear
+    let cancelled = false
     const canvas = document.createElement('canvas')
     canvas.width = canvas.height = 32
     const g = canvas.getContext('2d')
     const grad = g.createRadialGradient(16, 16, 0, 16, 16, 16)
     grad.addColorStop(0, 'rgba(255,240,180,1)')
-    grad.addColorStop(0.4, 'rgba(255,120,30,0.8)')
+    grad.addColorStop(0.4, 'rgba(255,120,30,0.85)')
     grad.addColorStop(1, 'rgba(120,20,0,0)')
     g.fillStyle = grad
     g.fillRect(0, 0, 32, 32)
-    if (burning[0]) {
-      const [lon, lat] = burning[0].centroid
-      viewer.camera.flyTo({
-        destination: Cesium.Cartesian3.fromDegrees(lon - 0.004, lat - 0.016, 1500),
-        orientation: { heading: Cesium.Math.toRadians(10), pitch: Cesium.Math.toRadians(-28), roll: 0 },
-        duration: 2.0,
-      })
-    }
-    let cancelled = false
-    const carto = burning.map((t) => Cesium.Cartographic.fromDegrees(t.centroid[0], t.centroid[1]))
-    const heights = viewer.terrainProvider instanceof Cesium.EllipsoidTerrainProvider
-      ? Promise.resolve(carto)
-      : Cesium.sampleTerrainMostDetailed(viewer.terrainProvider, carto).catch(() => carto)
-    heights.then((sampled) => {
+    const addPlumes = () => {
       if (cancelled || viewer.isDestroyed()) return
-      burning.forEach((t, i) => {
-      // emitters at ground level + 20 m: hill tiles sit 50-400 m above the ellipsoid
-      const ground = sampled[i]?.height ?? scene.globe.getHeight(carto[i]) ?? 0
-      const pos = Cesium.Cartesian3.fromDegrees(t.centroid[0], t.centroid[1], ground + 20)
-      refs.current.fires.push(scene.primitives.add(new Cesium.ParticleSystem({
-        image: canvas,
-        startColor: Cesium.Color.ORANGE.withAlpha(0.9),
-        endColor: Cesium.Color.DARKGRAY.withAlpha(0.0),
-        startScale: 2.0, endScale: 8.0,
-        sizeInMeters: true,
-        minimumParticleLife: 1.2, maximumParticleLife: 3.0,
-        minimumSpeed: 25.0, maximumSpeed: 60.0,
-        imageSize: new Cesium.Cartesian2(120, 120),
-        emissionRate: 40.0,
-        emitter: new Cesium.ConeEmitter(Cesium.Math.toRadians(25.0)),
-        modelMatrix: Cesium.Transforms.eastNorthUpToFixedFrame(pos),
-        lifetime: 8.0,
-      })))
-      })
+      for (const t of burning) {
+        const ground = scene.globe.getHeight(Cesium.Cartographic.fromDegrees(t.centroid[0], t.centroid[1])) ?? 0
+        const pos = Cesium.Cartesian3.fromDegrees(t.centroid[0], t.centroid[1], ground + 20)
+        refs.current.fires.push(scene.primitives.add(new Cesium.ParticleSystem({
+          image: canvas,
+          startColor: Cesium.Color.ORANGE.withAlpha(0.95),
+          endColor: Cesium.Color.DARKGRAY.withAlpha(0.0),
+          startScale: 2.0, endScale: 8.0, sizeInMeters: true,
+          minimumParticleLife: 1.5, maximumParticleLife: 3.5,
+          minimumSpeed: 25.0, maximumSpeed: 60.0,
+          imageSize: new Cesium.Cartesian2(120, 120),
+          emissionRate: 40.0,
+          emitter: new Cesium.ConeEmitter(Cesium.Math.toRadians(25.0)),
+          modelMatrix: Cesium.Transforms.eastNorthUpToFixedFrame(pos),
+          lifetime: 60.0, loop: true,
+        })))
+      }
+      console.count('fire plumes added')
+    }
+    const [lon, lat] = burning[0].centroid
+    viewer.camera.flyTo({
+      destination: Cesium.Cartesian3.fromDegrees(lon - 0.004, lat - 0.016, 1500),
+      orientation: { heading: Cesium.Math.toRadians(10), pitch: Cesium.Math.toRadians(-28), roll: 0 },
+      duration: 2.0,
+      complete: () => setTimeout(addPlumes, 600), // terrain under the view is loaded by now
     })
-    return () => { cancelled = true }
-  }, [data, view, activeHazards, earthTurn])
+    return () => { cancelled = true; clear() }
+  }, [fireKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Home: back to the city view.
   useEffect(() => {

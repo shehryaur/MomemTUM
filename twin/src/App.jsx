@@ -210,6 +210,7 @@ export default function App() {
   const [drawer, setDrawer] = useState(false)
   const [scene, setScene] = useState(null)
   const [homeTick, setHomeTick] = useState(0)
+  const [fireKey, setFireKey] = useState(0)
   const runId = useRef(0)
 
   useEffect(() => {
@@ -240,6 +241,7 @@ export default function App() {
 
   const playScene = useCallback((sc) => {
     const id = ++runId.current
+    setFireKey(0)
     setTab('harm')
     setEarthTurn(false)
     sc.steps.forEach((st, i) => {
@@ -248,23 +250,26 @@ export default function App() {
         setHazards(new Set(st.hazards))
         setEarthTurn(true)
         setScene({ title: sc.label, text: st.text })
+        if (st.hazards.includes('wildfire')) setFireKey((k) => (k > 0 ? k : id))
       }, i * 3500 + 50)
     })
     setTimeout(() => {
       if (runId.current !== id) return
       setEarthTurn(false)
       setScene(null)
-    }, sc.steps.length * 3500 + 1500)
+      setFireKey(0)
+    }, sc.steps.length * 3500 + 4000)
   }, [])
 
   const earth = useCallback(() => {
     const id = ++runId.current
+    setFireKey(id)
     setHazards(new Set(MOVABLE))
     setTab('harm')
     setScene({ title: "Earth's turn", text: 'every worst case at once: 1-in-500 river flood, 1-in-1000 storm tide on 2100 sea level, wildfire, landslide, the 475-year quake' })
     setTimeout(() => { if (runId.current === id) setScene(null) }, 6500)
     setEarthTurn(true)
-    setTimeout(() => { if (runId.current === id) setEarthTurn(false) }, 6000)
+    setTimeout(() => { if (runId.current === id) { setEarthTurn(false); setFireKey(0) } }, 9000)
   }, [])
 
   if (error) {
@@ -297,6 +302,7 @@ export default function App() {
         earthTurn={earthTurn}
         onPick={setPicked}
         homeTick={homeTick}
+        fireKey={fireKey}
       />
 
       <header className="topbar panel">
