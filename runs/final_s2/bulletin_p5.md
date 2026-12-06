@@ -4,7 +4,7 @@ CITY DID
   moved out of Alto del Puerto, Andorra, Barrio O'Higgins +87  (engineer)
   moved out of Andorra, Bosque Inglés, Cincel +10  (gardener)
   rewilded 171 tiles
-  built 99 shelter, 104 wind
+  built 57 rooftop_solar, 99 shelter, 104 wind
 
 CHANGED
   Landslide     140,661 → 49,595  (-91,066)

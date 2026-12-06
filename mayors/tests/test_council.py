@@ -49,7 +49,7 @@ def test_frozen_rerun_is_byte_identical(tmp_root, monkeypatch):
     plan = json.loads((tmp_root / "runs/t/p2_hybrid_plan.json").read_text())
     assert len(set(plan["vacated"])) == len(plan["vacated"])
     board = json.loads((tmp_root / "runs/t/p2_hybrid_scoreboard.json").read_text())
-    assert board["demand_mw"]["value"] > 0 and "clean_mw" in board
+    assert board["demand_mw"]["value"] > 0 and "clean_mwh_per_year" in board
     assert (tmp_root / "runs/t/bulletin_p2.md").read_text().startswith("PHASE 2")
 
 
