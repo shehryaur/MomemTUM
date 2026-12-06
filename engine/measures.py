@@ -51,7 +51,7 @@ def place_measures(plan: dict[str, Any], tiles_doc: dict[str, Any], infra: dict[
                    measure_ids: list[str], constants: dict[str, Any] | None = None,
                    shelter_walk_m: float = 500.0) -> list[dict[str, Any]]:
     constants = constants or {}
-    tiles = {t["id"]: t for t in tiles_doc["tiles"] if not t.get("outside_boundary")}
+    tiles = {t["id"]: t for t in tiles_doc["tiles"] if t["kind"] == "source" or not t.get("outside_boundary")}
     kept = _kept(plan, tiles)
     vacated = set(plan.get("vacated", []))
     out: list[dict[str, Any]] = []
@@ -102,7 +102,7 @@ def covered_residents(plan: dict[str, Any], tiles_doc: dict[str, Any], infra: di
     """Residents in each movable hazard's zone, kept in place, covered by a placed measure.
     Returns {hazard: {"value", "source": "computed", "by_measure": {...}}}."""
     constants = constants or {}
-    tiles = {t["id"]: t for t in tiles_doc["tiles"] if not t.get("outside_boundary")}
+    tiles = {t["id"]: t for t in tiles_doc["tiles"] if t["kind"] == "source" or not t.get("outside_boundary")}
     kept = _kept(plan, tiles)
     result: dict[str, Any] = {}
     for h in MOVABLE_HAZARDS:

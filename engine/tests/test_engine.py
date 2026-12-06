@@ -235,3 +235,12 @@ def test_real_infra_menu_has_a_rule_for_every_measure():
     infra = json.loads(p.read_text())
     missing = [m for m, s in infra["measures"].items() if s["place"] not in PLACE_RULES]
     assert not missing, missing
+
+
+def test_edge_flagged_source_tiles_can_be_vacated_but_not_receive(tiles):
+    for x in tiles["tiles"]:
+        if x["id"] == "s1":
+            x["outside_boundary"] = True  # edge geometry mismatch on a source tile
+    plan = solve_greedy(strategy(), tiles)
+    assert "s1" in plan["vacated"]
+    check(plan, tiles)  # moving people inward never breaks the boundary lock
