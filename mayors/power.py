@@ -66,7 +66,9 @@ def power_up(plan: dict, tiles_doc: dict, root: Path = ROOT) -> dict:
                        "source": "computed", "formula": "sum of tile area_ha by use"},
         "asset_receipts": {"read_sites": receipt_ids(root), "failures": failures,
                            "receipted": sum(1 for a in plan["assets"] if a.get("call_id")),
-                           "assets": len(plan["assets"])},
+                           "assets": len(plan["assets"]),
+                           "assets_scope": "assets placed up to power_up; tram stops are added "
+                                           "afterwards by scoring/adopt.py and are not counted here"},
     }
 
 
@@ -84,12 +86,16 @@ def close_gap(plan: dict, summary: dict) -> dict:
             "formula": "demand_mwh_per_year - clean_mwh_per_year (local); bought from Chile's "
                        "curtailed solar and wind over the national grid",
             "share_of_curtailed": round(contracted / CURTAILED["value_mwh"], 3),
+            "assumption": "the city can buy this much of Chile's curtailed energy, in the hours it "
+                          "needs it: purchase availability is not shown by the source",
             "citation": CURTAILED},
         "clean_share_local": summary["clean_share_of_demand"],
         "clean_share_total": {"value": 1.0 if contracted <= CURTAILED["value_mwh"] else
                               round((local + CURTAILED["value_mwh"]) / demand, 3),
                               "source": "computed",
-                              "formula": "(local + contracted) / demand, contracted <= curtailed"},
+                              "formula": "(local + contracted) / demand, contracted <= curtailed",
+                              "assumption": "1.0 holds only if the contracted energy can be bought "
+                                            "when needed; purchase availability is not shown"},
     }
     if st["mw"] > 0:
         home = max(plan["placed"], key=lambda p: (p["residents"], p["tile"]))["tile"]
@@ -99,4 +105,7 @@ def close_gap(plan: dict, summary: dict) -> dict:
         out["peak_covered_by"] = (f"wind {summary['clean_mw']['by_type']['wind']} MW + battery "
                                   f"{st['mw']} MW / {st['mwh']} MWh at {home}, charged from "
                                   "midday solar and contracted supply")
+        out["peak_covered_assumption"] = (
+            "assumption: wind counted at its nameplate MW at the evening peak (not its output at "
+            "capacity factor) and solar counted as 0 MW at peak (engine.power.SOLAR_AT_PEAK)")
     return out

@@ -95,7 +95,7 @@ The organisers keep flood zones fixed in the re-run; a defence can be argued sep
 
 ## How it works
 
-1. **Tiles with receipts.** The city is cut into 445 source tiles (1 km) and 179 safe destination tiles (500 m). Each tile has its own `read_sites` receipt. Tile sums match check_city to within one resident. Recipe: `data/build_tiles.py`.
+1. **Tiles with receipts.** The city is cut into 445 source tiles (about 1 km) and 179 safe destination tiles (about 500 m). Each tile has its own `read_sites` receipt. Tile sums match check_city to within one resident. Recipe: `data/build_tiles.py`.
 2. **Four mayors** (`docs/PERSONAS.md`): **Engineer** (World Bank *Lifelines*, NIBS, Sendai, Chile NCh433), **Gardener** (IUCN Nature-based Solutions, CONAF, Valparaíso 2014 plan), **Neighbour** (UN Sendai, UNDRR MCR2030), **Planner** (Chile PNDU 2014, UN New Urban Agenda). Same model for all four; each sees only its own brief and lessons.
 3. **The LLM decides strategy; a solver decides placement.** Each mayor returns a strategy (hazard priorities, caps, protect-in-place, measures, ideas with reasons). `engine/cpsat.py` (OR-Tools CP-SAT, fixed seed) places whole tiles under the caps. `engine/locks.py` rejects any plan that breaks a lock. **The LLM never writes a number.**
 4. **Scoring** (`scoring/score.py`): after(h) = today(h) − vacated tiles(h) + new homes × zone share(h), for residents and building footprint. New homes and assets go only on tiles outside every zone, liquefaction included.
@@ -135,7 +135,7 @@ python3 twin/scripts/build_layers.py && cd twin && npm install && npm run dev
 | `mayors/` | persona prompts, strategy parser, infrastructure menu, recorded replies |
 | `runs/final*` | the frozen council runs (plans, scoreboards, events, bulletins, playbook), plus `adopted_*.json`, `adoption.json` and `plan_city.geojson` |
 | `twin/` | the CesiumJS 3D twin |
-| `demo/` | demo script and film |
+| `demo/` | demo script and film capture script (film not yet recorded) |
 | `docs/` | PLAN, PERSONAS, LEARNING-LOOP, UTOPIA, DATA-LIMITS, TWIN-DATA |
 
 ## Tool-call log

@@ -21,6 +21,6 @@ export const HAZARD_COLORS = {
 }
 
 export function fmt(n) {
-  if (n === null || n === undefined) return '–'
+  if (n === null || n === undefined || !Number.isFinite(Number(n))) return '–'
   return Number(n).toLocaleString('en-US')
 }

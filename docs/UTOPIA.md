@@ -1,6 +1,6 @@
 # Utopia plan: every hazard, every case, least sacrifice
 
-Organiser guidance (Discord, 5 Dec): take a qualifying city, assume the worst case, build the adaptation. PangeAI: use warnings where they exist (or build the station that gives them) for a lockdown window; where floods come with little or no warning, the infrastructure itself must be ready.
+Our reading of the brief (source not recorded in the repo; the organiser guidance we do cite is in PLAN §1): take a qualifying city, assume the worst case, build the adaptation. Use warnings where they exist (or build the station that gives them) for a lockdown window; where hazards come with little or no warning, the infrastructure itself must be ready.
 
 ## The rule
 1. **Protect in place first, within the §7 floor and the frontier choice.** Mayors may lean towards keeping people home with measures, but the council's per-phase winner (history) is still chosen by PLAN §7 (floor, then the largest cut under the relocation cap). "Least sacrifice" is one end of the frontier, not a rule that overrides it.
@@ -21,11 +21,11 @@ Closed menu in `mayors/infra.json`; mayors switch items on, code places them on 
 | Heat (hot_days) | cool_city | cool_city |
 | Liquefaction | 0 residents today (check_city 533b3725f338e2f4): no new homes on it | same |
 
-## Compound cases (scripted in "Earth's turn")
-- **Quake, then fire:** retrofit and looped water keep hydrants working; ember-hardened homes (defensible_space: non-combustible roofs, vents, gutters; no clearing) hold.
+## Compound cases (design intent; Earth's turn in the twin plays each hazard alone, then all at once, not these sequences)
+- **Quake, then fire:** retrofit and looped water and power (lifeline_redundancy); ember-hardened homes (defensible_space: non-combustible roofs, vents, gutters; no clearing) hold.
 - **Fire, then landslide:** burned slopes slide in the next rain; native_fire_belt and quebrada_drainage on burned tiles.
 - **Storm tide plus river flood:** living_shoreline and quebrada_drainage together; flood_warning gives the lockdown window.
 
 ## Data limits
-- Tsunami has no PangeAI layer: evacuation routes go uphill, but uphill is landslide and wildfire land, so routes end at shelters on safe tiles only.
+- Tsunami has no PangeAI layer: routes end at shelters on safe tiles only.
 - Warning lead times and measure capacities are not PangeAI numbers. Any figure shown is a cited constant.
