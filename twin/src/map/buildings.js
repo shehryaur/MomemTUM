@@ -1,7 +1,7 @@
 import * as Cesium from 'cesium'
 
 const BATCH = 6000
-const BASE = Cesium.Color.fromCssColorString('#e2e8f0')
+const BASE = Cesium.Color.fromCssColorString('#ece5da') // warm plaster, reads as Valparaíso under a low sun
 const SINK_M = 6 // footprints start a little under the sampled ground so slopes don't show a gap
 
 // Decode the compact layer into degree rings plus one centroid per building.

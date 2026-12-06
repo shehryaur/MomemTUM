@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import * as Cesium from 'cesium'
 import 'cesium/Build/Cesium/Widgets/widgets.css'
-import { HAZARD_COLORS } from './theme'
+import { HAZARD_COLORS, fmt } from './theme'
 import { baseLayers, renderUntilReady } from './map/base'
 import { decodeBuildings, sampleGround, addBuildings, tintBuildings, hideBuildings } from './map/buildings'
 import { zoneLayer, buildingLevels, zonePoints, tileMask, combineLevels } from './map/hazards'
@@ -19,13 +19,14 @@ const flowFrom = (f) => (Array.isArray(f) ? f[0] : f.from)
 // else none. One hazard at a time; 'all' = every movable worst case at once.
 export default function TwinMap({
   data, hazard, view, projects, earthTurn, onPick, onEarthTurnDone,
-  tourTick, fly = false, showFinds, showMoves = false,
+  tourTick, fly = false, showFinds, showMoves = false, onViewer,
 }) {
   const container = useRef(null)
   const st = useRef({})
   const cb = useRef({})
-  cb.current = { onPick, onEarthTurnDone }
+  cb.current = { onPick, onEarthTurnDone, onViewer }
   const [ready, setReady] = useState(false)
+  const [settled, setSettled] = useState(false) // ready and imagery under the camera loaded (capped wait)
   const [override, setOverride] = useState(undefined)
   const [picked, setPicked] = useState(null)
 
@@ -59,7 +60,13 @@ export default function TwinMap({
     scene.globe.enableLighting = true
     scene.skyAtmosphere.show = true
     scene.fog.enabled = true
-    viewer.clock.currentTime = Cesium.JulianDate.fromIso8601('2026-12-05T19:30:00Z')
+    scene.fog.density = 1.6e-4
+    scene.globe.baseColor = Cesium.Color.fromCssColorString('#0b2233') // sea-coloured until imagery arrives, never a white globe
+    scene.globe.preloadSiblings = true
+    scene.globe.tileCacheSize = 400
+    scene.postProcessStages.fxaa.enabled = true
+    // late-afternoon sun (17:30 in Valparaíso, UTC-3): warm, long shadows on the hills, still bright
+    viewer.clock.currentTime = Cesium.JulianDate.fromIso8601('2026-12-05T20:30:00Z')
     viewer.clock.shouldAnimate = false
     viewer.camera.setView(HOME)
 
@@ -96,12 +103,19 @@ export default function TwinMap({
       s.bld = addBuildings(scene, fp, ground)
       await renderUntilReady(scene, () => s.bld.ready())
       if (!alive) return
-      s.ready = true
       setReady(true)
+      // hold the veil until the tiles under the camera are in, at most 6 s, so judges never see a blank globe
+      const t0 = performance.now()
+      while (alive && !scene.globe.tilesLoaded && performance.now() - t0 < 6000) {
+        scene.requestRender()
+        await wait(150)
+      }
+      s.ready = true // the test hook reports ready once the veil lifts
+      if (alive) setSettled(true)
     })().catch((e) => {
       console.error('Twin init failed', e)
       s.ready = true
-      if (alive) setReady(true)
+      if (alive) { setReady(true); setSettled(true) }
     })
 
     const handler = new Cesium.ScreenSpaceEventHandler(scene.canvas)
@@ -168,8 +182,11 @@ export default function TwinMap({
       picked: () => s.picked,
     }
 
+    cb.current.onViewer?.(viewer)
+
     return () => {
       alive = false
+      cb.current.onViewer?.(null)
       s.tourToken++
       s.earthToken = (s.earthToken ?? 0) + 1
       if (hoverRaf) cancelAnimationFrame(hoverRaf)
@@ -445,5 +462,14 @@ export default function TwinMap({
     viewer.scene.requestRender()
   }, [data, showFinds])
 
-  return <div ref={container} className="cesium-container" />
+  return (
+    <>
+      <div ref={container} className="cesium-container" />
+      <div className={`veil ${settled ? 'gone' : ''}`} aria-hidden={settled} data-testid="veil">
+        <h1>Valparaíso Utopia</h1>
+        <p>{ready ? 'Loading satellite imagery…' : `Raising ${fmt(data.buildings?.rings?.length)} buildings on the terrain…`}</p>
+        <div className="bar"><i /></div>
+      </div>
+    </>
+  )
 }

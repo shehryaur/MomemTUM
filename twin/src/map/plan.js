@@ -1,6 +1,6 @@
 import * as Cesium from 'cesium'
 
-export const NEW_HOMES = Cesium.Color.fromCssColorString('#2dd4bf')
+export const NEW_HOMES = Cesium.Color.fromCssColorString('#7ee8d6')
 const GRID = 3
 const M_PER_DEG = 111320
 
