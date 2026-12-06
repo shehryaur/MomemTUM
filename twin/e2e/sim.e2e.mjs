@@ -14,6 +14,8 @@ const { chromium } = require(PW)
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const TWIN = path.resolve(HERE, '..')
 const FIXTURE = 'e2e/fixtures/sim.fixture.json'
+const SIM_JSON = path.join(TWIN, 'public/layers/sim.json')
+const SIM_BAK = `${SIM_JSON}.e2e-bak`
 const PORT = 5191
 const BASE = process.env.BASE_URL ?? `http://localhost:${PORT}`
 const HEADED = process.env.HEADED === '1'
@@ -149,6 +151,24 @@ try {
     ev(`"${text}" · banner "${banner}" · planner slide ${shown} · ${receipts.length} hybrid receipts`)
   })
 
+  await check('the 3D plan layer follows the step', async (ev) => {
+    const winner = (k) => sim.winner_by_step.find((w) => w.step === k)
+    const vacatedAt = (k) => sim.worlds[winner(k).mayor][k - 1].vacated.length
+    await page.waitForFunction(() => typeof window.__twin?.planCounts === 'function', null, { timeout: 20000 })
+    await setHorizon(1)
+    await page.waitForFunction(
+      (n) => document.querySelector('[data-testid=sim-step-counter]')?.textContent.includes(`step 1/${n}`), MAX, { timeout: 8000 },
+    )
+    await page.waitForFunction((n) => window.__twin.planCounts().vacated === n, vacatedAt(1), { timeout: 15000 })
+    const first = await page.evaluate(() => window.__twin.planCounts())
+    await setHorizon(MAX)
+    await page.waitForFunction((n) => window.__twin.planCounts().vacated === n, vacatedAt(MAX), { timeout: 15000 })
+    const last = await page.evaluate(() => window.__twin.planCounts())
+    if (!(last.vacated > first.vacated)) throw new Error(`vacated did not grow: ${first.vacated} → ${last.vacated}`)
+    if (!(last.placed > 0)) throw new Error('no new homes in the 3D plan at the last step')
+    ev(`step 1 vacated ${first.vacated} → step ${MAX} vacated ${last.vacated} · placed ${last.placed}`)
+  })
+
   await check('run twice gives identical counters', async (ev) => {
     const first = await counters()
     await page.locator('[data-testid=sim-reset]').click()
@@ -195,14 +215,20 @@ try {
   await page.screenshot({ path: path.join(HERE, 'shots', 'sim-e2e.png'), fullPage: false })
 
   await check('without sim.json it says so and never uses the fixture', async (ev) => {
-    await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' })
-    await page.waitForSelector('[data-testid=sim]', { timeout: 30000 })
-    await page.locator('[data-testid=sim]').click()
-    await page.waitForSelector('[data-testid=sim-missing]', { timeout: 15000 })
-    const text = (await page.locator('[data-testid=sim-missing]').innerText()).replace(/\s+/g, ' ')
-    if (!text.includes('Simulation not built yet (run build_layers.py)')) throw new Error(`notice: ${text}`)
-    if (await page.locator('[data-testid=sim-worlds]').count()) throw new Error('fixture worlds appeared without ?sim=')
-    ev(text.slice(0, 140))
+    if (fs.existsSync(SIM_BAK)) fs.rmSync(SIM_BAK)
+    if (fs.existsSync(SIM_JSON)) fs.renameSync(SIM_JSON, SIM_BAK)
+    try {
+      await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' })
+      await page.waitForSelector('[data-testid=sim]', { timeout: 30000 })
+      await page.locator('[data-testid=sim]').click()
+      await page.waitForSelector('[data-testid=sim-missing]', { timeout: 15000 })
+      const text = (await page.locator('[data-testid=sim-missing]').innerText()).replace(/\s+/g, ' ')
+      if (!text.includes('Simulation not built yet (run build_layers.py)')) throw new Error(`notice: ${text}`)
+      if (await page.locator('[data-testid=sim-worlds]').count()) throw new Error('fixture worlds appeared without ?sim=')
+      ev(text.slice(0, 140))
+    } finally {
+      if (fs.existsSync(SIM_BAK)) fs.renameSync(SIM_BAK, SIM_JSON)
+    }
   })
 
   await check('no console errors', async () => {

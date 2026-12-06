@@ -74,6 +74,8 @@ function counterTitle(sim, world, step, h) {
     : `source: ${sourceFile(sim)} · today.after.${h}`
 }
 
+const whole = (n) => (n === null || n === undefined || !Number.isFinite(Number(n)) ? n : Math.round(n))
+
 export function WorldCard({ sim, world, step, geom, tileById }) {
   const canvas = useRef(null)
   const s = stepOf(sim, world, step)
@@ -95,7 +97,7 @@ export function WorldCard({ sim, world, step, geom, tileById }) {
       <div className="sim-counts">
         {['landslide', 'wildfire'].map((h) => (
           <span key={h} data-testid={`sim-counter-${world}-${h}`} title={counterTitle(sim, world, step, h)}>
-            <b>{fmt(after[h])}</b> {HAZARD_SHORT[h]}
+            <b>{fmt(whole(after[h]))}</b> {HAZARD_SHORT[h]}
           </span>
         ))}
         <span
@@ -104,7 +106,7 @@ export function WorldCard({ sim, world, step, geom, tileById }) {
             ? `source: ${srcPath(sim, world, step, 'scoreboard.after')} · flood_river ${fmt(after.flood_river)} + flood_coast ${fmt(after.flood_coast)}`
             : `source: ${sourceFile(sim)} · today.after.flood_river + flood_coast`}
         >
-          <b>{fmt(floodTotal(after))}</b> Flood
+          <b>{fmt(whole(floodTotal(after)))}</b> Flood
         </span>
       </div>
     </article>

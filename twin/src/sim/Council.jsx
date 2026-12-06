@@ -118,6 +118,14 @@ function Compare({ sim, step }) {
 
 function Ethics({ sim, step }) {
   const win = winnerAt(sim, step)
+  // gate is a per-world map in some runs and a single boolean in others
+  const gate = (m) => {
+    if (!win) return '–'
+    const g = win.gate
+    if (g && typeof g === 'object') return g[m] ? '✓' : '✗'
+    if (typeof g === 'boolean') return m === win.mayor ? (g ? '✓' : '✗') : '–'
+    return '–'
+  }
   const rows = MAYORS.map((m) => ({ m, s: stepOf(sim, m, step) }))
   const best = Object.fromEntries(HAZARDS.map((h) => [
     h, Math.min(...rows.map(({ s }) => s?.scoreboard?.after?.[h] ?? Infinity)),
@@ -140,7 +148,7 @@ function Ethics({ sim, step }) {
               ))}
               <td title={`source: ${sourceFile(sim)} · winner_by_step[step ${step}].cells_won`}>{win ? `${win.cells_won?.[m] ?? 0}/8` : '–'}</td>
               <td title="hazard gate: fewer people and buildings than today in each movable hazard">
-                {win ? (win.gate?.[m] ? '✓' : '✗') : '–'}
+                {gate(m)}
               </td>
               <td>{win?.mayor === m ? '★' : ''}</td>
             </tr>

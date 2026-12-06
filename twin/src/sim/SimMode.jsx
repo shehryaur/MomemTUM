@@ -54,6 +54,8 @@ export default function SimMode({ data, onStep }) {
   const meta = sim.meta ?? {}
   const year = yearAt(sim, current)
   const win = winnerAt(sim, current)
+  const final = max > 0 && current === max
+  const judged = data.adoption?.adopted
   const run = () => {
     if (!max || !horizon) return
     if (current >= horizon) setCurrent(0)
@@ -96,7 +98,8 @@ export default function SimMode({ data, onStep }) {
 
       {win && (
         <div className="sim-banner" data-testid="sim-banner">
-          Utopia = {win.mayor}'s sandbox (judges' rubric, step {win.step})
+          Leading world at step {win.step} (judges' rubric)
+          {final && judged === win.mayor ? ' · Final step: this world becomes the Utopia' : ''}
         </div>
       )}
 

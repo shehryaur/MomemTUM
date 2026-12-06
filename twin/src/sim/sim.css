@@ -11,12 +11,16 @@
 .sim-ui > * { pointer-events: auto; }
 .sim-ui-empty { display: grid; place-items: center; }
 
-/* The simulation replaces the exploration chrome while it is on. */
-.app.sim-on .chips,
+/* The simulation replaces the exploration chrome while it is on, except the hazard chips
+   (calamities stay toggleable during a run) and the Earth's turn banner. */
 .app.sim-on .side,
 .app.sim-on .hint,
-.app.sim-on .map-caption,
-.app.sim-on .earth-banner { display: none; }
+.app.sim-on .map-caption { display: none; }
+.app.sim-on .chips {
+  top: 132px; left: 424px; right: 424px;
+  justify-content: center;
+}
+.app.sim-on .earth-banner { top: 212px; z-index: 21; }
 
 .sim-notice {
   max-width: 460px;
@@ -245,4 +249,9 @@
   .sim-card:last-child { flex-basis: 260px; }
   .sim-panel { top: 344px; left: 8px; right: 8px; bottom: 88px; width: auto; }
   .sim-banner { bottom: 50px; font-size: 10.5px; }
+  .app.sim-on .chips {
+    top: 102px; left: 8px; right: 8px;
+    flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start;
+  }
+  .app.sim-on .earth-banner { top: 300px; }
 }

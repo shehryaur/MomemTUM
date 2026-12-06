@@ -8,6 +8,7 @@ const MOVABLE = ['flood_coast', 'flood_river', 'landslide', 'wildfire']
 const MAYORS = ['engineer', 'gardener', 'neighbour', 'planner']
 const HAZARD_SHORT = { flood_coast: 'Coast', flood_river: 'River', landslide: 'Slide', wildfire: 'Fire' }
 const TODAY_SRC = 'check_city 533b3725f338e2f4'
+const HEAT_SRC = 'climate grid (NEX-GDDP-CMIP6, ~28 km)'
 const ADOPT_SRC = 'computed:scoring/adopt.py'
 const BOTH_SRC = `${TODAY_SRC} · ${ADOPT_SRC}`
 
@@ -50,8 +51,9 @@ function Chip({ h, on, board, utopia, source, onClick }) {
     delta = utopia ? `${compact(t)} → ${compact(board.after?.[h] ?? t)}` : compact(t)
     exact = utopia ? `${fmt(t)} → ${fmt(board.after?.[h] ?? t)}` : fmt(t)
   }
+  const src = h === 'hot_days' ? HEAT_SRC : source
   return (
-    <button data-testid={`hz-${h}`} data-source={h === 'hot_days' ? TODAY_SRC : source} title={`${exact ? exact + ' people · ' : ''}source: ${h === 'hot_days' ? TODAY_SRC : source}`} className={`chip ${on ? 'on' : ''}`} style={{ '--c': HAZARD_COLORS[h] }} onClick={onClick}>
+    <button data-testid={`hz-${h}`} data-source={src} title={`${exact ? exact + ' people · ' : ''}source: ${src}`} className={`chip ${on ? 'on' : ''}`} style={{ '--c': HAZARD_COLORS[h] }} onClick={onClick}>
       <span className="dot" />
       <span className="chip-name">{label}</span>
       <span className="chip-delta">{delta}</span>
@@ -62,7 +64,7 @@ function Chip({ h, on, board, utopia, source, onClick }) {
 function Numbers({ board, hazard, utopia }) {
   if (!board) return <p className="note">Adoption data not built yet (run build_layers.py).</p>
   if (hazard === 'hot_days') {
-    return <p className="note">Heat days are city-wide (source: {TODAY_SRC}). No one is moved for heat, so there is no per-zone count.</p>
+    return <p className="note">Heat days are city-wide (source: {HEAT_SRC}). No one is moved for heat, so there is no per-zone count.</p>
   }
   const srcs = board.sources ?? {}
   const srcOf = (todayKey, afterKey) => {
@@ -226,6 +228,7 @@ export default function App() {
   const [fly, setFly] = useState(false)
   const [tourTick, setTourTick] = useState(0)
   const [earthTurn, setEarthTurn] = useState(0)
+  const [allWorst, setAllWorst] = useState(false)
   const [showMoves, setShowMoves] = useState(false)
   const [showFinds, setShowFinds] = useState(false)
   const [picked, setPicked] = useState(null)
@@ -252,10 +255,17 @@ export default function App() {
 
   const toggleHazard = (h) => {
     setEarthTurn(0)
+    setAllWorst(false)
     setHazard((cur) => (cur === h ? null : h))
+  }
+  const toggleAll = () => {
+    setEarthTurn(0)
+    setHazard(null)
+    setAllWorst((v) => !v)
   }
   const earth = () => {
     setHazard(null)
+    setAllWorst(false)
     setEarthTurn((n) => n + 1)
   }
   const tour = () => {
@@ -287,10 +297,11 @@ export default function App() {
       <TwinMap
         data={data}
         hazard={earthTurn ? null : hazard}
+        allWorst={allWorst}
         view={view}
         projects={utopia ? data.projects : []}
         earthTurn={earthTurn}
-        onEarthTurnDone={() => setEarthTurn(0)}
+        onEarthTurnDone={() => { setEarthTurn(0); setAllWorst(true) }}
         showMoves={showMoves}
         onPick={setPicked}
         tourTick={tourTick}
@@ -316,8 +327,11 @@ export default function App() {
 
       <div className="chips">
         {HAZARDS.map((h) => (
-          <Chip key={h} h={h} on={hazard === h && !earthTurn} board={board} utopia={utopia} source={chipSource} onClick={() => toggleHazard(h)} />
+          <Chip key={h} h={h} on={hazard === h && !earthTurn && !allWorst} board={board} utopia={utopia} source={chipSource} onClick={() => toggleHazard(h)} />
         ))}
+        <button data-testid="hz-all" className={`chip ${allWorst ? 'on' : ''}`} style={{ '--c': '#f97316' }} onClick={toggleAll} title="every movable worst case at once">
+          <span className="dot" /><span className="chip-name">All worst cases</span>
+        </button>
         <button data-testid="moves" className={`chip ${showMoves ? 'on' : ''}`} style={{ '--c': '#16a34a' }} onClick={() => setShowMoves((v) => !v)}>
           <span className="dot" /><span className="chip-name">Moves</span>
         </button>
