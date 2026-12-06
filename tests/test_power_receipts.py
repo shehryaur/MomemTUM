@@ -7,9 +7,10 @@ from engine.receipts import apply_receipt, asset_features
 SQ = {"type": "Polygon", "coordinates": [[[0, 0], [0, 1], [1, 1], [1, 0], [0, 0]]]}
 
 
-def _site(sid, share=0, outside=False):
+def _site(sid, share=0, outside=False, liq=0):
     ex = {h: {"modelled": True, "zone_share": share} for h in
           ("landslide", "wildfire", "flood_river", "flood_coast")}
+    ex["liquefaction"] = {"modelled": True, "zone_share": liq}
     return {"id": sid, "outside_boundary": outside, "exposure": ex}
 
 
@@ -29,6 +30,21 @@ def test_receipt_writes_call_id_and_flags_failures():
     assert plan["assets"][0]["call_id"] == "abc"
     assert all("call_id" not in a for a in plan["assets"][1:])
     assert len(fails) == 3
+
+
+def test_receipt_rejects_liquefaction_and_unproven_liquefaction():
+    plan = {"assets": [{"type": "shelter", "tile": "A"}, {"type": "shelter", "tile": "B"},
+                       {"type": "shelter", "tile": "C"}]}
+    noliq = _site("C")
+    del noliq["exposure"]["liquefaction"]
+    reply = {"call_id": "abc", "payload": {"sites": [_site("A", liq=0.6), _site("B"), noliq]}}
+    fails = apply_receipt(plan, reply)
+    assert [a.get("call_id") for a in plan["assets"]] == [None, "abc", None]
+    assert any("liquefaction" in f for f in fails) and len(fails) == 2
+    # with tiles.json proving C has no liquefaction, C passes
+    plan2 = {"assets": [{"type": "shelter", "tile": "C"}]}
+    assert apply_receipt(plan2, {"call_id": "x", "payload": {"sites": [noliq]}},
+                         {"tiles": [{"id": "C", "liquefaction": {"residents": 0, "zone_share": 0}}]}) == []
 
 
 def test_demand_and_densities():

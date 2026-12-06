@@ -40,6 +40,15 @@ def check_locks(tiles: dict, plan: dict) -> None:
         for h in MOVABLE:
             if t["in_zone"][h]["zone_share"] > 0:
                 raise LockError(f"placed tile {p['tile']} is in the {h} zone")
+        if (t.get("liquefaction") or {}).get("zone_share", 0) > 0:
+            raise LockError(f"placed tile {p['tile']} is in the liquefaction zone (quake is scored through it)")
+    # quake is scored through liquefaction: no measure, asset or land use on liquefaction ground either
+    for a in plan.get("assets", []) + [{"type": "land_use", "tile": x["tile"]} for x in plan.get("land_use", [])]:
+        if a.get("type") in ("rooftop_solar",):
+            continue
+        t = tiles.get(a["tile"])
+        if t is not None and (t.get("liquefaction") or {}).get("zone_share", 0) > 0 and a.get("type") != "land_use":
+            raise LockError(f"{a['type']} on {a['tile']} sits in the liquefaction zone")
     # same rounding as engine/locks.py: each vacated tile moves round(residents) whole people
     moved = sum(round(tiles[t]["residents"]) for t in vacated)
     housed = sum(p["residents"] for p in placed)
@@ -59,12 +68,17 @@ def score(tiles: dict, plan: dict, today: dict) -> dict:
             out = sum(t["in_zone"][h][key] for t in vac)
             back = sum(p[key] * tiles[p["tile"]]["in_zone"][h]["zone_share"] for p in placed)
             after[key][h] = round(today[key][h] - out + back)
+    # fifth scored line: liquefaction (today 0 per check_city); placed people count by the tile's share
+    liq_today = round(today.get("liquefaction", {}).get("residents", 0))
+    liq_out = sum((t.get("liquefaction") or {}).get("residents", 0) for t in vac)
+    liq_back = sum(p["residents"] * (tiles[p["tile"]].get("liquefaction") or {}).get("zone_share", 0) for p in placed)
+    after["residents"]["liquefaction"] = round(liq_today - liq_out + liq_back)
     receipts = sorted({today["call_id"], *(t["call_id"] for t in vac),
                        *(tiles[p["tile"]]["call_id"] for p in placed)})
     return {
         "phase": plan.get("phase"),
         "mayor": plan.get("mayor"),
-        "today": {h: round(today["residents"][h]) for h in HAZARDS},
+        "today": {**{h: round(today["residents"][h]) for h in HAZARDS}, "liquefaction": liq_today},
         "after": after["residents"],
         "today_built": {h: round(today["built_m2"][h]) for h in HAZARDS},
         "after_built": after["built_m2"],
@@ -85,9 +99,13 @@ def today_from_check_city(path: str) -> dict:
     with open(path) as f:
         reply = json.load(f)
     hz = {h["layer"]: h for h in reply["payload"]["hazards"]}
-    return {"call_id": reply["call_id"],
-            "residents": {h: hz[h]["residents_in_zone"] for h in HAZARDS},
-            "built_m2": {h: hz[h]["built_m2_in_zone"] for h in HAZARDS}}
+    out = {"call_id": reply["call_id"],
+           "residents": {h: hz[h]["residents_in_zone"] for h in HAZARDS},
+           "built_m2": {h: hz[h]["built_m2_in_zone"] for h in HAZARDS}}
+    if "liquefaction" in hz:
+        out["liquefaction"] = {"residents": hz["liquefaction"]["residents_in_zone"],
+                               "built_m2": hz["liquefaction"]["built_m2_in_zone"]}
+    return out
 
 
 def main(argv: list[str]) -> None:
