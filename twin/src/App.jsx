@@ -4,6 +4,7 @@ import TwinMap from './TwinMap'
 import CameraHud, { FlyOverlay } from './CameraHud'
 import { SplatStrip, SplatView, useSplats } from './SplatGallery.jsx'
 import { BuildStory } from './BuildStory.jsx'
+import Solutions from './Solutions.jsx'
 import { Timeline, phaseBoard, phaseProjects } from './Timeline.jsx'
 import CouncilPanel from './CouncilPanel.jsx'
 import { Legend } from './Legend.jsx'
@@ -23,6 +24,7 @@ const HAZARD_SHORT = { flood_coast: 'Coast', flood_river: 'River', landslide: 'S
 const TODAY_SRC = 'check_city 533b3725f338e2f4'
 const ADOPT_SRC = 'computed:scoring/adopt.py'
 const BOTH_SRC = `${TODAY_SRC} · ${ADOPT_SRC}`
+const SCOREBOARD_SRC = 'runs/final/adopted_scoreboard.json'
 
 const withTool = (id) => (/^[0-9a-f]{16}$/.test(id) ? `check_city ${id}` : id)
 
@@ -119,7 +121,7 @@ function Numbers({ board, hazard, utopia }) {
           <NumRow label="People moved" from={board.people_moved} source={ADOPT_SRC} />
           {clean && <NumRow label="Clean power" from={clean.value} unit="MW" source={powerSrc} note={Number.isFinite(local?.value) ? `${pct(local.value)} of demand met locally` : undefined} />}
           {reach.length > 0 && (
-            <div className="num-row" data-testid="num-row" data-source={powerSrc} title={reach.map(([name, c]) => `${name}: ${c.formula} (${c.source}, ${powerSrc})`).join('\n')}>
+            <div className="num-row" data-testid="num-row" data-source={reach.map(([name, c]) => `${name}: ${c.source} (${c.formula})`).join(' | ')} title={reach.map(([name, c]) => `${name}: ${c.formula} (${c.source}, ${SCOREBOARD_SRC})`).join('\n')}>
               <div className="num-label">Residents within reach</div>
               {reach.map(([name, c]) => <div key={name} className="mini"><span>{name}</span><b>{pct(c.value)}</b></div>)}
             </div>
@@ -428,7 +430,7 @@ export default function App() {
   const home = picked?.kind === 'home' ? data.plan?.placed.find((p) => p.tile === picked.id) : null
 
   return (
-    <div className={`app ${earthTurn ? 'earth' : ''} ${storyRun ? 'storying' : ''} ${council ? 'council-open' : ''} ${hudOpen ? 'hud-open' : ''} ${showSplats && !splat ? 'splats-open' : ''} ${sideOpen ? '' : 'side-closed'}`}>
+    <div className={`app ${earthTurn ? 'earth' : ''} ${storyRun ? 'storying' : ''} ${council ? 'council-open' : ''} ${hudOpen ? 'hud-open' : ''} ${sideOpen ? '' : 'side-closed'}`}>
       <TwinMap
         data={data}
         hazard={earthTurn ? null : hazard}
@@ -497,6 +499,7 @@ export default function App() {
         {utopia && !hazard && <Hero board={board} />}
         <h2>{hazard === QUAKE ? 'Earthquake · whole city' : hazard ? HAZARD_LABELS[hazard] : '4 movable hazards'} · {!utopia ? 'today' : phase < lastPhase ? `today → phase ${phase} (${phasePlan?.years ?? ''})` : 'today → utopia'}</h2>
         <Numbers board={board} hazard={hazard} utopia={utopia} />
+        {hazard && <Solutions hazard={hazard} utopia={utopia} />}
         <WhyTable adoption={board} />
       </aside>
 

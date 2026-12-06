@@ -13,5 +13,7 @@
   "6245624": "not a data claim: Cesium ion asset ID of an uploaded drone splat (docs/progress.md)",
   "6245626": "not a data claim: Cesium ion asset ID of an uploaded drone splat (docs/progress.md)",
   "6245628": "not a data claim: Cesium ion asset ID of an uploaded drone splat (docs/progress.md)",
-  "6245630": "not a data claim: Cesium ion asset ID of an uploaded drone splat (docs/progress.md)"
+  "6245630": "not a data claim: Cesium ion asset ID of an uploaded drone splat (docs/progress.md)",
+  "5190": "not a data claim: local dev server port (keyless twin) in demo/README.md",
+  "5195": "not a data claim: local dev server port (keyed twin) in demo/README.md"
 }

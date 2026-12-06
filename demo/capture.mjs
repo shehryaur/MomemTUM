@@ -1,71 +1,125 @@
-// One-minute capture of the twin. Start it keyless or keyed: cd twin && npm run dev (default :5173).
-// Run from the repo root: node demo/capture.mjs   (env: TWIN_URL, OUT_DIR, PLAYWRIGHT_PATH)
-// Needs: playwright with chromium (PLAYWRIGHT_PATH or `npm i playwright`); ffmpeg + ffprobe; zip.
-// Output: $OUT_DIR/film.mp4 + film.zip (default demo/out). Exits non-zero if a control is missing or the film is off length.
+// Records the raw footage for the 1-minute film. Normally run through demo/make_film.sh.
+// Writes $OUT_DIR/raw/main.webm (keyless app), raw/splat.webm (keyed app) and marks.json (seconds into each video).
+// Env: TWIN_URL (keyless, default :5190), TWIN_KEYED_URL (keyed, default :5195), OUT_DIR, PLAYWRIGHT_PATH, GPU=0 for software GL.
 import { createRequire } from 'node:module';
-import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
-const TARGET_S = 60;
-
-const URL = process.env.TWIN_URL || 'http://localhost:5173';
+const PW = process.env.PLAYWRIGHT_PATH || `${process.env.HOME}/.npm/_npx/d6c95a2c1e52845a/node_modules/playwright`;
+const { chromium } = require(PW);
+const MAIN = process.env.TWIN_URL || 'http://localhost:5190';
+const KEYED = process.env.TWIN_KEYED_URL || 'http://localhost:5195';
 const OUT = path.resolve(process.env.OUT_DIR || 'demo/out');
-fs.mkdirSync(path.join(OUT, 'raw'), { recursive: true });
+const RAW = path.join(OUT, 'raw');
+fs.rmSync(RAW, { recursive: true, force: true });
+fs.mkdirSync(RAW, { recursive: true });
 
-const browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu'] });
-const ctx = await browser.newContext({
-  viewport: { width: 1920, height: 1080 },
-  recordVideo: { dir: path.join(OUT, 'raw'), size: { width: 1920, height: 1080 } },
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const browser = await chromium.launch({
+  args: process.env.GPU === '0'
+    ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+    : ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'],
 });
-const page = await ctx.newPage();
-await page.goto(URL);
-await page.waitForTimeout(8000); // warm tile cache
+const marks = { main: {}, splat: {}, warnings: [] };
+const warn = (m) => { console.warn('WARN', m); marks.warnings.push(m); };
 
-// Shot list: 20 s overview; four hazard chips at 6 s each; Earth's turn 15 s (ends with all worst cases on).
-const missing = [];
-const shots = [];
-const click = async (name, locator) => {
-  if (await locator.count()) { await locator.first().click(); shots.push(name); }
-  else missing.push(name);
-};
-const shotStart = Date.now();
-await page.waitForTimeout(20000);
-for (const hz of ['flood_coast', 'flood_river', 'landslide', 'wildfire']) {
-  await click(hz, page.locator(`[data-testid=hz-${hz}]`));
-  await page.waitForTimeout(6000);
+async function session(name, fn) {
+  const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, recordVideo: { dir: path.join(RAW, name), size: { width: 1920, height: 1080 } } });
+  const page = await ctx.newPage();
+  const t0 = Date.now();
+  const mark = (k) => { marks[name][k] = +((Date.now() - t0) / 1000).toFixed(2); };
+  try { await fn(page, mark); } finally {
+    const v = page.video();
+    await ctx.close();
+    fs.copyFileSync(await v.path(), path.join(RAW, `${name}.webm`));
+    fs.rmSync(path.join(RAW, name), { recursive: true, force: true });
+  }
 }
-await click('earths_turn', page.getByRole('button', { name: /earth/i }));
-await page.waitForTimeout(15000);
-const shotEnd = Date.now();
 
-const video = page.video();
-const closeStart = Date.now();
-await ctx.close(); await browser.close();
-const closedAt = closeStart;
-const raw = await video.path();
-const probe = (f) => parseFloat(execSync(`ffprobe -v error -show_entries format=duration -of csv=p=0 "${f}"`).toString());
+// Open the app and wait until the veil lifts and the camera has settled.
+async function open(page, url) {
+  await page.goto(url);
+  await page.waitForFunction(() => window.__twin?.ready === true, null, { timeout: 90000 });
+  await page.locator('[data-testid=veil]').waitFor({ state: 'hidden', timeout: 30000 }).catch(() => {});
+  await sleep(1500);
+}
 
-// The recording clock starts at context creation and page load time varies, so anchor the cut to
-// the END of the recording: the shot list is the last (shotEnd - shotStart) seconds before close.
-const rawDur = probe(raw);
-const len = (shotEnd - shotStart) / 1000;
-const tail = (closedAt - shotEnd) / 1000;
-const ss = Math.max(0, rawDur - tail - len);
-const film = path.join(OUT, 'film.mp4');
-execSync(`ffmpeg -y -ss ${ss.toFixed(2)} -t ${len.toFixed(2)} -i "${raw}" -vf "setpts=PTS*${TARGET_S}/${len.toFixed(3)},fps=30" -an -c:v libx264 -pix_fmt yuv420p "${film}"`, { stdio: 'ignore' });
-execSync('zip -q film.zip film.mp4', { cwd: OUT });
+await session('main', async (page, mark) => {
+  // 1. Tour highlights
+  await open(page, MAIN);
+  await page.locator('[data-testid=tour]').click();
+  mark('tour_start');
+  await sleep(13000);
+  mark('tour_end');
 
-const dur = probe(film);
-console.log(`shots run: ${shots.join(', ')}; film ${dur.toFixed(1)} s (cut ${len.toFixed(1)} s of video from ${ss.toFixed(1)} s)`);
-const problems = [];
-if (missing.length) problems.push(`controls not found: ${missing.join(', ')}`);
-if (shots.at(-1) !== 'earths_turn') problems.push("last shot (Earth's turn) did not run");
-if (Math.abs(dur - TARGET_S) > 3) problems.push(`film is ${dur.toFixed(1)} s, expected about ${TARGET_S} s`);
-const stretch = len / TARGET_S;
-console.log(`shot list took ${len.toFixed(1)} s of real time; film plays at ${stretch.toFixed(2)}x`);
-if (stretch > 2 || stretch < 0.5) problems.push(`shot list took ${len.toFixed(1)} s, too far from ${TARGET_S} s for a clean speed change`);
-if (problems.length) { console.error(`FAIL: ${problems.join('; ')}`); process.exit(1); }
-console.log(`wrote ${OUT}/film.mp4 and film.zip`);
+  // 2. Earth's turn on a fresh page, so the tour cannot interfere
+  await open(page, MAIN);
+  await page.getByRole('button', { name: "Earth's turn" }).click();
+  mark('earth_start');
+  const stage = page.locator('[data-testid=earth-stage]');
+  let last = '';
+  const t0 = Date.now();
+  while (Date.now() - t0 < 120000) {
+    const banner = await page.locator('.earth-banner').count();
+    if (!banner && Date.now() - t0 > 4000) break;
+    const txt = (await stage.first().textContent({ timeout: 500 }).catch(() => '')) || '';
+    if (txt && txt !== last) {
+      last = txt;
+      const key = /coast/i.test(txt) ? 'coast' : /river/i.test(txt) ? 'river' : /slide/i.test(txt) ? 'landslide' : /fire/i.test(txt) ? 'wildfire' : /heat|earthquake/i.test(txt) ? 'finale' : txt;
+      mark(`stage_${key}`);
+    }
+    await sleep(150);
+  }
+  mark('earth_end');
+  if (!marks.main.stage_wildfire) warn('no wildfire stage seen in Earth\'s turn');
+  await sleep(1000);
+
+  // 3. One hazard chip with its "How we fight it" panel
+  await page.locator('[data-testid=hz-landslide]').click();
+  await page.locator('[data-testid=solutions]').waitFor({ state: 'visible', timeout: 10000 });
+  await sleep(1500);
+  mark('chip_start');
+  await sleep(7500);
+  mark('chip_end');
+  await page.locator('[data-testid=hz-landslide]').click(); // chip off
+
+  // 4. Council: four mayor sandboxes, hover each
+  await page.locator('[data-testid=council-btn]').click();
+  await page.locator('[data-testid=cn-tile]').first().waitFor({ state: 'visible', timeout: 15000 });
+  await sleep(1500);
+  mark('council_start');
+  const tiles = page.locator('[data-testid=cn-tile]');
+  const n = await tiles.count();
+  if (n !== 4) warn(`expected 4 mayor tiles, saw ${n}`);
+  for (const i of [0, 2, 1]) { if (i < n) { await tiles.nth(i).hover(); await sleep(2400); } }
+  mark('council_end');
+  await page.getByRole('button', { name: 'Close council panel' }).click(); // close
+  await page.locator('[data-testid=cn-tile]').first().waitFor({ state: 'hidden', timeout: 10000 }).catch(() => warn('council did not close'));
+  await sleep(1500);
+
+  // 5. Final number: Utopia city, no hazard chip on
+  await page.locator('.hero-num').waitFor({ state: 'visible', timeout: 10000 }).catch(() => warn('hero number not visible'));
+  mark('hero_start');
+  await sleep(6500);
+  mark('hero_end');
+});
+
+await session('splat', async (page, mark) => {
+  await open(page, KEYED);
+  await page.locator('[data-testid=drone3d]').click();
+  const card = page.locator('[data-testid=splat-shot12]');
+  await card.waitFor({ state: 'visible', timeout: 10000 });
+  await sleep(800);
+  mark('splat_click');
+  await card.click();
+  await page.locator('[data-testid=splat-view]').waitFor({ state: 'attached', timeout: 30000 }).catch(() => warn('splat view did not open'));
+  await sleep(16000); // fly in and let the splat load
+  mark('splat_loaded');
+  await sleep(5000);
+  mark('splat_end');
+});
+
+await browser.close();
+fs.writeFileSync(path.join(OUT, 'marks.json'), JSON.stringify(marks, null, 1));
+console.log(JSON.stringify(marks));

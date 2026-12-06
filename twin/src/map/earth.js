@@ -23,6 +23,7 @@ import { wildfire } from './earth/wildfire'
 import { landslide } from './earth/landslide'
 import { quake } from './earth/quake'
 import { heat } from './earth/heat'
+import { zoneHero, makeGrade, GRADES } from './earth/fxkit'
 
 const DEFAULT_MS = 3000
 export const EARTH_STAGE_HOLD_MS = 4600 // Earth's turn: how long the camera stays on each hazard after flying to it
@@ -34,6 +35,19 @@ const TILE_HAZARDS = ['wildfire', 'landslide']
 const ALIASES = { hot_days: 'heat' }
 const ORDER = ['flood_coast', 'flood_river', 'landslide', 'wildfire', 'quake', 'heat']
 
+// Where the camera goes for a hazard's worst case: its hero spot (see zoneHero), close enough for flames, water and
+// debris to read. Returns { points, opts } for flyToPoints, or null when the hazard has no zone.
+const FOCUS_VIEW = {
+  flood_coast: { heading: 62, pitch: -24, minRange: 1500 },
+  flood_river: { heading: 30, pitch: -26, minRange: 1100 },
+  landslide: { heading: 200, pitch: -24, minRange: 2100 },
+  wildfire: { heading: 20, pitch: -20, minRange: 2300 },
+}
+export function zoneFocus(h, data, fp) {
+  const hero = zoneHero(h, data, fp)
+  return hero && FOCUS_VIEW[h] ? { points: hero.points, opts: FOCUS_VIEW[h] } : null
+}
+
 export function addEarthFx(viewer, data, ground) {
   const scene = viewer.scene
   const alive = () => !viewer.isDestroyed() && !scene.isDestroyed()
@@ -41,6 +55,9 @@ export function addEarthFx(viewer, data, ground) {
   const pending = new Set() // resolvers of play() promises still waiting
   let raf = 0
   let destroyed = false
+  let grade = null // the shared colour grade of whichever hazard plays (earth/fxkit.js)
+  let last = 0
+  let t0 = 0
 
   // Heights in the scene's frame (the frame the buildings sit in): ground() when given, else terrain, else 0.
   async function heightsAt(points) {
@@ -55,7 +72,7 @@ export function addEarthFx(viewer, data, ground) {
     try {
       await Cesium.sampleTerrain(terrain, SAMPLE_LEVEL, carto)
     } catch (e) {
-      console.warn('Earth fx: terrain sampling failed, using 0 m ground', e)
+      window.console.warn('Earth fx: terrain sampling failed, using 0 m ground', e)
       return out
     }
     carto.forEach((c, i) => { out[i] = Number.isFinite(c.height) ? c.height : 0 })
@@ -68,12 +85,14 @@ export function addEarthFx(viewer, data, ground) {
     raf = 0
     if (!alive()) return
     const now = performance.now()
+    grade?.update(last ? Math.min(0.1, (now - last) / 1000) : 0, (now - t0) / 1000)
+    last = now
     const running = [...effects.values()].filter((e) => e.live) // finished effects stay (to be cleared), but stop ticking
     for (const e of running) e.update(now)
     scene.requestRender()
-    if ([...effects.values()].some((e) => e.live)) raf = requestAnimationFrame(loop)
+    if ([...effects.values()].some((e) => e.live)) raf = window.requestAnimationFrame(loop)
   }
-  const kick = () => { if (!raf && alive()) raf = requestAnimationFrame(loop) }
+  const kick = () => { if (!raf && alive()) raf = window.requestAnimationFrame(loop) }
 
   function register(key, effect) {
     effects.get(key)?.dispose()
@@ -93,21 +112,24 @@ export function addEarthFx(viewer, data, ground) {
   const ctx = { viewer, scene, data, heightsAt, hasTerrain, alive }
 
   // ---------------------------------------------------------------- public
-  async function build(h, ms, still) {
+  // opts (all optional): { fp, levels, hidden, utopia } = the twin's buildings (decoded footprints), their level in
+  // this hazard's zone, the ones hidden in the plan, and whether the plan is shown. Without them the effect still
+  // plays on the ground.
+  async function build(h, ms, still, opts) {
     if (FLOODS.includes(h)) {
       const prep = await prepareFlood(ctx, h)
-      return prep && flood(ctx, prep, ms, still)
+      return prep && flood(ctx, prep, ms, still, { ...opts, h })
     }
     if (TILE_HAZARDS.includes(h)) {
       const prep = prepareTiles(h)
-      return prep && (h === 'wildfire' ? wildfire(ctx, prep, ms, still) : landslide(ctx, prep, ms, still))
+      return prep && (h === 'wildfire' ? wildfire(ctx, prep, ms, still, opts) : landslide(ctx, prep, ms, still, opts))
     }
     if (h === 'quake') return quake(ctx, ms, still)
     if (h === 'heat') return heat(ctx, ms, still)
     return null // liquefaction (0 residents in the zone) and anything unknown: nothing to draw
   }
 
-  function play(h, { ms = DEFAULT_MS } = {}) {
+  function play(h, { ms = DEFAULT_MS, ...opts } = {}) {
     const key = ALIASES[h] ?? h
     if (destroyed || !alive()) return Promise.resolve()
     effects.get(key)?.dispose()
@@ -116,14 +138,19 @@ export function addEarthFx(viewer, data, ground) {
     return new Promise((resolve) => {
       const done = () => { pending.delete(done); resolve() }
       pending.add(done)
-      build(key, ms, still).then((effect) => {
+      build(key, ms, still, opts).then((effect) => {
         if (!effect || destroyed || !alive() || !pending.has(done)) { effect?.dispose(); return done() }
         effect.t0 = performance.now()
+        if (GRADES[key] && !opts.finale) { // the finale shows every hazard at once: no single hazard's grade
+          grade ??= makeGrade(scene, still)
+          grade.set(key)
+          t0 = effect.t0
+        }
         register(key, effect)
         if (still) return done()
-        setTimeout(done, ms)
+        window.setTimeout(done, ms)
       }).catch((e) => {
-        console.warn('Earth fx failed', key, e)
+        window.console.warn('Earth fx failed', key, e)
         done()
       })
     })
@@ -135,7 +162,10 @@ export function addEarthFx(viewer, data, ground) {
     for (const done of [...pending]) done()
     for (const e of effects.values()) e.dispose()
     effects.clear()
-    if (raf) cancelAnimationFrame(raf)
+    grade?.remove()
+    grade = null
+    last = 0
+    if (raf) window.cancelAnimationFrame(raf)
     raf = 0
     if (alive()) scene.requestRender()
   }
@@ -145,5 +175,5 @@ export function addEarthFx(viewer, data, ground) {
     destroyed = true
   }
 
-  return { play, playAll, clear, destroy }
+  return { play, playAll, clear, destroy, focus: (h, fp) => zoneFocus(ALIASES[h] ?? h, data, fp) }
 }

@@ -1,12 +1,14 @@
-/* Council panel: bottom strip of four mayor cards, left of the .side panel. */
+/* Council panel: four square mayor sandboxes (2x2) plus a thinking pane, bottom-left, under the timeline. */
 .council {
   --_line: var(--hud-line, rgba(255, 255, 255, .12));
   --_text: var(--hud-text, #e6ebf0);
   --_muted: var(--hud-muted, #8b96a3);
   --_accent: var(--accent, #5eead4);
+  --_sq: 176px; /* one sandbox square; the panel must stay under ~424px so it never covers the timeline (bottom: 440px) */
   position: fixed; left: 12px; right: 396px; bottom: 12px; z-index: 15;
-  box-sizing: border-box; padding: 8px 10px 10px;
-  background: var(--hud-bg, rgba(10, 14, 20, .78)); color: var(--_text);
+  box-sizing: border-box; padding: 8px 10px 10px; max-height: 424px;
+  display: flex; flex-direction: column;
+  background: var(--hud-bg, rgba(10, 14, 20, .82)); color: var(--_text);
   border: 1px solid var(--_line); border-radius: 8px;
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
@@ -15,7 +17,7 @@
 }
 .council button:focus-visible, .cn-card:focus-visible { outline: 2px solid var(--_accent); outline-offset: 2px; }
 
-.cn-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.cn-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
 .cn-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; margin-right: auto; }
 .cn-title strong { font-size: 12px; letter-spacing: .06em; }
 .cn-title span { color: var(--_muted); font-size: 10px; }
@@ -38,33 +40,80 @@
   background: transparent; color: var(--_muted); border: 1px solid var(--_line);
 }
 .cn-close:hover { color: var(--_text); border-color: var(--_text); }
-.cn-note { margin: 0 0 8px; padding: 4px 8px; border-left: 2px solid #fbbf24; color: var(--_muted); font-size: 10px; background: rgba(251, 191, 36, .06); }
 
-.cn-cards { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--_line) transparent; }
-.cn-card {
-  flex: 1 1 0; min-width: 240px; padding: 8px; border: 1px solid var(--_line); border-radius: 6px;
-  background: rgba(255, 255, 255, .03); display: flex; flex-direction: column; gap: 5px;
+.cn-body { display: flex; gap: 10px; min-height: 0; flex: 1 1 auto; }
+.cn-grid { display: grid; grid-template-columns: repeat(2, var(--_sq)); grid-auto-rows: var(--_sq); gap: 6px; flex: 0 0 auto; }
+
+/* one square per mayor: the live sandbox fills it, name and lean float on top */
+.cn-tile {
+  position: relative; overflow: hidden; cursor: pointer; box-sizing: border-box;
+  border: 1px solid var(--_line); border-radius: 6px; background: #0b1016;
+  transition: border-color .15s, box-shadow .15s;
 }
-.cn-card.is-won { cursor: pointer; border-color: var(--_accent); background: color-mix(in srgb, var(--_accent) 7%, transparent); }
-.cn-card.is-won:hover { background: color-mix(in srgb, var(--_accent) 12%, transparent); }
-.cn-card-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.cn-name { font-size: 12px; font-weight: 600; letter-spacing: .04em; }
+.cn-tile:hover { border-color: rgba(255, 255, 255, .35); }
+.cn-tile.is-won { border-color: color-mix(in srgb, var(--_accent) 70%, transparent); }
+.cn-tile.is-active { border-color: #fff; box-shadow: 0 0 0 1px #fff, 0 0 18px color-mix(in srgb, var(--_accent) 35%, transparent); }
+.cn-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.cn-tile-head, .cn-lean, .cn-tile-foot { position: absolute; left: 0; right: 0; margin: 0; padding: 0 7px; pointer-events: none; }
+.cn-tile-head { top: 5px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.cn-name { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-shadow: 0 1px 3px #000; }
 .cn-star { color: #fbbf24; margin-right: 4px; }
 .cn-pick { padding: 1px 6px; border-radius: 999px; font-size: 9px; letter-spacing: .1em; color: #0a0e14; background: var(--_accent); }
-.cn-lean { margin: 0; color: var(--_muted); font-size: 10px; min-height: 2.5em; }
-.cn-canvas { display: block; width: 100%; height: auto; border-radius: 4px; border: 1px solid var(--_line); background: #0b1016; }
-.cn-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; margin: 0; font-variant-numeric: tabular-nums; }
-.cn-stat { display: flex; flex-direction: column; min-width: 0; cursor: help; }
-.cn-stat dt { color: var(--_muted); font-size: 9px; letter-spacing: .06em; }
-.cn-stat dd { margin: 0; font-size: 12px; }
-.cn-worst { margin: 0; color: var(--_muted); font-size: 10px; cursor: help; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cn-lean { top: 22px; color: var(--_muted); font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 3px #000; }
+.cn-tile-foot {
+  bottom: 0; padding: 14px 7px 5px; font-size: 9px; letter-spacing: .06em; color: var(--_muted);
+  background: linear-gradient(transparent, rgba(5, 8, 12, .9)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cn-tile.is-active .cn-tile-foot { color: #fff; }
+.cn-tile.is-active .cn-tile-foot::before { content: '› '; color: var(--_accent); }
+
+/* right pane: the verdict stays put, the active mayor's reasoning streams in below it */
+.cn-side { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.cn-verdict {
+  display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--_accent) 45%, transparent); background: color-mix(in srgb, var(--_accent) 7%, transparent);
+  font-size: 10px; color: var(--_muted);
+}
+.cn-verdict strong { color: var(--_text); font-size: 11px; letter-spacing: .04em; }
+.cn-shown { color: #fbbf24; }
+.cn-think { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--_line) transparent; padding-right: 4px; }
+.cn-think-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; position: sticky; top: 0; background: rgba(10, 14, 20, .95); padding: 2px 0; }
+.cn-think-head b { font-size: 12px; letter-spacing: .04em; }
+.cn-think-head span { color: var(--_muted); font-size: 10px; letter-spacing: .08em; }
+.cn-think-head .is-thinking { color: var(--_accent); }
+.cn-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.cn-step {
+  display: flex; flex-direction: column; gap: 1px; padding: 4px 6px 4px 8px; border-left: 2px solid var(--_line);
+  border-radius: 0 4px 4px 0; animation: cn-in .35s ease-out both; cursor: default;
+}
+.cn-step.is-hl { border-left-color: var(--_accent); background: rgba(255, 255, 255, .05); }
+.cn-step-label { color: var(--_muted); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+.cn-step.is-hl .cn-step-label { color: var(--_accent); }
+.cn-step-text { font-size: 11px; }
+.cn-quote { color: var(--_muted); font-size: 10px; font-style: italic; font-family: system-ui, sans-serif; }
+.cn-step-note { color: var(--_muted); font-size: 9px; }
+.cn-outcome { font-size: 11px; font-weight: 600; }
+.cn-step.is-won .cn-outcome { color: var(--_accent); }
+.cn-step.is-lost .cn-outcome { color: #fbbf24; }
+.cn-caret { display: flex; gap: 3px; padding: 4px 8px; }
+.cn-caret i { width: 4px; height: 4px; border-radius: 50%; background: var(--_accent); animation: cn-dot 1s infinite ease-in-out; }
+.cn-caret i:nth-child(2) { animation-delay: .15s; }
+.cn-caret i:nth-child(3) { animation-delay: .3s; }
+@keyframes cn-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes cn-dot { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+
+.cn-honest { margin: 0; color: var(--_muted); font-size: 9px; line-height: 1.35; }
 
 @media (max-width: 1340px) { .cn-legend { display: none; } } /* keeps the header on one line, so the panel stays under the timeline */
 @media (max-width: 900px) {
   /* the app's .side becomes a bottom sheet at 45% height: sit above it */
-  .council { left: 8px; right: 8px; bottom: calc(45% + 8px); }
-  .cn-card { flex: 0 0 240px; }
+  .council { left: 8px; right: 8px; bottom: calc(45% + 8px); --_sq: 120px; max-height: none; }
+  .cn-body { flex-direction: column; }
+  .cn-grid { grid-template-columns: repeat(4, var(--_sq)); overflow-x: auto; }
+  .cn-side { max-height: 140px; }
   .cn-legend { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .cn-adopt { transition: none; } }
-.cn-honest { margin: 0 0 8px; color: var(--_muted); font-size: 10px; line-height: 1.4; }
+@media (prefers-reduced-motion: reduce) {
+  .cn-adopt, .cn-tile { transition: none; }
+  .cn-step, .cn-caret i { animation: none; }
+}

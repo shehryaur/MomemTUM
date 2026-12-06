@@ -1,13 +1,17 @@
 import * as Cesium from 'cesium'
-import { smooth, centroidOf, NOISE_GLSL } from './util'
+import { smooth, centroidOf, hash01, NOISE_GLSL } from './util'
+import { zoneHero, localFrame, particlePool, puffSprite, PUFFS } from './fxkit'
 import { paintMask, drapeSheet } from './sheet'
 
-// Floods: water polygons rise to each polygon's real water surface (flood.json surface_m).
-const WATER_COLOR = Cesium.Color.fromCssColorString('#2bb8dc').withAlpha(0.62)
+// Floods: dark storm water rises in the flood polygons to each polygon's real water surface (flood.json surface_m),
+// with whitecaps on it, spray thrown up along its edge and rain over the view (the rain and the storm light are the
+// shared grade in earth/fxkit.js).
+const WATER_COLOR = Cesium.Color.fromCssColorString('#1f7fa8').withAlpha(0.8)
 const WATER_GLINT = '0.82, 0.98, 1.0'
-const WATER_DEEP = '0.05, 0.42, 0.62' // troughs between the ripples
+const WATER_DEEP = '0.02, 0.17, 0.32' // troughs between the ripples
 const EDGE_FADE = 0.1 // share of each polygon's extent over which the sheet thins out, so blocky cells do not read as tiles
 const SURGE_FLASH = 0.9 // brightness of the advancing front, fades as each polygon settles
+const RISE_S = 1.1 // the water is up within about a second, then keeps moving
 const RISE_SPAN = 0.45 // share of the intro each polygon takes to rise; the rest is the staggered start
 const WATER_FLOOR_BELOW_M = 2 // water prism reaches this far under the lowest terrain vertex, so no gap shows
 const WATER_MIN_PRISM_M = 0.5
@@ -17,12 +21,21 @@ const FLAT_GROUND_WATER_CAP_M = 3
 
 // The wash: the flood polygons as one bright animated sheet draped on the ground, so the flooded area reads from the
 // zone camera and on the keyless flat ground, where the prisms below are only a thin slab.
-const WASH_COLORS = { flood_coast: ['0.02, 0.36, 0.85', '0.10, 0.72, 1.0'], flood_river: ['0.04, 0.28, 0.80', '0.22, 0.60, 1.0'] } // [deep, bright]
+const WASH_COLORS = { flood_coast: ['0.02, 0.20, 0.42', '0.10, 0.50, 0.74'], flood_river: ['0.10, 0.22, 0.34', '0.30, 0.48, 0.60'] } // [deep, bright]
 const WASH_FOAM = '0.86, 0.97, 1.0'
 const WASH_ALPHA = 0.82
 const WASH_PX_PER_DEG = 9000 // about 12 m per pixel
 const WASH_PAD_DEG = 0.004
 const WASH_GROW_PX = 3 // ILLUSTRATIVE: each polygon is drawn about 35 m wider so thin strips survive from far away
+// Spray and foam along the water's edge around the zone's hero spot (earth/fxkit.js zoneHero), where the camera is.
+const SPRAY_RADIUS_M = 1100
+const SPRAY_EVERY_M = 24
+const SPRAY_MAX = 320
+const SPRAY_M = [18, 40]
+const SPRAY_LIFE_S = [0.9, 1.9]
+const SPRAY_LIFT_M = 9
+const SPRAY_ALPHA = 0.8
+const SPRAY_COLOR = Cesium.Color.fromCssColorString('#e6f4fb')
 
 function washMaterial(mask, h) {
   const [deep, bright] = WASH_COLORS[h]
@@ -62,10 +75,11 @@ function waterMaterial() {
           float r = sin(st.x * 70.0 + time * 1.9) * sin(st.y * 60.0 - time * 1.4)
                   + 0.5 * sin((st.x + st.y) * 130.0 + time * 2.7);
           float glint = smoothstep(0.55, 1.3, r);
+          float cap = smoothstep(0.82, 1.0, sin((st.x * 0.7 + st.y) * 46.0 - time * 2.2 + r * 1.4)) * 0.55; // whitecaps running in
           float trough = smoothstep(-0.2, -1.2, r);
           float surge = clamp(flash, 0.0, 1.0);
           vec3 lit = mix(baseColor.rgb, vec3(${WATER_DEEP}), trough * 0.5);
-          lit = mix(lit, vec3(${WATER_GLINT}), glint * 0.6 + surge * ${SURGE_FLASH.toFixed(2)} * 0.5);
+          lit = mix(lit, vec3(${WATER_GLINT}), clamp(glint * 0.5 + cap + surge * ${SURGE_FLASH.toFixed(2)} * 0.4, 0.0, 1.0));
           float edge = smoothstep(0.0, ${EDGE_FADE.toFixed(2)}, min(min(st.x, 1.0 - st.x), min(st.y, 1.0 - st.y)));
           m.diffuse = lit; // drawn unlit (flat appearance), so the low sun cannot turn the sheet into a dark slab
           m.alpha = clamp((baseColor.a + glint * 0.25) * mix(0.55, 1.0, edge), 0.0, 1.0);
@@ -128,20 +142,69 @@ async function prepareFlood(ctx, h) {
     const up = Cesium.Cartesian3.normalize(Cesium.Cartesian3.fromDegrees(cx, cy, 0), new Cesium.Cartesian3())
     // the sea comes in along the coast from the west; a river fills from its mouth (lowest surface) upstream
     const order = h === 'flood_river' ? (p.surface_m - sLo) / sSpan : (cx - xLo) / xSpan
-    items.push({ prim, up, depth: top - floor, delay: order * (1 - RISE_SPAN) })
+    items.push({ prim, up, depth: top - floor, delay: order * (1 - RISE_SPAN), top, ring: p.ring })
   }
   const wash = washMaterial(mask.canvas, h)
   return { items, material, wash, sheet: drapeSheet(scene, mask.box, wash) }
 }
 
-export function flood(ctx, prep, ms, still) {
-  const { scene } = ctx
+// Points along the edges of the flood polygons near the hero spot, where spray is thrown up: { x, y, z (water top) }.
+function sprayPoints(frame, items) {
+  const pts = []
+  for (const it of items) {
+    const [cx, cy] = frame.toLocal(centroidOf(it.ring))
+    if (cx * cx + cy * cy > SPRAY_RADIUS_M * SPRAY_RADIUS_M) continue
+    for (let i = 0; i < it.ring.length; i++) {
+      const [x1, y1] = frame.toLocal(it.ring[i])
+      const [x2, y2] = frame.toLocal(it.ring[(i + 1) % it.ring.length])
+      const n = Math.max(1, Math.round(Math.hypot(x2 - x1, y2 - y1) / SPRAY_EVERY_M))
+      for (let k = 0; k < n; k++) pts.push({ x: x1 + ((x2 - x1) * k) / n, y: y1 + ((y2 - y1) * k) / n, z: it.top, delay: it.delay })
+    }
+  }
+  const stride = Math.max(1, pts.length / SPRAY_MAX)
+  return Array.from({ length: Math.min(SPRAY_MAX, pts.length) }, (_, i) => pts[Math.floor(i * stride)])
+}
+
+// opts: { h, fp } (see earth.js build())
+export function flood(ctx, prep, ms, still, opts) {
+  const { scene, data } = ctx
   const { items, material, wash, sheet } = prep
   const offset = new Cesium.Cartesian3()
+  const hero = zoneHero(opts?.h, data, opts?.fp)
+  const c = new Cesium.Color()
+  let seed = 1
+  const rnd = () => hash01(seed++)
+  let rise = 0
+  let last = 0
+  let spray = null
+  if (hero) {
+    const frame = localFrame(hero.center, 0)
+    const pts = sprayPoints(frame, items)
+    spray = particlePool(scene, frame, pts.length, {
+      init(p, first) {
+        if (first) { p.a = pts[p.i]; p.variant = p.i % PUFFS; p.size = SPRAY_M[0] + rnd() * (SPRAY_M[1] - SPRAY_M[0]) }
+        if (rise < p.a.delay + 0.3) return false // no spray before the water is there
+        p.life = SPRAY_LIFE_S[0] + rnd() * (SPRAY_LIFE_S[1] - SPRAY_LIFE_S[0])
+        p.age = first || still ? rnd() * p.life : 0
+        p.ox = p.a.x + (rnd() - 0.5) * 14
+        p.oy = p.a.y + (rnd() - 0.5) * 14
+        return true
+      },
+      place(p, k, bb) {
+        p.image(puffSprite(p.variant))
+        p.x = p.ox
+        p.y = p.oy
+        p.z = p.a.z + 1 + SPRAY_LIFT_M * Math.sin(Math.PI * k)
+        bb.width = bb.height = p.size * (0.6 + 0.6 * k)
+        bb.color = Cesium.Color.fromAlpha(SPRAY_COLOR, SPRAY_ALPHA * Math.sin(Math.PI * k), c)
+      },
+    })
+  }
   return {
     t0: performance.now(), ms, live: !still,
     update(now) {
-      const t = still ? 1 : Math.min(1, (now - this.t0) / ms)
+      const t = still ? 1 : Math.min(1, (now - this.t0) / Math.min(ms, RISE_S * 1000))
+      rise = t
       material.uniforms.time = (now - this.t0) / 1000
       wash.uniforms.time = material.uniforms.time
       wash.uniforms.rise = still ? 1 : smooth(0, 1, t)
@@ -153,8 +216,12 @@ export function flood(ctx, prep, ms, still) {
         Cesium.Cartesian3.multiplyByScalar(it.up, -(1 - k) * it.depth, offset)
         it.prim.modelMatrix = Cesium.Matrix4.fromTranslation(offset, it.prim.modelMatrix)
       }
+      const dt = last ? Math.min(0.1, (now - last) / 1000) : 0
+      last = now
+      spray?.step(still ? 0 : dt)
     },
     dispose() {
+      spray?.destroy()
       if (scene.isDestroyed()) return
       for (const it of items) scene.primitives.remove(it.prim)
       scene.primitives.remove(sheet)

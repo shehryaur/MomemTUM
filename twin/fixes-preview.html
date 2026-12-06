@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fix models preview · Valparaíso twin</title>
+    <link rel="icon" href="data:," />
+    <style>
+      html, body, #map { margin: 0; height: 100%; background: #0b2233; font-family: ui-sans-serif, system-ui, sans-serif; }
+      #bar { position: absolute; top: 12px; left: 12px; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; max-width: 70vw; }
+      #bar button { border: 1px solid #334155; background: rgba(10, 18, 28, 0.9); color: #f8fafc; border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+      #bar button.on { border-color: #7ee8d6; }
+    </style>
+  </head>
+  <body>
+    <div id="bar"></div>
+    <div id="map"></div>
+    <script type="module" src="/src/fixesPreview.js"></script>
+  </body>
+</html>

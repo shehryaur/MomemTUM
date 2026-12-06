@@ -1,12 +1,16 @@
+/* global Path2D */
 // Council sandbox: pure canvas drawing for one mayor's phase plan on a flat 2D map of
 // Valparaiso. No React, no Cesium. Two steps: buildScene (once per data and canvas size,
 // projects everything to canvas pixels) and drawFrame (every animation frame).
 
-export const CANVAS_W = 260
-export const CANVAS_H = 170
-export const FPS = 30
+export const CANVAS_W = 240 // square: each mayor gets one square tile
+export const CANVAS_H = 240
+export const FPS = 24 // four canvases at once, so a modest cap
 export const MS_PER_S = 1000
 export const FRAME_MS = MS_PER_S / FPS
+export const STEP_MS = 750 // council thinking: one reasoning step appears every STEP_MS
+export const HOLD_MS = 1800 // once the trace is complete, the sandbox highlight walks the steps at this pace
+export const NAMED_PLACES = 3 // neighbourhood names listed in a step before "and N more"
 export const TIE_RATIO = 0.001 // "within 0.1%"
 
 const PAD = 6
@@ -30,6 +34,7 @@ const COL = {
   flow: [94, 234, 212],
   dest: 'rgba(255,255,255,0.95)',
 }
+const HI = { dim: 'rgba(5,8,12,0.62)', tile: [255, 255, 255], pulse: 3.2 }
 const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`
 
 function boundaryPolys(boundary) {
@@ -97,6 +102,8 @@ export function buildScene(data, w = CANVAS_W, h = CANVAS_H) {
       cy,
       slide: t.in_zone?.landslide?.share ?? 0,
       fire: t.in_zone?.wildfire?.share ?? 0,
+      flood: Math.max(t.in_zone?.flood_coast?.share ?? 0, t.in_zone?.flood_river?.share ?? 0),
+      nb: t.neighbourhood ?? null,
       seed: seedOf(t.id),
     }
   }
@@ -116,7 +123,80 @@ export function buildModel(scene, { prior = [], added = [], flows = [] }) {
     dest.add(to)
     lines.push({ a, b, w: FLOW_MIN_W + (FLOW_MAX_W - FLOW_MIN_W) * (Math.sqrt(people ?? 0) / peak), off: ((i * 0.37) % 1) })
   })
-  return { prior: new Set(prior), added: new Set(added), lines, dest: [...dest].map((id) => scene.tiles[id]).filter(Boolean) }
+  return { prior: new Set(prior), added: new Set(added), lines, dest: [...dest].map((id) => scene.tiles[id]).filter(Boolean), sets: new Map() }
+}
+
+const hazardCount = (t) => (t.slide > 0) + (t.fire > 0) + (t.flood > 0)
+
+// Tiles a thinking step points at. Exact sets from the plan, except 'hazard' and 'floor',
+// which are a picture drawn from the hazard zones (not what the scoreboard counted).
+function hiTiles(scene, model, hi) {
+  const key = `${hi.kind}|${hi.name ?? ''}`
+  if (model.sets.has(key)) return model.sets.get(key)
+  const vacated = (t) => model.prior.has(t.id) || model.added.has(t.id)
+  let out = []
+  if (hi.kind === 'added') out = scene.list.filter((t) => model.added.has(t.id))
+  else if (hi.kind === 'prior') out = scene.list.filter((t) => model.prior.has(t.id))
+  else if (hi.kind === 'dest' || hi.kind === 'flows') out = model.dest
+  else if (hi.kind === 'hazard') out = scene.list.filter((t) => !vacated(t) && (t.slide > 0 || t.fire > 0))
+  else if (hi.kind === 'floor') out = scene.list.filter((t) => !vacated(t) && hazardCount(t) >= 2)
+  else if (hi.kind === 'worst') out = scene.list.filter((t) => t.nb && t.nb === hi.name)
+  model.sets.set(key, out)
+  return out
+}
+
+function drawFlows(ctx, model, t, bright) {
+  ctx.lineCap = 'round'
+  for (const l of model.lines) {
+    ctx.strokeStyle = rgba(COL.flow, bright ? 0.7 : 0.25)
+    ctx.lineWidth = l.w
+    ctx.beginPath()
+    ctx.moveTo(l.a.cx, l.a.cy)
+    ctx.lineTo(l.b.cx, l.b.cy)
+    ctx.stroke()
+    ctx.fillStyle = bright ? 'rgba(255,255,255,0.95)' : rgba(COL.flow, 0.95)
+    for (let j = 0; j < 2; j++) {
+      const p = (t * FLOW_DOT_SPEED + l.off + j * 0.5) % 1
+      ctx.beginPath()
+      ctx.arc(l.a.cx + (l.b.cx - l.a.cx) * p, l.a.cy + (l.b.cy - l.a.cy) * p, l.w * 0.5 + (bright ? 1.6 : 1), 0, Math.PI * 2)
+      ctx.fill()
+    }
+  }
+}
+
+// Dim the whole map, then light up what the current thinking step refers to.
+function drawHighlight(ctx, scene, model, t, hi) {
+  ctx.fillStyle = HI.dim
+  ctx.fillRect(0, 0, scene.w, scene.h)
+  ctx.strokeStyle = COL.boundary
+  ctx.lineWidth = 0.75
+  ctx.stroke(scene.boundary)
+  const a = 0.6 + 0.3 * Math.sin(t * HI.pulse)
+  if (hi.kind === 'flows') drawFlows(ctx, model, t, true)
+  for (const tile of hiTiles(scene, model, hi)) {
+    if (hi.kind === 'hazard') {
+      ctx.fillStyle = tile.fire > 0 ? rgba(COL.fire, a) : rgba(COL.slide, Math.min(1, a + 0.2))
+    } else if (hi.kind === 'floor') ctx.fillStyle = `rgba(248,113,113,${a})`
+    else if (hi.kind === 'prior') ctx.fillStyle = rgba(COL.greenOld, Math.min(1, a + 0.2))
+    else if (hi.kind === 'added') ctx.fillStyle = rgba(COL.green, a)
+    else ctx.fillStyle = rgba(HI.tile, a)
+    ctx.fill(tile.path)
+    if (hi.kind === 'worst' || hi.kind === 'dest' || hi.kind === 'flows') {
+      ctx.strokeStyle = 'rgba(255,255,255,0.95)'
+      ctx.lineWidth = 1.5
+      ctx.stroke(tile.path)
+    }
+  }
+  if (hi.kind === 'worst') {
+    // a ring around the neighbourhood so a single small tile is still easy to find
+    for (const tile of hiTiles(scene, model, hi)) {
+      ctx.strokeStyle = `rgba(255,255,255,${a})`
+      ctx.lineWidth = 1.5
+      ctx.beginPath()
+      ctx.arc(tile.cx, tile.cy, 9 + 3 * Math.sin(t * HI.pulse), 0, Math.PI * 2)
+      ctx.stroke()
+    }
+  }
 }
 
 function fillHazard(ctx, tile, t) {
@@ -132,7 +212,8 @@ function fillHazard(ctx, tile, t) {
   }
 }
 
-export function drawFrame(ctx, scene, model, seconds, still = false) {
+// hi (optional): { kind: 'added' | 'prior' | 'flows' | 'dest' | 'hazard' | 'floor' | 'worst', name }
+export function drawFrame(ctx, scene, model, seconds, still = false, hi = null) {
   const t = still ? STILL_T : seconds
   const u = still ? STILL_T : seconds % CYCLE_S
   ctx.clearRect(0, 0, scene.w, scene.h)
@@ -164,22 +245,7 @@ export function drawFrame(ctx, scene, model, seconds, still = false) {
   }
 
   // flows: faint line plus dots moving source -> destination
-  ctx.lineCap = 'round'
-  for (const l of model.lines) {
-    ctx.strokeStyle = rgba(COL.flow, 0.25)
-    ctx.lineWidth = l.w
-    ctx.beginPath()
-    ctx.moveTo(l.a.cx, l.a.cy)
-    ctx.lineTo(l.b.cx, l.b.cy)
-    ctx.stroke()
-    ctx.fillStyle = rgba(COL.flow, 0.95)
-    for (let j = 0; j < 2; j++) {
-      const p = (t * FLOW_DOT_SPEED + l.off + j * 0.5) % 1
-      ctx.beginPath()
-      ctx.arc(l.a.cx + (l.b.cx - l.a.cx) * p, l.a.cy + (l.b.cy - l.a.cy) * p, l.w * 0.5 + 1, 0, Math.PI * 2)
-      ctx.fill()
-    }
-  }
+  drawFlows(ctx, model, t, false)
 
   // destination tiles outlined white
   ctx.strokeStyle = COL.dest
@@ -189,4 +255,5 @@ export function drawFrame(ctx, scene, model, seconds, still = false) {
   ctx.strokeStyle = COL.boundary
   ctx.lineWidth = 0.75
   ctx.stroke(scene.boundary)
+  if (hi) drawHighlight(ctx, scene, model, t, hi)
 }

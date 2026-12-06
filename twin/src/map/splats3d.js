@@ -16,7 +16,9 @@ const INDEX = `${import.meta.env.BASE_URL}splats/index.json`
 const SIZE_M = 260 // radius the splat is drawn at in the city: a picture scale (assumption)
 const LIFT_M = 2 // keep the splat's floor just above the ground
 
-export const CITY_SPLATS = HAS_PHOTOREAL
+// Off: shot12 did not read as a splat in the city (unverified at 09:40), so every shot uses the keyless iframe viewer.
+// Set to HAS_PHOTOREAL to bring the in-city splats back.
+export const CITY_SPLATS = false && HAS_PHOTOREAL
 
 export function addCitySplats(viewer) {
   const scene = viewer.scene
@@ -24,7 +26,7 @@ export function addCitySplats(viewer) {
   let spots = []
   let destroyed = false
 
-  const ready = (CITY_SPLATS ? fetch(INDEX).then((r) => (r.ok ? r.json() : null)) : Promise.resolve(null))
+  const ready = (CITY_SPLATS ? window.fetch(INDEX).then((r) => (r.ok ? r.json() : null)) : Promise.resolve(null))
     .then((idx) => {
       spots = (idx?.spots ?? []).filter((s) => Number.isFinite(s.ion_asset) && Number.isFinite(s.lon) && Number.isFinite(s.lat))
       return spots.length > 0
@@ -72,7 +74,7 @@ export function addCitySplats(viewer) {
           place(tileset, spot, await groundAt(spot.lon, spot.lat))
           return tileset
         } catch (e) {
-          console.warn('City splat failed to load', spot.id, e)
+          window.console.warn('City splat failed to load', spot.id, e)
           return null
         }
       })())

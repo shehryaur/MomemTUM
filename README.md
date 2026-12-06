@@ -27,12 +27,15 @@ Every claim maps to a file and a receipt. Numbers are in the sections below; `da
 Run it: `cd twin && npm install && npm run dev`. It works with no key (keyless imagery, no terrain). Keys are optional, see `twin/README.md`.
 
 - **Phase timeline.** Today, then 2030, 2035, 2040, 2045, 2050. Click a stop or press play. Phases 1 to 4 show the council's pick for that phase; the last stop shows the adopted plan. Data: `twin/public/layers/phases.json`, built by `scoring/export_phases.py`.
-- **Council panel.** The four AI mayors' plans for the chosen phase. Each has a small animated 2D hazard sandbox, a star on the plan that won, and an "adopt" button that sets the 3D city to that phase.
+- **Mayors' Council.** Four square live 2D sandboxes, one per mayor, for the chosen phase. Hover a mayor to see its step-by-step thinking and decision, read from its real data. A star marks the plan that won; "adopt" sets the 3D city to that phase.
+- **How we fight it.** For each hazard, 3 to 5 creative fixes (prevent, protect, recover), each with the mayor who backs it and a tag: "in the plan" or "idea". Fixes carry no numbers: we only show numbers with receipts. Data: `twin/src/hazardFixes.js`, sourced to `twin/public/layers/projects.json` and the mayors' prompt rules.
+- **Numbers panel.** The panel on the right can be closed with × and reopened with the "Numbers" button.
 - **Citizen dots.** One dot is about 50 residents. It is a picture, not a count: the people numbers on screen come from the scoreboards. Dots move from vacated tiles to new homes as the phases advance, and pulse red while still inside a shown hazard.
-- **Earth's turn.** Every worst case plays over the real zones in 3D: coastal flood, river flood, landslide, wildfire, then heat and earthquake over the whole city. The sidebar shows today against the adopted plan.
+- **Earth's turn.** Every worst case plays over the real zones in 3D: coastal flood, river flood, landslide, wildfire, then heat and earthquake over the whole city. The sidebar shows today against the adopted plan. Game-style effects (flames and smoke on buildings, water over flood zones, debris) are illustrative, drawn on PangeAI's zones.
 - **Hazard chips, relocation routes, projects.** One hazard at a time; click any project for its sourced numbers. Design assumptions are tagged `assumption`.
 - **How it's built.** A short story that stacks the twin layer by layer (ground, buildings, heights, hazards, 25 years, plan, drone), each step with its source.
-- **Drone 3D.** Six Gaussian splats of Valparaíso trained on Modal from a 4K drone video (`splat/train_modal.py`, `splat/publish.py`), shown inside the twin from `twin/public/splats/index.json`, and uploaded as six Cesium ion assets (IDs in `docs/progress.md`). Their map positions are placed by hand and tagged `assumption`; the splats show real streets, not plan changes.
+- **Drone 3D.** Six Gaussian splats of Valparaíso trained on Modal from a 4K drone video (`splat/train_modal.py`, `splat/publish.py`), shown inside the twin from `twin/public/splats/index.json` (inside the 3D city via Cesium ion when the ion token is set; the iframe viewer is the keyless fallback), and uploaded as six Cesium ion assets (IDs in `docs/progress.md`). Their map positions are placed by hand and tagged `assumption`; the splats show real streets, not plan changes.
+- **Fixes as 3D models (in progress).** The fixes appear as 3D models in the Utopia view; `twin/src/map/fixes3d.js` is being built and is not wired yet.
 - **Photoreal (optional).** Google Photorealistic 3D Tiles through Cesium ion. It needs a key; without one the button is hidden.
 - **Satellite model finds.** The bonus model's finds drawn in the hazard zones.
 
@@ -185,7 +188,7 @@ Every PangeAI call is logged with tool, full arguments, call_id and data version
 | City boundary | `data/boundary/valparaiso_mainland.geojson` (source polygon; the headline numbers use its simplified copy, 1.6 km² symmetric difference, see the file's note); PangeAI refs `b608a41a0eabef52` (save_shapes call `2440026fe10d2f34`, in `data/ledger/calls_valparaiso_utopia.jsonl`) and `ba7f5325a0e5a217` (call `33d1a4d60c565feb`, in `data/ledger/calls.jsonl`) |
 | Tool-call log | `data/ledger/*.jsonl` and `data/raw/replies/` |
 | Twin | `cd twin && npm install && npm run dev` (runs without a key on keyless imagery, with no terrain; an ArcGIS key adds terrain and Esri imagery; a Cesium ion token adds Photoreal) |
-| Film (1 min) | to be added |
+| Film (1 min) | to be added (local only for now; includes a short Blender-rendered wildfire clip, an illustrative render) |
 | Plan shapes | `runs/final/plan_city.geojson` (whole city: `residents`, `built_m2` = footprint, `floors`); final upload pending: the reworked plan (113 shapes) is uploaded once it lands on main. History: an earlier plan was saved as ref `aac3a1aaf6c6dc96` (104 features, 32.0 km²; calls `98b5a2aff4904f45` → `3ec0567bf05050bf` → `7d3507ddaabd872a`; PangeAI repaired 4 self-crossing pieces, listed in that call's caveats) |
 | Team | MomenTUM: Shehryar Hassan and Ali (Muhammadali) per `docs/PLAN.md` and git history. TODO Ali: confirm full names and the organisation name. |
 

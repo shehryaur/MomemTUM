@@ -234,7 +234,10 @@ export default function TwinMap({
       renderUntilReady(scene, () => cancelled || s.bld.ready()).then(() => {
         if (cancelled || scene.isDestroyed() || !s.bld.ready()) return
         // today: buildings in the zone are hit (red); plan: the few still exposed keep their hazard's colour
-        tintBuildings(s.bld, levels, which, shownList.map((h) => (utopia ? HAZARD_COLORS[h] : HIT_COLOR)))
+        const colours = shownList.map((h) => (utopia ? HAZARD_COLORS[h] : HIT_COLOR))
+        if (s.tintColours !== colours.join()) tintBuildings(s.bld, null, null, []) // same levels, new colours: start from the base colour
+        s.tintColours = colours.join()
+        tintBuildings(s.bld, levels, which, colours)
         scene.requestRender()
       })
     }
@@ -528,14 +531,19 @@ export default function TwinMap({
     const live = () => s.earthToken === token && !viewer.isDestroyed()
     s.fx ??= addEarthFx(viewer, data)
     s.fx.clear()
+    // the twin's buildings for the effect: which are in the hazard's zone, and which the plan has vacated (hidden)
+    const fxOpts = (h) => ({ ms: EARTH_FX_MS, utopia, fp: s.fp, levels: s.fp ? (s.levels[h] ??= buildingLevels(h, data, s.fp)) : null, hidden: utopia ? s.vacMask : null })
     ;(async () => {
       for (const h of MOVABLE) {
         if (!live()) return
         setOverride(h)
         cb.current.onEarthStage?.(h)
-        await flyToPoints(viewer, zonePoints(h, data), { duration: 1.5 })
+        // fly to the hazard's hero spot (a real place from the layers), close enough for the effect to read
+        const focus = s.fx.focus(h, s.fp)
+        await flyToPoints(viewer, focus?.points ?? zonePoints(h, data), { duration: 1.5, ...focus?.opts })
         if (!live()) return
-        s.fx.play(h, { ms: EARTH_FX_MS })
+        s.fx.clear() // one hazard on screen at a time
+        s.fx.play(h, fxOpts(h))
         await wait(EARTH_STAGE_HOLD_MS)
       }
       if (!live()) return
@@ -543,6 +551,8 @@ export default function TwinMap({
       cb.current.onEarthStage?.('finale')
       await flyHome(viewer, 1.5)
       if (!live()) return
+      s.fx.clear()
+      for (const h of MOVABLE) s.fx.play(h, { ...fxOpts(h), finale: true })
       s.fx.play('heat', { ms: EARTH_FX_MS })
       await s.fx.play('quake', { ms: EARTH_FX_MS })
       if (live()) cb.current.onEarthTurnDone?.()
@@ -561,8 +571,10 @@ export default function TwinMap({
     if (hazard === QUAKE_KEY) { s.fx.play('quake', { ms: EARTH_FX_MS }); return undefined }
     // a movable hazard: fly to its zone, then play its worst case there; it holds until another chip is picked
     let live = true
-    const pts = zonePoints(hazard, data)
-    ;(pts.length ? flyToPoints(viewer, pts, { duration: 2.2 }) : Promise.resolve()).then(() => { if (live && !viewer.isDestroyed()) s.fx.play(hazard, { ms: EARTH_FX_MS }) })
+    const focus = s.fx.focus(hazard, s.fp) // the hazard's hero spot: a real place from the layers
+    const pts = focus?.points ?? zonePoints(hazard, data)
+    const fxOpts = { ms: EARTH_FX_MS, utopia, fp: s.fp, levels: s.fp ? (s.levels[hazard] ??= buildingLevels(hazard, data, s.fp)) : null, hidden: utopia ? s.vacMask : null }
+    ;(pts.length ? flyToPoints(viewer, pts, { duration: 2.2, ...focus?.opts }) : Promise.resolve()).then(() => { if (live && !viewer.isDestroyed()) s.fx.play(hazard, fxOpts) })
     return () => { live = false }
   }, [hazard]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { st.current.fx?.destroy(); st.current.fx = null }, [data])
