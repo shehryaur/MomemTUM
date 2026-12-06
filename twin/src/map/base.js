@@ -17,13 +17,51 @@ const publicImagery = () => new Cesium.UrlTemplateImageryProvider({
   credit: 'Esri, Maxar, Earthstar Geographics, and the GIS User Community',
 })
 
+// Offline fallback: one warped Sentinel-2 tile of the city (public/offline/). It is added
+// under the online layer only after that layer fails, so a working basemap is never covered.
+let offlineMeta = null
+async function offlineImagery() {
+  try {
+    if (!offlineMeta) {
+      const r = await fetch(`${import.meta.env.BASE_URL}offline/imagery.json`)
+      if (!r.ok) return null
+      offlineMeta = await r.json()
+    }
+    const m = offlineMeta
+    const [west, south, east, north] = m.rectangle
+    return new Cesium.SingleTileImageryProvider({
+      url: `${import.meta.env.BASE_URL}offline/${m.file}`,
+      rectangle: Cesium.Rectangle.fromDegrees(west, south, east, north),
+      tileWidth: m.pixels?.[0] ?? 2048,
+      tileHeight: m.pixels?.[1] ?? 1429,
+      credit: `Sentinel-2 ${m.scene} (${m.date})`,
+    })
+  } catch (e) {
+    console.warn(`Offline imagery unavailable: ${e?.message ?? e}`)
+    return null
+  }
+}
+
+function resetImagery(viewer, imagery) {
+  viewer.imageryLayers.removeAll()
+  viewer.imageryLayers.addImageryProvider(imagery)
+  // If the online layer cannot load a tile (offline demo, blocked network), put the local
+  // Sentinel-2 tile underneath so the globe still shows the city.
+  let added = false
+  imagery.errorEvent.addEventListener(() => {
+    if (added || viewer.isDestroyed()) return
+    added = true
+    offlineImagery().then((offline) => {
+      if (offline && !viewer.isDestroyed()) viewer.imageryLayers.addImageryProvider(offline, 0)
+    })
+  })
+}
+
 // Adds imagery and, when keyed, terrain. Resolves to the terrain provider, or null on the ellipsoid.
 // A bad key or no network falls back to the public imagery, so the twin always opens.
 export async function baseLayers(viewer) {
-  const layers = viewer.imageryLayers
   if (!ARCGIS_KEY) {
-    layers.removeAll()
-    layers.addImageryProvider(publicImagery())
+    resetImagery(viewer, publicImagery())
     return null
   }
   Cesium.ArcGisMapService.defaultAccessToken = ARCGIS_KEY
@@ -35,8 +73,7 @@ export async function baseLayers(viewer) {
     imagery = publicImagery()
   }
   if (viewer.isDestroyed()) return null
-  layers.removeAll()
-  layers.addImageryProvider(imagery)
+  resetImagery(viewer, imagery)
   try {
     const terrain = await Cesium.ArcGISTiledElevationTerrainProvider.fromUrl(TERRAIN_URL, { token: ARCGIS_KEY })
     if (viewer.isDestroyed()) return null
