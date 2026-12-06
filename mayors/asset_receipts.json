@@ -1,6 +1,16 @@
 {
  "read_sites": [
-  "e229a02b7ebf5f5b"
+  "03f1e73c25b8e715",
+  "349e50447b37813e",
+  "378b97ebf905f043",
+  "8a97d42e4b82e1ec",
+  "a46d4d78d0a91a02",
+  "bbd8aa9b51d8993b",
+  "ce604262e987911f",
+  "ce9948f295e44945",
+  "e229a02b7ebf5f5b",
+  "e43cb276bb69c240"
  ],
- "note": "asset tiles not covered by power's shapes_ref a26625378c2002d4"
+ "note": "asset tiles not covered by power's shapes_ref a26625378c2002d4",
+ "shelter_note": "73 shelter tiles, read_sites on Shehryar's PangeAI (boundary_ref ba7f5325a0e5a217, same mainland as b608a41a0eabef52 within 0.05%); all zone_share 0 for the 4 movable hazards, none outside the boundary"
 }
