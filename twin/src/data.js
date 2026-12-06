@@ -18,6 +18,7 @@ export async function loadTwinData() {
     get('runs.json'),
     get('buildings.json'),
   ])
+  const finds = await fetch(`${BASE}finds.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null)
   const tileById = Object.fromEntries(tiles.tiles.map((t) => [t.id, t]))
   for (const t of tiles.tiles) {
     let x = 0
@@ -28,7 +29,7 @@ export async function loadTwinData() {
     }
     t.centroid = [x / t.ring.length, y / t.ring.length]
   }
-  return { meta, boundary, tiles: tiles.tiles, tileById, people, flood, runs, buildings }
+  return { meta, boundary, tiles: tiles.tiles, tileById, people, flood, runs, buildings, finds }
 }
 
 // Today's exposure per hazard and total residents, from the first scoreboard's "today" (check_city receipt).

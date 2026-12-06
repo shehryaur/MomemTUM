@@ -496,3 +496,5 @@ body,
 @keyframes pulse { from { opacity: .45; } to { opacity: 1; } }
 .earth-banner { position: absolute; top: 92px; left: 50%; transform: translateX(-50%); z-index: 6; font-weight: 900;
   letter-spacing: .3em; font-size: 22px; color: #fff; text-shadow: 0 0 18px rgba(244,63,94,.9); pointer-events: none; }
+
+.chip { width: 100%; border-radius: 6px; margin-top: 6px; image-rendering: pixelated; }

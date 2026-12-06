@@ -75,12 +75,14 @@ function addBuildings(scene, b) {
   return collection
 }
 
-export default function TwinMap({ data, activeHazards, view, showBuildings, earthTurn, onPick, homeTick, fireKey }) {
+export default function TwinMap({ data, activeHazards, view, showBuildings, earthTurn, onPick, homeTick, fireKey, showFinds, onPickFind }) {
   const container = useRef(null)
   const viewerRef = useRef(null)
   const refs = useRef({})
   const onPickRef = useRef(onPick)
   onPickRef.current = onPick
+  const onPickFindRef = useRef(onPickFind)
+  onPickFindRef.current = onPickFind
 
   // Viewer, base layers, buildings, boundary: once.
   useEffect(() => {
@@ -141,6 +143,8 @@ export default function TwinMap({ data, activeHazards, view, showBuildings, eart
     const handler = new Cesium.ScreenSpaceEventHandler(scene.canvas)
     handler.setInputAction((click) => {
       const picked = scene.pick(click.position)
+      const find = picked?.id?.properties?.find?.getValue?.()
+      if (find) { onPickFindRef.current?.(find); return }
       const tile = picked?.id?.properties?.tile?.getValue?.()
       if (tile) onPickRef.current(tile)
     }, Cesium.ScreenSpaceEventType.LEFT_CLICK)
@@ -322,6 +326,43 @@ export default function TwinMap({ data, activeHazards, view, showBuildings, eart
     })
     return () => { cancelled = true; clear() }
   }, [fireKey]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Bonus model layer: what the model sees in hazard zones (finds), with the 10 picks numbered.
+  useEffect(() => {
+    const viewer = viewerRef.current
+    if (!viewer || !data.finds) return
+    if (!refs.current.finds) {
+      refs.current.finds = new Cesium.CustomDataSource('finds')
+      viewer.dataSources.add(refs.current.finds)
+      const COL = { building: '#f472b6', site: '#facc15', park: '#22c55e' }
+      for (const f of data.finds.finds) {
+        if (f.ring.length < 3) continue
+        refs.current.finds.entities.add({
+          polygon: {
+            hierarchy: Cesium.Cartesian3.fromDegreesArray(f.ring.flat()),
+            material: Cesium.Color.fromCssColorString(COL[f.class] ?? '#a78bfa').withAlpha(0.35 + 0.4 * (f.confidence ?? 0.5)),
+            classificationType: Cesium.ClassificationType.TERRAIN,
+          },
+          properties: { find: f },
+        })
+      }
+      for (const p of data.finds.picks) {
+        const xs = p.ring.map((c) => c[0])
+        const ys = p.ring.map((c) => c[1])
+        refs.current.finds.entities.add({
+          position: Cesium.Cartesian3.fromDegrees(xs.reduce((a, b) => a + b, 0) / xs.length, ys.reduce((a, b) => a + b, 0) / ys.length),
+          label: {
+            text: String(p.n), font: 'bold 16px sans-serif', fillColor: Cesium.Color.WHITE,
+            outlineColor: Cesium.Color.BLACK, outlineWidth: 3, style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+            heightReference: Cesium.HeightReference.CLAMP_TO_GROUND, disableDepthTestDistance: Number.POSITIVE_INFINITY,
+            pixelOffset: new Cesium.Cartesian2(0, -12),
+          },
+          properties: { find: { ...p, pick: true } },
+        })
+      }
+    }
+    refs.current.finds.show = !!showFinds
+  }, [data, showFinds])
 
   // Home: back to the city view.
   useEffect(() => {

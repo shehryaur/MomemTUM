@@ -177,6 +177,38 @@ def build_runs(meta: dict) -> None:
     meta["runs"] = {k: sorted(x for x in v if x not in ("bulletins", "ethics", "frontier")) for k, v in runs.items()}
 
 
+
+def build_finds(meta: dict) -> None:
+    """Bonus model (+10): what the model sees in hazard zones, from bonus/finds*.geojson (copied as-is)."""
+    import shutil
+    src, top = ROOT / "bonus" / "finds.geojson", ROOT / "bonus" / "finds_top10.geojson"
+    if not src.exists():
+        return
+    feats = []
+    for f in json.loads(src.read_text())["features"]:
+        pr = f["properties"]
+        feats.append({"ring": [[round(x, 6), round(y, 6)] for x, y in outer_ring(f["geometry"])],
+                      "class": pr.get("class"), "confidence": pr.get("confidence"), "hazard": pr.get("hazard"),
+                      "zone_share": pr.get("zone_share"), "area_m2": pr.get("area_m2")})
+    picks = []
+    if top.exists():
+        for i, f in enumerate(json.loads(top.read_text())["features"]):
+            pr = f["properties"]
+            chip = pr.get("chip")
+            if chip and (ROOT / chip).exists():
+                (OUT / "chips").mkdir(exist_ok=True)
+                shutil.copy(ROOT / chip, OUT / "chips" / Path(chip).name)
+            picks.append({"ring": [[round(x, 6), round(y, 6)] for x, y in outer_ring(f["geometry"])],
+                          "n": i + 1, "class": pr.get("class"), "confidence": pr.get("confidence"),
+                          "hazard": pr.get("hazard"), "zone_share": pr.get("zone_share"),
+                          "chip": f"chips/{Path(chip).name}" if chip else None, "receipts": pr.get("receipts", [])})
+    (OUT / "finds.json").write_text(json.dumps({"finds": feats, "picks": picks}, separators=(",", ":")), encoding="utf-8")
+    m = ROOT / "bonus" / "metrics.json"
+    meta["finds"] = {"count": len(feats), "picks": len(picks),
+                     "metrics": json.loads(m.read_text()) if m.exists() else None,
+                     "caption": "Bonus model: Sentinel-2 RGB only (2026 + 2019 scenes) → buildings, building sites, parks in worst-case zones"}
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     meta: dict = {}
@@ -184,6 +216,7 @@ def main() -> None:
     build_tiles_and_people(meta)
     build_flood(meta)
     build_runs(meta)
+    build_finds(meta)
     b = load("data/boundary/valparaiso_mainland_osm.geojson")
     (OUT / "boundary.json").write_text(json.dumps(b, separators=(",", ":")), encoding="utf-8")
     meta["boundary"] = {"source": "OSM relation 110808, islands dropped"}

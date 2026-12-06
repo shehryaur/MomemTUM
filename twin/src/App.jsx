@@ -212,6 +212,8 @@ export default function App() {
   const [scene, setScene] = useState(null)
   const [homeTick, setHomeTick] = useState(0)
   const [fireKey, setFireKey] = useState(0)
+  const [showFinds, setShowFinds] = useState(false)
+  const [find, setFind] = useState(null)
   const runId = useRef(0)
 
   useEffect(() => {
@@ -304,6 +306,8 @@ export default function App() {
         onPick={setPicked}
         homeTick={homeTick}
         fireKey={fireKey}
+        showFinds={showFinds}
+        onPickFind={setFind}
       />
 
       <header className="topbar panel">
@@ -349,6 +353,11 @@ export default function App() {
             {HAZARD_LABELS[h]}
           </button>
         ))}
+        {data.finds && (
+          <button className={`hz ${showFinds ? 'on' : ''}`} onClick={() => setShowFinds((v) => !v)}>
+            <span className="dot" style={{ background: '#f472b6' }} />Model sees ({fmt(data.finds.finds.length)})
+          </button>
+        )}
         <button className="hz" onClick={() => setHomeTick((n) => n + 1)}>
           <span className="dot" style={{ background: '#38bdf8' }} />City view (home)
         </button>
@@ -417,6 +426,17 @@ export default function App() {
         )}
 
         </>)}
+
+        {find && (
+          <div className="pick">
+            <div className="card-head"><b>{find.pick ? `Pick ${find.n}: ` : ''}{find.class}</b>
+              <button className="x" onClick={() => setFind(null)}>×</button></div>
+            <div className="card-foot">in {HAZARD_LABELS[find.hazard] ?? find.hazard} zone · share {Math.round((find.zone_share ?? 0) * 100)}% · confidence {Math.round((find.confidence ?? 0) * 100)}%</div>
+            {find.chip && <img className="chip" src={`${import.meta.env.BASE_URL}layers/${find.chip}`} alt={`satellite chip, pick ${find.n}`} />}
+            {find.receipts?.length > 0 && <div className="receipt">receipts · {find.receipts.join(', ')}</div>}
+            <div className="receipt">Sentinel-2 RGB only · bonus/README.md</div>
+          </div>
+        )}
 
         {picked && (
           <div className="pick">
