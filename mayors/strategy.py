@@ -10,13 +10,17 @@ import json
 import re
 from pathlib import Path
 
-PROMPTS = Path(__file__).resolve().parent / "prompts"
+HERE = Path(__file__).resolve().parent
+PROMPTS = HERE / "prompts"
+INFRA = json.loads((HERE / "infra.json").read_text())
 MAYORS = ("engineer", "gardener", "neighbour", "planner")
 HAZARDS = ("landslide", "wildfire", "flood_river", "flood_coast")
 RULE_PREFIX = {"engineer": "E", "gardener": "G", "neighbour": "N", "planner": "P"}
 RANGES = {"distance_cap_km": (0.5, 15.0), "density_cap": (20, 300)}
 ALLOWED = {"weights", "relocation_cap", "distance_cap_km", "density_cap", "land_cap_ha", "floor",
-           "protect_in_place", "reserved_green", "rewild_vacated", "assets", "ideas", "reasons"}
+           "protect_in_place", "reserved_green", "rewild_vacated", "measures", "assets", "ideas",
+           "reasons"}
+ASSET_KEYS = {"shelter_max_walk_m", "solar_mw_target", "transit"}
 
 
 class StrategyError(ValueError):
@@ -65,12 +69,31 @@ def parse(text: str, *, mayor: str, phase: int, seed: int, budget: dict,
     ideas = raw.get("ideas", [])
     if len(ideas) > 3 or any(re.search(r"\d", i.get("text", "")) for i in ideas):
         raise StrategyError("at most 3 ideas, and no numbers in idea text")
+    measures = raw.get("measures", [])
+    unknown = set(measures) - set(INFRA["measures"])
+    if unknown:
+        raise StrategyError(f"unknown measures {sorted(unknown)}")
+    covered = {(h, c) for m in measures for h in INFRA["measures"][m]["hazards"]
+               for c in INFRA["measures"][m]["cases"]}
+    gaps = sorted({(h, c) for h in INFRA["hazards"] for c in INFRA["cases"]} - covered)
+    if gaps:
+        raise StrategyError("measures leave hazards uncovered: "
+                            + ", ".join(f"{h} ({c})" for h, c in gaps))
+    assets = raw.get("assets", {})
+    if set(assets) != ASSET_KEYS:
+        raise StrategyError(f"assets must have exactly {sorted(ASSET_KEYS)}")
+    walk = assets["shelter_max_walk_m"]
+    if not isinstance(walk, (int, float)) or not 200 <= walk <= 1500:
+        raise StrategyError("shelter_max_walk_m must be 200-1500")
+    if assets["solar_mw_target"] not in ("demand", "none"):
+        raise StrategyError('solar_mw_target must be "demand" or "none"')
+    if not isinstance(assets["transit"], bool):
+        raise StrategyError("transit must be true or false")
     prefix = RULE_PREFIX[mayor]
     reasons = " ".join(str(r) for r in raw.get("reasons", {}).values()) + " ".join(
         i.get("reason", "") for i in ideas)
-    if not re.search(rf"\b{prefix}\d\b", reasons):
+    if not re.search(rf"\b{prefix}\d+\b", reasons):
         raise StrategyError(f"reasons must cite your rule IDs ({prefix}1, {prefix}2, ...)")
-    assets = raw.get("assets", {})
     return {
         "phase": phase, "mayor": mayor, "seed": seed,
         "weights": {h: float(w[h]) for h in HAZARDS},
@@ -82,11 +105,9 @@ def parse(text: str, *, mayor: str, phase: int, seed: int, budget: dict,
         "protect_in_place": sorted(raw.get("protect_in_place", [])),
         "reserved_green": sorted(raw.get("reserved_green", [])),
         "rewild_vacated": bool(raw.get("rewild_vacated", False)),
-        "assets": {"shelter_max_walk_m": float(assets.get("shelter_max_walk_m", 500)),
-                   "solar_mw_target": assets.get("solar_mw_target", "demand"),
-                   "transit": bool(assets.get("transit", True)),
-                   "early_warning": bool(assets.get("early_warning", True)),
-                   "flash_flood_drainage": bool(assets.get("flash_flood_drainage", True))},
+        "measures": sorted(measures),
+        "assets": {"shelter_max_walk_m": float(walk), "solar_mw_target": assets["solar_mw_target"],
+                   "transit": assets["transit"]},
         "ideas": [{"text": i["text"], "reason": i["reason"]} for i in ideas],
         "reasons": raw.get("reasons", {}),
     }

@@ -5,16 +5,17 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from mayors.strategy import MAYORS, StrategyError, parse, system_prompt
+from mayors.strategy import INFRA, MAYORS, StrategyError, parse, system_prompt
 
 BUDGET = {"relocation_cap": 20000, "land_cap_ha": 400}
+ALL_MEASURES = sorted(INFRA["measures"])
 TILES = {"T10-r000-c100", "D5-r180-c315"}
 GOOD = {
     "weights": {"landslide": 0.9, "wildfire": 0.6, "flood_river": 0.3, "flood_coast": 0.3},
     "relocation_cap": 12000, "distance_cap_km": 4, "density_cap": 120, "land_cap_ha": 200,
     "floor": True, "protect_in_place": ["T10-r000-c100"], "reserved_green": [],
-    "rewild_vacated": True, "assets": {"shelter_max_walk_m": 500, "solar_mw_target": "demand",
-                                       "transit": True},
+    "rewild_vacated": True, "measures": ALL_MEASURES,
+    "assets": {"shelter_max_walk_m": 500, "solar_mw_target": "demand", "transit": True},
     "ideas": [{"text": "Rewild the Cerro Rocuant quebrada", "reason": "G8 restore hydrology"}],
     "reasons": {"weights": "G1 residents rank wildfire high"},
 }
@@ -49,6 +50,11 @@ def test_reflection_reply_with_nested_strategy():
     ({"protect_in_place": ["made-up"]}, "not in the brief"),
     ({"ideas": [{"text": "Move 40,000 people", "reason": "G1"}]}, "no numbers"),
     ({"score": 1}, "unknown fields"),
+    ({"measures": ["moon_base"]}, "unknown measures"),
+    ({"measures": ["seismic_retrofit"]}, "uncovered"),
+    ({"assets": {"shelter_max_walk_m": 500}}, "assets must have"),
+    ({"assets": {"shelter_max_walk_m": 50, "solar_mw_target": "demand", "transit": True}},
+     "200-1500"),
 ])
 def test_bad_replies_raise(patch, msg):
     with pytest.raises(StrategyError, match=msg):
@@ -65,3 +71,19 @@ def test_reasons_must_cite_own_rules():
 def test_no_json_raises():
     with pytest.raises(StrategyError, match="no JSON"):
         _p(None, text="I refuse")
+
+
+def test_menu_alone_covers_every_hazard_and_case():
+    s = _p(GOOD)
+    assert s["measures"] == ALL_MEASURES
+
+
+def test_two_digit_rule_ids_count():
+    ok = {**GOOD, "reasons": {"weights": "G10 protect buffers"},
+          "ideas": [{"text": "x", "reason": "because"}]}
+    assert _p(ok)["mayor"] == "gardener"
+
+
+def test_prompt_lists_every_measure():
+    s = system_prompt("planner")
+    assert all(m in s for m in INFRA["measures"])
