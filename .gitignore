@@ -4,3 +4,5 @@ data/raw/scenes/*.tif
 __pycache__/
 *.pyc
 .pytest_cache/
+.env.local
+twin/.env.local

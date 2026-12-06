@@ -88,7 +88,9 @@ def solve_cpsat(strategy: dict[str, Any], tiles_doc: dict[str, Any], seed: int |
     solver = cp_model.CpSolver()
     solver.parameters.random_seed = seed
     solver.parameters.num_search_workers = 1
-    solver.parameters.max_time_in_seconds = time_limit_s
+    # deterministic time, not wall-clock: a wall-clock stop differs run to run and breaks byte-identical replay
+    solver.parameters.max_deterministic_time = time_limit_s
+    solver.parameters.max_time_in_seconds = time_limit_s * 20  # loose safety net only
     status = solver.Solve(m)
     if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         raise RuntimeError(f"CP-SAT found no feasible plan (status {solver.StatusName(status)})")
