@@ -1,0 +1,117 @@
+[
+ {
+  "name": "shot01_retry",
+  "segs": [
+   [
+    34,
+    63
+   ]
+  ],
+  "fps": 6,
+  "matching": "exhaustive"
+ },
+ {
+  "name": "shot04_retry",
+  "segs": [
+   [
+    225,
+    258
+   ]
+  ],
+  "fps": 6,
+  "matching": "exhaustive"
+ },
+ {
+  "name": "hill_merged",
+  "segs": [
+   [
+    361,
+    425
+   ],
+   [
+    427,
+    455
+   ]
+  ],
+  "fps": 3,
+  "matching": "exhaustive",
+  "iters": 50000
+ },
+ {
+  "name": "shot03_hq",
+  "segs": [
+   [
+    82,
+    153
+   ]
+  ],
+  "fps": 6,
+  "iters": 50000
+ },
+ {
+  "name": "shot09_hq",
+  "segs": [
+   [
+    472,
+    550
+   ]
+  ],
+  "fps": 6,
+  "iters": 50000
+ },
+ {
+  "name": "shot11_hq",
+  "segs": [
+   [
+    593,
+    710
+   ]
+  ],
+  "fps": 5,
+  "iters": 50000
+ },
+ {
+  "name": "shot13_hq",
+  "segs": [
+   [
+    841,
+    969
+   ]
+  ],
+  "fps": 4,
+  "iters": 50000
+ },
+ {
+  "name": "shot18_hq",
+  "segs": [
+   [
+    1499,
+    1604
+   ]
+  ],
+  "fps": 5,
+  "iters": 50000
+ },
+ {
+  "name": "shot14_hq",
+  "segs": [
+   [
+    1005,
+    1093
+   ]
+  ],
+  "fps": 5,
+  "iters": 50000
+ },
+ {
+  "name": "shot15_hq",
+  "segs": [
+   [
+    1203,
+    1290
+   ]
+  ],
+  "fps": 5,
+  "iters": 50000
+ }
+]
