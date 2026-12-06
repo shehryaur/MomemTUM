@@ -263,3 +263,16 @@ def test_transit_covers_everyone_after_move_and_coverage_share(tiles):
     assert stops and all(s["tile"] in residents_after(plan, tiles) for s in stops)
     assert coverage_share(plan, tiles, "tram_stop", 20_000)["value"] == 1.0
     assert all(v not in plan["vacated"] for v in [s["tile"] for s in stops])
+
+
+def test_rooftop_solar_uses_built_area_of_kept_and_new_homes(tiles):
+    from engine.solver import place_rooftop_solar
+    for x in tiles["tiles"]:
+        x["built_m2"] = 10_000 if x["kind"] == "source" else 0
+    plan = solve_greedy(strategy(relocation_cap=1000), tiles)  # vacates s1
+    plan["placed"] = [dict(p, built_m2=5_000) for p in plan["placed"]]
+    out = place_rooftop_solar(plan, tiles, roof_share=0.5, kwp_per_m2=0.2)
+    tiles_with = {a["tile"] for a in out}
+    assert "s1" not in tiles_with and "s2" in tiles_with
+    s2 = next(a for a in out if a["tile"] == "s2")
+    assert abs(s2["mw"] - 10_000 * 0.5 * 0.2 / 1000) < 1e-9

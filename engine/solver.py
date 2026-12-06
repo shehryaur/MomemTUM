@@ -267,3 +267,37 @@ def coverage_share(plan: dict[str, Any], tiles_doc: dict[str, Any], asset_type: 
     near = sum(v for k, v in pop.items() if any(haversine_km(val(tiles[k]["centroid"]), s) <= reach for s in sites))
     return {"value": (near / total) if total else 0.0, "source": "computed",
             "formula": f"residents within {walk_m:g} m of a {asset_type} / residents after the move"}
+
+
+def place_rooftop_solar(plan: dict[str, Any], tiles_doc: dict[str, Any], roof_share: float, kwp_per_m2: float,
+                        target_mwh_per_year: float | None = None) -> list[dict[str, Any]]:
+    """Rooftop solar on buildings where people live after the move (no land taken; keeps tiles green).
+    Capacity per tile = built_m2 (read_sites receipt for kept source tiles; placed built_m2 for new blocks)
+    × roof_share × kwp_per_m2 / 1000. roof_share and kwp_per_m2 are cited design constants; MW is 'computed'.
+    Yield uses the tile's solar_pvout (receipted grid)."""
+    tiles = {t["id"]: t for t in tiles_doc["tiles"]}
+    vacated = set(plan.get("vacated", []))
+    built: dict[str, float] = {
+        tid: float(t.get("built_m2", 0) or 0) for tid, t in tiles.items()
+        if t["kind"] == "source" and tid not in vacated and float(t.get("built_m2", 0) or 0) > 0
+    }
+    for p in plan.get("placed", []):
+        built[p["tile"]] = built.get(p["tile"], 0.0) + float(p.get("built_m2", 0) or 0)
+    # Best yield first; stop once the yearly energy target is met (energy = MW·1000·pvout·365 / 1000 MWh).
+    order = sorted(built, key=lambda tid: (-(val(tiles[tid].get("solar_pvout")) or 0), tid))
+    out, energy = [], 0.0
+    for tid in order:
+        if target_mwh_per_year is not None and energy >= target_mwh_per_year:
+            break
+        pv = val(tiles[tid].get("solar_pvout"))
+        mw = built[tid] * roof_share * kwp_per_m2 / 1000.0
+        if mw <= 0 or pv is None:
+            continue
+        mwh = mw * float(pv) * 365.0
+        if target_mwh_per_year is not None and energy + mwh > target_mwh_per_year:
+            frac = (target_mwh_per_year - energy) / mwh
+            mw, mwh = mw * frac, mwh * frac
+        out.append({"type": "rooftop_solar", "tile": tid, "capacity": 0, "mw": mw, "mwh_per_year": mwh,
+                    "pvout": pv})
+        energy += mwh
+    return out
