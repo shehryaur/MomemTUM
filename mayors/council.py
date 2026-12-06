@@ -27,8 +27,10 @@ from engine.brief import build_brief
 from engine.bulletin import bulletin
 from engine.io import read_json, write_json
 from engine.measures import covered_residents, place_measures
+from engine.metrics import plan_metrics
 from engine.power import power_summary
 from engine.run_phase import run as run_phase
+from engine.solver import place_transit
 from mayors import loop
 from mayors.power import power_up
 from mayors.strategy import INFRA, MAYORS, RANGES, StrategyError, _json_object
@@ -42,6 +44,16 @@ REFLECT = Path(__file__).resolve().parent / "prompts/reflect.md"
 def run_dir(run_id: str, seed: int) -> str:
     """Seed 0 is runs/<run>; other seeds are runs/<run>_s<seed> (flat, so the twin packs them)."""
     return run_id if seed == 0 else f"{run_id}_s{seed}"
+
+
+TRANSIT_WALK_M = 600  # coordinator brief / engine.metrics transit_walk_m
+SHELTER_WALK_M = 500
+
+
+def metrics(plan: dict, tiles_doc: dict) -> dict:
+    m = plan_metrics(plan, tiles_doc, today_green_ha=26967, today_biomass_t=860091,
+                     shelter_walk_m=SHELTER_WALK_M, transit_walk_m=TRANSIT_WALK_M)
+    return {k: m[k] for k in ("green_ha", "biomass_t", "shelter_coverage", "transit_coverage")}
 
 
 DISTANCE_KM = RANGES["distance_cap_km"][1]
@@ -68,7 +80,7 @@ def proof(plan: dict, tiles: dict) -> dict:
             "missing_call_id": [r for r in rows if not r["call_id"]]}
 
 
-TACTICS = ("floor", "rewild_vacated", "transit", "distance_cap_km", "density_cap")
+TACTICS = ("floor", "transit", "distance_cap_km", "density_cap")  # rewild is fixed on
 
 
 def flip_tactic(strategy: dict, seed: int, phase: int, i: int) -> dict:
@@ -224,7 +236,9 @@ def run_seed(run_id: str, seed: int, replay: bool, model: str, solver: str,
                 strategy, llm, new_lessons = decided[m]
                 lessons[m] = new_lessons or lessons[m]
                 s_path = out / f"p{k}_{m}_strategy.json"
-                strategy = {**strategy, "distance_cap_km": DISTANCE_KM,
+                strategy = {**strategy, "rewild_vacated": True,
+                            "rewild_rule": "design assumption: every vacated tile is rewilded",
+                            "distance_cap_km": DISTANCE_KM,
                             "distance_rule": {"from": strategy["distance_cap_km"],
                                               "reason": DISTANCE_REASON}}
                 strategy = flip_tactic(strategy, seed, k, mayors.index(m))
@@ -247,6 +261,7 @@ def run_seed(run_id: str, seed: int, replay: bool, model: str, solver: str,
                 cands[m] = lenses(tiles, plans[m], boards[m])
                 boards[m]["floor_left"] = cands[m]["floor_left"]
                 boards[m]["floor_met"] = cands[m]["floor_left"] == 0
+                boards[m].update(metrics(plans[m], tiles_doc))
                 write_json(out / f"p{k}_{m}_scoreboard.json", boards[m])
                 own[m] = {"after": boards[m]["after"], "people_moved": boards[m]["people_moved"],
                           "safe_ha_used": boards[m]["safe_ha_used"]}
@@ -258,11 +273,13 @@ def run_seed(run_id: str, seed: int, replay: bool, model: str, solver: str,
         if k == phases:
             hybrid = json.loads(json.dumps(hybrid))
             hboard.update(power_up(hybrid, tiles_doc, root))
+            hybrid["assets"] += place_transit(hybrid, tiles_doc, walk_m=TRANSIT_WALK_M)
+            hboard.update(metrics(hybrid, tiles_doc))
             st = decided[a][0]
             walk = st["assets"]["shelter_max_walk_m"]
             hybrid["measures"] = place_measures(hybrid, tiles_doc, INFRA, st["measures"],
                                                 shelter_walk_m=walk)
-            hboard["covered_residents"] = covered_residents(hybrid, tiles_doc, INFRA,
+            hboard["within_reach"] = covered_residents(hybrid, tiles_doc, INFRA,
                                                             hybrid["measures"],
                                                             shelter_walk_m=walk)
             write_json(out / f"p{k}_hybrid_proof.json", proof(hybrid, tiles))
@@ -278,7 +295,9 @@ def run_seed(run_id: str, seed: int, replay: bool, model: str, solver: str,
                                  {m: "; ".join(lessons[m]) for m in mayors if lessons[m]})
         (out / f"bulletin_p{k}.md").write_text(last_bulletin)
         last_board = hboard
-        history.append({"phase": k, "adopted": a, "after": hboard["after"],
+        history.append({"phase": k, "adopted": a, "label": LABEL, "after": hboard["after"],
+                        "lens_rank": pick["lens_rank"], "regret": pick["regret"][a],
+                        "max_regret": pick["max_regret"][a],
                         "people_moved": hboard["people_moved"],
                         "safe_ha_used": hboard["safe_ha_used"], "lenses": cands[a],
                         "mayors": {m: {"after": boards[m]["after"],
