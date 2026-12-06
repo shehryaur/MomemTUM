@@ -1,0 +1,5 @@
+{"phase": 1, "mayor": "smoketest", "seed": 0,
+ "weights": {"landslide": 1.0, "wildfire": 1.0, "flood_river": 1.0, "flood_coast": 1.0},
+ "density_cap": 150, "distance_cap_km": 5, "relocation_cap": 44000, "land_cap_ha": 712,
+ "reserved_green": [], "protect_in_place": [], "floor": false, "rewild_vacated": true,
+ "assets": {"shelter_max_walk_m": 500}, "time_limit_s": 30, "ideas": []}
