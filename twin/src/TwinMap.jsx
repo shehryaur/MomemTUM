@@ -10,11 +10,14 @@ import { addMarkers, addLandUse, FOREST, FOREST_PICKED } from './map/markers'
 import { HOME, flyHome, flyToPoints, flyControls, wait } from './map/camera'
 import { RESTORE_MS } from './map/story'
 import { addPeople } from './map/people'
-import { addEarthFx } from './map/earth'
-import { EARTH_FX_MS, EARTH_HOLD_MS } from './map/story'
+import { addEarthFx, EARTH_STAGE_HOLD_MS, HIT_COLOR } from './map/earth'
+import { addCitySplats } from './map/splats3d'
+import { EARTH_FX_MS } from './map/story'
 
 const MOVED = Cesium.Color.fromCssColorString('#4ade80')
 const MOVABLE = ['flood_coast', 'flood_river', 'landslide', 'wildfire']
+const QUAKE_KEY = 'liquefaction'
+const LOAD_STEPS = ['City layers', 'Base map', 'Buildings', 'Satellite imagery']
 
 const flowTo = (f) => (Array.isArray(f) ? f[1] : f.to)
 const flowFrom = (f) => (Array.isArray(f) ? f[0] : f.from)
@@ -22,13 +25,14 @@ const flowFrom = (f) => (Array.isArray(f) ? f[0] : f.from)
 // Hazard shown: tour / Earth's turn / __twin.hazard override, else the `hazard` prop,
 // else none. One hazard at a time; 'all' = every movable worst case at once.
 export default function TwinMap({
-  data, hazard, view, projects, earthTurn, onPick, onEarthTurnDone,
+  data, hazard, view, projects, earthTurn, onPick, onEarthTurnDone, onEarthStage,
   tourTick, fly = false, showFinds, showMoves = false, onViewer, photoreal = false, story = null, phasePlan = null,
 }) {
   const container = useRef(null)
   const st = useRef({})
   const cb = useRef({})
-  cb.current = { onPick, onEarthTurnDone, onViewer }
+  cb.current = { onPick, onEarthTurnDone, onEarthStage, onViewer }
+  const [based, setBased] = useState(false) // base map layers are in
   const [ready, setReady] = useState(false)
   const [settled, setSettled] = useState(false) // ready and imagery under the camera loaded (capped wait)
   const [override, setOverride] = useState(undefined)
@@ -93,6 +97,7 @@ export default function TwinMap({
         console.error('Base layers failed', String(e?.message ?? e).split('?')[0])
       }
       if (!alive) return
+      setBased(true)
       let ground = null
       if (terrain) {
         try {
@@ -119,7 +124,7 @@ export default function TwinMap({
     })().catch((e) => {
       console.error('Twin init failed', e)
       s.ready = true
-      if (alive) { setReady(true); setSettled(true) }
+      if (alive) { setBased(true); setReady(true); setSettled(true) }
     })
 
     const handler = new Cesium.ScreenSpaceEventHandler(scene.canvas)
@@ -185,6 +190,7 @@ export default function TwinMap({
       hazard: (name) => setOverride(name ?? null),
       picked: () => s.picked,
       earthFx: () => (s.fx ??= addEarthFx(viewer, data)), // test hook: __twin.earthFx().play('wildfire')
+      citySplats: () => (s.citySplats ??= addCitySplats(viewer)), // test hook: __twin.citySplats().show('shot12')
     }
 
     cb.current.onViewer?.(viewer)
@@ -221,11 +227,14 @@ export default function TwinMap({
     let cancelled = false
     if (zones.length) renderUntilReady(scene, () => cancelled || zones.every((z) => z.ready))
     if (ready && s.bld) {
+      // the quake has no zone to draw (liquefaction: none in the data): today the whole city's buildings take the hit colour
+      s.levels[QUAKE_KEY] ??= new Uint8Array(s.fp.lon.length).fill(LEVELS)
       for (const h of shownList) if (!(h in s.levels)) s.levels[h] = buildingLevels(h, data, s.fp)
-      const { levels, which } = combineLevels(shownList.map((h) => s.levels[h]))
+      const { levels, which } = combineLevels(shownList.map((h) => (h === QUAKE_KEY && utopia ? null : s.levels[h])))
       renderUntilReady(scene, () => cancelled || s.bld.ready()).then(() => {
         if (cancelled || scene.isDestroyed() || !s.bld.ready()) return
-        tintBuildings(s.bld, levels, which, shownList.map((h) => HAZARD_COLORS[h]))
+        // today: buildings in the zone are hit (red); plan: the few still exposed keep their hazard's colour
+        tintBuildings(s.bld, levels, which, shownList.map((h) => (utopia ? HAZARD_COLORS[h] : HIT_COLOR)))
         scene.requestRender()
       })
     }
@@ -233,11 +242,9 @@ export default function TwinMap({
     return () => { cancelled = true }
   }, [data, shownKey, ready, utopia]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // A hazard chosen in the UI wins over any override; small flood zones get a fly-to.
+  // A hazard chosen in the UI wins over any override.
   useEffect(() => {
     setOverride(undefined)
-    const viewer = st.current.viewer
-    if (viewer && (hazard === 'flood_coast' || hazard === 'flood_river')) flyToPoints(viewer, zonePoints(hazard, data), { duration: 2.5 })
   }, [hazard, data])
 
   // Projects: pins and diamonds by type, native forest as a green tile tint.
@@ -525,13 +532,15 @@ export default function TwinMap({
       for (const h of MOVABLE) {
         if (!live()) return
         setOverride(h)
+        cb.current.onEarthStage?.(h)
         await flyToPoints(viewer, zonePoints(h, data), { duration: 1.5 })
         if (!live()) return
         s.fx.play(h, { ms: EARTH_FX_MS })
-        await wait(EARTH_HOLD_MS)
+        await wait(EARTH_STAGE_HOLD_MS)
       }
       if (!live()) return
       setOverride('all')
+      cb.current.onEarthStage?.('finale')
       await flyHome(viewer, 1.5)
       if (!live()) return
       s.fx.play('heat', { ms: EARTH_FX_MS })
@@ -541,7 +550,21 @@ export default function TwinMap({
   }, [earthTurn, data])
 
   // Earth's turn effects stay until the next hazard pick or the next Earth's turn.
-  useEffect(() => { if (hazard !== undefined) st.current.fx?.clear() }, [hazard])
+  // The earthquake chip (scored through liquefaction, which has no zone to draw) plays the quake over the whole city.
+  useEffect(() => {
+    if (hazard === undefined) return undefined
+    const s = st.current
+    s.fx?.clear()
+    const viewer = s.viewer
+    if (!viewer || !hazard) return undefined
+    s.fx ??= addEarthFx(viewer, data)
+    if (hazard === QUAKE_KEY) { s.fx.play('quake', { ms: EARTH_FX_MS }); return undefined }
+    // a movable hazard: fly to its zone, then play its worst case there; it holds until another chip is picked
+    let live = true
+    const pts = zonePoints(hazard, data)
+    ;(pts.length ? flyToPoints(viewer, pts, { duration: 2.2 }) : Promise.resolve()).then(() => { if (live && !viewer.isDestroyed()) s.fx.play(hazard, { ms: EARTH_FX_MS }) })
+    return () => { live = false }
+  }, [hazard]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { st.current.fx?.destroy(); st.current.fx = null }, [data])
 
   // Citizens: one glowing dot per ~50 residents (layers/people.json); they fly to their new homes phase by phase
@@ -635,13 +658,18 @@ export default function TwinMap({
     viewer.scene.requestRender()
   }, [data, showFinds])
 
+  const loadStep = settled ? LOAD_STEPS.length : ready ? 3 : based ? 2 : 1 // the city layers are in before this component mounts
   return (
     <>
       <div ref={container} className="cesium-container" />
       <div className={`veil ${settled ? 'gone' : ''}`} aria-hidden={settled} data-testid="veil">
         <h1>Valparaíso Utopia</h1>
-        <p>{ready ? 'Loading satellite imagery…' : `Raising ${fmt(data.buildings?.rings?.length)} buildings on the terrain…`}</p>
-        <div className="bar"><i /></div>
+        <p className="veil-tag">Four AI mayors redesign the city to survive the Earth's worst case</p>
+        <p>{ready ? 'Loading satellite imagery…' : based ? `Raising ${fmt(data.buildings?.rings?.length)} buildings on the terrain…` : 'Laying the base map…'}</p>
+        <div className="bar steps"><i style={{ '--p': `${(100 * (loadStep + 0.5)) / LOAD_STEPS.length}%` }} /></div>
+        <ol className="veil-steps">
+          {LOAD_STEPS.map((name, i) => <li key={name} className={i < loadStep ? 'done' : i === loadStep ? 'now' : ''}>{name}</li>)}
+        </ol>
       </div>
     </>
   )

@@ -1,5 +1,5 @@
 .splat-strip {
-  position: absolute; z-index: 12; left: 16px; right: 400px; bottom: 56px;
+  position: absolute; z-index: 12; left: 16px; right: 656px; /* stops left of the camera HUD */ bottom: 144px; /* clears the timeline (bottom 64px, ~65px tall) */
   padding: 12px; border: 1px solid var(--line); border-radius: 14px;
   background: var(--panel); backdrop-filter: blur(10px);
   animation: splat-rise 260ms var(--ease-out);
@@ -32,3 +32,12 @@
 @keyframes splat-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (max-width: 960px) { .splat-strip { right: 16px; } .splat-help { display: none; } }
 @media (prefers-reduced-motion: reduce) { .splat-strip { animation: none; } .splat-view { transition: none; } }
+
+.splat-thumb-missing { display: grid; place-items: center; width: 100%; height: 94px; background: linear-gradient(135deg, #111a24, #1a2633); color: var(--muted); font-size: 22px; font-weight: 700; letter-spacing: 0.08em; }
+.splat-missing { position: absolute; inset: 0 0 60px 0; display: grid; place-content: center; gap: 8px; padding: 24px; text-align: center; color: var(--muted); }
+.splat-missing b { color: var(--text); font-size: 18px; }
+.splat-missing p { margin: 0; max-width: 420px; font-size: 13px; line-height: 1.5; }
+.app.council-open .splat-strip { bottom: 494px; }
+/* city mode: the splat stands in the 3D twin, so the view is see-through except its bar */
+.splat-view.city { background: transparent; pointer-events: none; }
+.splat-view.city .splat-bar { pointer-events: auto; }

@@ -1,20 +1,35 @@
 # Valparaíso 3D twin
 
-CesiumJS twin of the plan, on receipted data; design assumptions are labelled `assumption` on screen:
+CesiumJS twin of the plan, on receipted data. Design assumptions are labelled `assumption` on screen.
 
-- 117,235 Overture building footprints at GHSL heights (100 m cell mean)
-- six hazard chips (one at a time); 363 worst-case flood water surfaces
-- 880 clickable projects with sourced numbers; new homes; Moves
-- Tour; Fly (WASD); Earth's turn; "Why this plan" table
+## Features
+
+- **Phase timeline:** Today, 2030, 2035, 2040, 2045, 2050, with play. Data: `public/layers/phases.json` (from `scoring/export_phases.py`). Phases 1 to 4 show the council's pick; the last stop is the adopted plan.
+- **Council panel:** the four mayors' plans per phase, each with an animated 2D hazard sandbox (`src/map/sandbox.js`), a star on the pick, and "adopt" to set the 3D phase.
+- **Citizen dots:** one dot per about 50 residents (`public/layers/people.json`, `src/map/people.js`). A picture, not a count; people numbers come from the scoreboards.
+- **Earth's turn:** each worst case in 3D over the real zones (`src/map/earth.js` and `src/map/earth/*.js`: flood, wildfire, landslide, quake, heat). Hazards stay at the worst case in every phase.
+- **Hazard chips** (one at a time), 363 worst-case flood water surfaces, relocation routes, 880 clickable projects with sourced numbers, "Why this plan" table.
+- **Buildings:** 117,235 Overture footprints at GHSL heights (100 m cell mean).
+- **How it's built** (`src/BuildStory.jsx`): the twin assembled layer by layer, each step with its source.
+- **Drone 3D** (`src/SplatGallery.jsx`): six Gaussian splats trained on Modal from a drone video, listed in `public/splats/index.json`. Positions are placed by hand (`assumption`).
+- **Satellite model finds:** the bonus model's finds (`bonus/`).
+- **Photoreal (optional):** Google Photorealistic 3D Tiles via Cesium ion.
+- Tour, Fly (WASD), sound (M to mute).
 
 ## Run
 
 ```bash
-python3 twin/scripts/build_layers.py   # packs data/derived + runs/* into twin/public/layers/
+python3 twin/scripts/build_layers.py   # optional: repacks data/derived + runs/* into twin/public/layers/
 cd twin && npm install && npm run dev
 ```
 
-The twin runs locally (`npm run dev`, or `npm run build` for a static bundle in `twin/dist`).
+Keyless mode works: no key needed, imagery loads, no terrain. `npm run build` makes a static bundle in `twin/dist`.
 
-Imagery: Esri World Imagery + terrain when `VITE_ARCGIS_KEY` is set (e.g. in `twin/.env.local`,
-which is not committed); otherwise Esri public World Imagery with no terrain, so the twin always opens.
+## Keys (all optional, set in `twin/.env.local`, not committed)
+
+| Variable | Adds |
+|---|---|
+| `VITE_ARCGIS_KEY` | Esri World Imagery and world terrain |
+| `VITE_CESIUM_ION_TOKEN` | the Photoreal button (Google 3D tiles via Cesium ion) |
+
+Without them the twin falls back to Esri public World Imagery with no terrain, so it always opens.

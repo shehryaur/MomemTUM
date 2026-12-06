@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copy the picked splats' viewer pages and thumbnails into the twin (they are too big for git; index.json is committed).
+# Copy the picked splats' viewer pages and thumbnails into the twin (only the 6 kept ones are committed; this refreshes them from MomemTUM-assets).
 # Usage: splat/sync_twin.sh      (reads twin/public/splats/index.json)
 set -euo pipefail
 cd "$(dirname "$0")/.."

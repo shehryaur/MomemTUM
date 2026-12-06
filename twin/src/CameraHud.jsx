@@ -69,7 +69,7 @@ const compassTicks = (() => {
   return out
 })()
 
-export default function CameraHud({ viewer, boundary, fly = false }) {
+export default function CameraHud({ viewer, boundary, fly = false, open = false, onToggle }) {
   const proj = useMemo(() => buildProjection(boundary), [boundary])
   const flyRef = useRef(fly)
   flyRef.current = fly
@@ -77,7 +77,7 @@ export default function CameraHud({ viewer, boundary, fly = false }) {
   const set = (k) => (node) => { el.current[k] = node }
 
   useEffect(() => {
-    if (!viewer || viewer.isDestroyed()) return undefined
+    if (!open || !viewer || viewer.isDestroyed()) return undefined
     const scene = viewer.scene
     const camera = viewer.camera
     const e = el.current
@@ -127,7 +127,7 @@ export default function CameraHud({ viewer, boundary, fly = false }) {
       }
 
       if (proj && e.dot) {
-        let [x, y] = proj.project(lon, lat)
+        const [x, y] = proj.project(lon, lat)
         const m = 8
         const cx = Math.min(W - m, Math.max(m, x))
         const cy = Math.min(H - m, Math.max(m, y))
@@ -166,15 +166,21 @@ export default function CameraHud({ viewer, boundary, fly = false }) {
       clearTimeout(settle)
       if (!viewer.isDestroyed()) scene.postRender.removeEventListener(onPostRender)
     }
-  }, [viewer, proj])
+  }, [viewer, proj, open])
 
   if (!viewer) return null
+  if (!open) {
+    return (
+      <button className="hud-toggle" data-testid="hud-toggle" onClick={onToggle} aria-expanded="false" title="Show the camera panel"><CameraGlyph />Camera</button>
+    )
+  }
 
   return (
     <div className="hud-panel" data-testid="camera-hud" style={{ width: W }}>
       <div className="hud-head">
         <span className="hud-title"><CameraGlyph />CAMERA</span>
         <span className={`hud-pill${fly ? ' is-fly' : ''}`}>{fly ? 'FLY' : 'ORBIT'}</span>
+        <button className="hud-close" data-testid="hud-toggle" onClick={onToggle} aria-expanded="true" aria-label="Hide the camera panel">×</button>
       </div>
 
       <svg className="hud-map" viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label="Camera position on city map">

@@ -2,11 +2,11 @@ import * as Cesium from 'cesium'
 
 // "Earth's turn": the worst case of each hazard played over the real 3D city, driven only by the real layers.
 //   floods     water polygons rise to the polygon's real water surface (flood.json surface_m)
-//   wildfire   a fire front sweeps west to east over the tiles with a wildfire share, then leaves them charred
-//   quake      the camera shakes and settles (the whole city is in the zone)
-//   landslide  mud tints the landslide tiles, uphill first, staggered by share
-//   heat       a warm haze over the whole view (heat is city-wide, ~28 km)
-//   liquefaction has no residents in the zone in the data: nothing is drawn.
+//   wildfire   a fire front sweeps west to east over the tiles with a wildfire share, then leaves them smouldering
+//   quake      the camera shakes and ground waves cross the city (the whole city is in the zone); waves repeat while held
+//   landslide  brown debris pours over the landslide tiles and keeps sliding
+//   heat       shimmer and drifting haze over the whole view (heat is city-wide, ~28 km)
+//   liquefaction has no residents in the zone in the data: nothing is drawn (the quake itself is `quake`).
 //
 // const fx = addEarthFx(viewer, data, ground)
 //   ground: optional (lon, lat) => height in the scene's vertical frame; when omitted, heights come from the
@@ -17,7 +17,7 @@ import * as Cesium from 'cesium'
 //   fx.clear() / fx.destroy()  remove everything, restore the camera.
 
 // Visual constants (colours, timings, sizes): none of them is a data value.
-import { share, hash01, centroidOf, reducedMotion } from './earth/util'
+import { share, centroidOf, reducedMotion } from './earth/util'
 import { prepareFlood, flood } from './earth/flood'
 import { wildfire } from './earth/wildfire'
 import { landslide } from './earth/landslide'
@@ -25,6 +25,8 @@ import { quake } from './earth/quake'
 import { heat } from './earth/heat'
 
 const DEFAULT_MS = 3000
+export const EARTH_STAGE_HOLD_MS = 4600 // Earth's turn: how long the camera stays on each hazard after flying to it
+export const HIT_COLOR = '#ef4444' // buildings in the zone of the hazard being played, today
 const SAMPLE_LEVEL = 13 // terrain level the twin already samples buildings at
 
 const FLOODS = ['flood_coast', 'flood_river']
@@ -80,50 +82,15 @@ export function addEarthFx(viewer, data, ground) {
     kick()
   }
 
-  // A primitive built asynchronously: wait (bounded) until it can take attribute updates.
-  async function whenReady(prim, limitMs = 4000) {
-    const t0 = performance.now()
-    while (alive() && !prim.ready && performance.now() - t0 < limitMs) {
-      scene.requestRender()
-      await new Promise((r) => setTimeout(r, 60))
-    }
-    return alive() && prim.ready
-  }
-
-  const groundPrimitive = (instances) => scene.primitives.add(new Cesium.GroundPrimitive({
-    geometryInstances: instances,
-    appearance: new Cesium.PerInstanceColorAppearance({ flat: true, translucent: true }),
-    classificationType: Cesium.ClassificationType.BOTH, // drapes on terrain and on photoreal 3D tiles
-    asynchronous: true,
-    releaseGeometryInstances: false,
-    allowPicking: false,
-  }))
-  const tileInstance = (t, id) => new Cesium.GeometryInstance({
-    id,
-    geometry: new Cesium.PolygonGeometry({ polygonHierarchy: new Cesium.PolygonHierarchy(Cesium.Cartesian3.fromDegreesArray(t.ring.flat())) }),
-    attributes: { color: Cesium.ColorGeometryInstanceAttribute.fromColor(Cesium.Color.TRANSPARENT) },
-  })
-  const setColor = (prim, id, color) => {
-    const a = prim.getGeometryInstanceAttributes(id)
-    if (a) a.color = Cesium.ColorGeometryInstanceAttribute.toValue(color)
-  }
-
   // ---------------------------------------------------------------- wildfire / landslide tiles
-  async function prepareTiles(h) {
+  function prepareTiles(h) {
     const tiles = data.tiles.filter((t) => share(t, h) > 0).map((t) => ({ t, s: share(t, h), c: centroidOf(t.ring) }))
     if (!tiles.length) return null
-    const elev = h === 'landslide' ? await heightsAt(tiles.map((x) => x.c)) : null
-    if (!alive()) return null
-    const prim = groundPrimitive(tiles.map((x, i) => tileInstance(x.t, `${h}:${i}`)))
-    if (!(await whenReady(prim))) {
-      if (alive()) scene.primitives.remove(prim)
-      return null
-    }
-    tiles.forEach((x, i) => { x.i = i; x.e = elev ? elev[i] : 0; x.phase = hash01(i) * Math.PI * 2 })
-    return { tiles, prim }
+    tiles.forEach((x, i) => { x.i = i; x.e = 0 })
+    return { tiles }
   }
 
-  const ctx = { viewer, scene, data, heightsAt, hasTerrain, alive, whenReady, groundPrimitive, tileInstance, setColor }
+  const ctx = { viewer, scene, data, heightsAt, hasTerrain, alive }
 
   // ---------------------------------------------------------------- public
   async function build(h, ms, still) {
@@ -132,7 +99,7 @@ export function addEarthFx(viewer, data, ground) {
       return prep && flood(ctx, prep, ms, still)
     }
     if (TILE_HAZARDS.includes(h)) {
-      const prep = await prepareTiles(h)
+      const prep = prepareTiles(h)
       return prep && (h === 'wildfire' ? wildfire(ctx, prep, ms, still) : landslide(ctx, prep, ms, still))
     }
     if (h === 'quake') return quake(ctx, ms, still)

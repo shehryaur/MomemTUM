@@ -1,40 +1,43 @@
 import * as Cesium from 'cesium'
-import { clamp01, hash01 } from './util'
+import { clamp01, smooth, hash01 } from './util'
 
 // Quake: the whole city is in the zone, so the camera takes a jolt that decays and settles (restored exactly),
-// with a brief dark pulse and an expanding shock ring on the ground. All of this is visual only.
-const SHAKE_S = 2.5
-const SHAKE_POS = 0.005 // of camera height
-const SHAKE_ANGLE_DEG = 0.3
-const JOLT_GAIN = 1.4 // extra amplitude right at the start, gone within about a third of a second
-const JOLT_RATE = 7 // per second
+// with a brief dark pulse and a train of ground waves that crosses the city. While the effect is held, a fainter
+// wave train keeps crossing, so the quake stays on screen until it is cleared. All of this is visual only.
+const SHAKE_S = 2.8
+const SHAKE_POS = 0.014 // of camera height
+const SHAKE_ANGLE_DEG = 0.9
+const JOLT_GAIN = 1.6 // extra amplitude right at the start, gone within about a third of a second
+const JOLT_RATE = 6 // per second
 const PULSE_S = 0.7
 const PULSE_PEAK = 0.3 // darkest the screen gets, 0 to 1
-// The ring is ILLUSTRATIVE: it starts at an arbitrary point out at sea west of the city and is not an epicentre
-// or a source model. It carries no text.
+// The waves are ILLUSTRATIVE: they start at an arbitrary point out at sea west of the city and are not an epicentre
+// or a source model. They carry no text.
 const RING_ORIGIN = [-71.82, -33.1] // lon, lat, offshore of the coast
-const RING_MAX_M = 28000
-const RING_WIDTH_M = 450
-const RING_COLOR = '1.0, 0.93, 0.8'
+const RING_MAX_M = 42000 // reaches past the far edge of the city from the origin
+const RING_GAP_M = 3000 // crest to crest: several waves are over the city at any moment
+const RING_SHARPNESS = 7 // higher = thinner crests
+const RING_SPEED_MPS = 5200 // visual speed of the crests, not a seismic velocity
+const RING_COLOR = '1.0, 0.86, 0.62'
+const RING_ALPHA = 0.9
 const RING_GRANULARITY = Cesium.Math.RADIANS_PER_DEGREE * 0.04 // coarse outline: the disc is only a canvas for the shader
-const RING_ECHO_DELAY = 0.18 // second ring trails the first by this share of the run
+const HOLD_STRENGTH = 0.4 // while held, the waves keep crossing at this share of the intro's strength
 
 let ringMaterialId = 0
 function ringMaterial() {
   return new Cesium.Material({
     fabric: {
       type: `EarthQuakeRing${ringMaterialId++}`,
-      uniforms: { front: 0, fade: 1, echo: 0 },
+      uniforms: { front: 0, travelled: 0, strength: 1 },
       source: `
         czm_material czm_getMaterial(czm_materialInput materialInput) {
           czm_material m = czm_getDefaultMaterial(materialInput);
           float d = length(materialInput.st - vec2(0.5)) * 2.0; // 0 at the origin, 1 at ${RING_MAX_M} m
-          float w = ${(RING_WIDTH_M / RING_MAX_M).toFixed(5)};
-          float a = smoothstep(front - w, front - 0.2 * w, d) * (1.0 - smoothstep(front - 0.2 * w, front, d));
-          float b = smoothstep(echo - w, echo - 0.2 * w, d) * (1.0 - smoothstep(echo - 0.2 * w, echo, d)) * 0.55;
-          float trail = smoothstep(front - 6.0 * w, front - w, d) * (1.0 - smoothstep(front - w, front, d)) * 0.12;
-          m.diffuse = vec3(${RING_COLOR});
-          m.alpha = clamp(a + b + trail, 0.0, 1.0) * 0.75 * fade;
+          float crest = pow(0.5 + 0.5 * cos(6.2831853 * (d - travelled) / ${(RING_GAP_M / RING_MAX_M).toFixed(5)}), ${RING_SHARPNESS.toFixed(1)});
+          float reached = 1.0 - smoothstep(front - 0.04, front, d); // the first wave leads; nothing is drawn ahead of it
+          float trough = pow(0.5 + 0.5 * cos(6.2831853 * (d - travelled) / ${(RING_GAP_M / RING_MAX_M).toFixed(5)} + 1.3), ${RING_SHARPNESS.toFixed(1)}); // dark band behind each crest: reads on bright land too
+          m.diffuse = vec3(${RING_COLOR}) * crest / max(crest + trough * 0.5, 0.001); // drawn unlit (flat appearance)
+          m.alpha = clamp(crest + trough * 0.5, 0.0, 1.0) * reached * strength * ${RING_ALPHA.toFixed(2)} * smoothstep(0.0, 0.06, d) * (1.0 - smoothstep(0.82, 1.0, d));
           return m;
         }`,
     },
@@ -44,7 +47,7 @@ function ringMaterial() {
 // ctx: { viewer, scene, alive }
 export // ---------------------------------------------------------------- quake: jolt, pulse and ring
 function quake(ctx, ms, still) {
-  if (still) return null // reduced motion: no shake, pulse or ring
+  if (still) return null // reduced motion: no shake, pulse or waves
   const { viewer, scene, alive } = ctx
   const cam = viewer.camera
   const base = {
@@ -92,7 +95,7 @@ function quake(ctx, ms, still) {
       }),
     }),
     appearance: new Cesium.MaterialAppearance({
-      material, translucent: true, closed: false, faceForward: true,
+      material, translucent: true, closed: false, faceForward: true, flat: true,
       materialSupport: Cesium.MaterialAppearance.MaterialSupport.TEXTURED,
     }),
     classificationType: Cesium.ClassificationType.BOTH, // drapes on terrain and on photoreal 3D tiles
@@ -128,16 +131,13 @@ function quake(ctx, ms, still) {
           })
         }
       }
-      const p = clamp01(secs / runS)
-      material.uniforms.front = 1.2 * (1 - Math.pow(1 - p, 2)) // eases out; slightly past the rim so it leaves cleanly
-      material.uniforms.echo = Math.max(0, 1.2 * (1 - Math.pow(1 - clamp01(p - RING_ECHO_DELAY) / (1 - RING_ECHO_DELAY), 2)))
-      material.uniforms.fade = 1 - smoothTail(p)
       const k = clamp01(secs / PULSE_S)
       pulse.style.opacity = String(PULSE_PEAK * Math.sin(Math.PI * Math.pow(k, 0.6)) * (k < 1 ? 1 : 0))
-      if (secs >= runS) {
-        this.live = false
-        cleanup()
-      }
+      // the first wave crosses the disc during the intro; after that the train keeps coming, fainter, until cleared
+      const travelled = (secs * RING_SPEED_MPS) / RING_MAX_M
+      material.uniforms.travelled = travelled
+      material.uniforms.front = travelled + 0.04
+      material.uniforms.strength = Cesium.Math.lerp(1, HOLD_STRENGTH, smooth(0.7, 1.3, secs / runS))
     },
     dispose() {
       if (alive() && shaking && setPos) endShake()
@@ -147,5 +147,3 @@ function quake(ctx, ms, still) {
   }
   return effect
 }
-
-const smoothTail = (p) => clamp01((p - 0.7) / 0.3)

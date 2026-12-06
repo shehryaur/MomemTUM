@@ -1,11 +1,13 @@
 .timeline {
-  position: absolute; left: max(calc((100% - 648px) / 2), 300px); bottom: 64px; /* centred in the map space left of the camera HUD, above the hint */ transform: translateX(-50%); z-index: 12;
+  position: absolute; left: max(calc((100% - 384px) / 2), 320px); bottom: 64px; /* centred over the map, above the hint (which ends at 58 px) */ transform: translateX(-50%); z-index: 12; white-space: nowrap;
   display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 14px;
   background: rgba(10, 14, 19, 0.86); border: 1px solid var(--line-strong); backdrop-filter: blur(8px);
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
 }
-.app.council-open .timeline { bottom: 414px; }
-.app.council-open .hud-panel { visibility: hidden; }
+.app.hud-open .timeline { left: max(calc((100% - 648px) / 2), 316px); } /* camera panel open: centred in the space left of it, so Council is never under it */
+.app.council-open .timeline { bottom: 440px; left: max(calc((100% - 384px) / 2), 320px); }
+.app.council-open .hud-panel, .app.council-open .hud-toggle, .app.council-open .hint { visibility: hidden; }
+.app.earth .timeline { opacity: 0.35; }
 .tl-play, .tl-council {
   height: 34px; min-width: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--line-strong);
   background: rgba(255, 255, 255, 0.05); color: var(--text); font-size: 13px; font-weight: 600;

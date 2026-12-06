@@ -20,8 +20,9 @@ const FAR_SCALE = 0.6
 const SIZE_PULSE = 1.8
 const GLOW_PX = 1.5
 const GLOW_ALPHA = 0.35
-const CALM = Cesium.Color.fromCssColorString('#5eead4').withAlpha(0.9)
-const MOVED = Cesium.Color.fromCssColorString('#86efac').withAlpha(0.9)
+export const DOT_COLORS = { calm: '#5eead4', moved: '#86efac' } // at home, and moved to a new home (the legend shows the same two)
+const CALM = Cesium.Color.fromCssColorString(DOT_COLORS.calm).withAlpha(0.9)
+const MOVED = Cesium.Color.fromCssColorString(DOT_COLORS.moved).withAlpha(0.9)
 const RED = Cesium.Color.fromCssColorString('#ff3b3b')
 
 // Seeded uniform [0,1): mulberry32 on (seed, salt), so every dot gets the same numbers on every run.

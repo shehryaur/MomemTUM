@@ -119,6 +119,7 @@ export default function CouncilPanel({ data, phases, phase, onAdopt, open, onClo
         </button>
         <button type="button" className="cn-close" onClick={onClose} aria-label="Close council panel">×</button>
       </header>
+      <p className="cn-honest" data-testid="cn-honest">Sandboxes are a picture: moving dots show where people go, not how many; hazards are drawn on PangeAI hazard zones (illustrative); rewilding of vacated land is an assumption. The numbers under each map come from the scoreboards.</p>
       {view.tie && <p className="cn-note">All four plans cut within 0.1% of each other this phase, so the pick is a near tie.</p>}
       <div className="cn-cards">
         {view.cards.map((c, i) => {

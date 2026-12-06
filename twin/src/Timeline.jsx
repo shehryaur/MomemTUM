@@ -43,7 +43,8 @@ export function phaseBoard(adoption, phases, k, runs) {
     ...adoption,
     after: p.after, after_built: p.after_built, people_moved: p.people_moved, housed: undefined,
     biomass_t: sb.biomass_t, green_ha: sb.green_ha,
-    power: sb.clean_mw?.value > 0 ? { ...adoption.power, clean_mw: sb.clean_mw } : undefined, // no power built yet in that phase: row hidden
+    // only that phase's own MW: the local share and the shelter and tram reach belong to the final plan, so they are not shown here
+    power: sb.clean_mw?.value > 0 ? { clean_mw: sb.clean_mw } : undefined, // no power built yet in that phase: row hidden
     sources: { ...adoption.sources, after: phases.source, power: `runs/final phase ${k} scoreboard` },
   }
 }

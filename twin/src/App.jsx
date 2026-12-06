@@ -6,6 +6,7 @@ import { SplatStrip, SplatView, useSplats } from './SplatGallery.jsx'
 import { BuildStory } from './BuildStory.jsx'
 import { Timeline, phaseBoard, phaseProjects } from './Timeline.jsx'
 import CouncilPanel from './CouncilPanel.jsx'
+import { Legend } from './Legend.jsx'
 import { PHASE_HOLD_MS, STORY_HOLD_MS } from './map/story'
 import { createSound } from './sound'
 import { HAS_PHOTOREAL } from './map/base'
@@ -14,6 +15,10 @@ import { HAZARDS, HAZARD_COLORS, HAZARD_LABELS, fmt } from './theme'
 
 const MOVABLE = ['flood_coast', 'flood_river', 'landslide', 'wildfire']
 const MAYORS = ['engineer', 'gardener', 'neighbour', 'planner']
+// The quake is city-wide: the chip plays it, and the panel says why moving people cannot lower it.
+const QUAKE = 'liquefaction' // the hazard key the quake is scored through (PangeAI liquefaction zones)
+const CHIP_LABELS = { ...HAZARD_LABELS, [QUAKE]: 'Earthquake' }
+const EARTH_STAGE_LABELS = { ...HAZARD_LABELS, finale: 'Heat and earthquake · whole city' }
 const HAZARD_SHORT = { flood_coast: 'Coast', flood_river: 'River', landslide: 'Slide', wildfire: 'Fire' }
 const TODAY_SRC = 'check_city 533b3725f338e2f4'
 const ADOPT_SRC = 'computed:scoring/adopt.py'
@@ -26,6 +31,7 @@ function compact(n) {
   if (n >= 1e4) return `${Math.round(n / 1e3)}k`
   return fmt(n)
 }
+const pct = (share) => `${(share * 100).toFixed(1)}%` // one decimal everywhere, like the MW and ha values
 
 function SourceChip({ source }) {
   const s = String(source ?? 'assumption')
@@ -50,10 +56,10 @@ function NumRow({ label, from, to, unit, source, tag, note }) {
 }
 
 function Chip({ h, on, board, utopia, source, onClick }) {
-  const label = HAZARD_LABELS[h]
-  let delta = 'city-wide'
+  const label = CHIP_LABELS[h]
+  let delta = h === QUAKE ? 'whole city · retrofit only' : 'city-wide'
   let exact = ''
-  if (h !== 'hot_days' && board) {
+  if (h !== 'hot_days' && h !== QUAKE && board) {
     const t = board.today?.[h] ?? 0
     delta = utopia ? `${compact(t)} → ${compact(board.after?.[h] ?? t)}` : compact(t)
     exact = utopia ? `${fmt(t)} → ${fmt(board.after?.[h] ?? t)}` : fmt(t)
@@ -89,9 +95,18 @@ function Numbers({ board, hazard, utopia }) {
   }
   const bio = board.biomass_t
   const green = board.green_ha
-  const clean = board.power?.clean_mw
+  const power = board.power
+  const clean = power?.clean_mw
+  const local = power?.clean_share_local
+  const reach = [['Shelter', power?.shelter_coverage], ['Tram stop', power?.transit_coverage]].filter(([, c]) => Number.isFinite(c?.value))
+  const powerSrc = board.sources?.power ?? 'computed'
   return (
     <>
+      {hazard === QUAKE && (
+        <p className="note quake-note" data-testid="quake-note">
+          An earthquake shakes the whole city, so moving people cannot lower it: only retrofitting buildings can. It is reported, not counted among the 4 movable hazards. It is scored through PangeAI's liquefaction zones, shown below.
+        </p>
+      )}
       {hazard ? hazardRows(hazard) : MOVABLE.map((h) => (
         <div key={h} className="num-row" data-testid="num-row" data-source={`${src} | ${srcBuilt}`} title={`people: ${src}\nm²: ${srcBuilt}`}>
           <div className="num-label">{HAZARD_LABELS[h]}</div>
@@ -102,7 +117,13 @@ function Numbers({ board, hazard, utopia }) {
       {utopia && (
         <>
           <NumRow label="People moved" from={board.people_moved} source={ADOPT_SRC} />
-          {clean && <NumRow label="Clean power" from={clean.value} unit="MW" source={board.sources?.power ?? 'computed'} />}
+          {clean && <NumRow label="Clean power" from={clean.value} unit="MW" source={powerSrc} note={Number.isFinite(local?.value) ? `${pct(local.value)} of demand met locally` : undefined} />}
+          {reach.length > 0 && (
+            <div className="num-row" data-testid="num-row" data-source={powerSrc} title={reach.map(([name, c]) => `${name}: ${c.formula} (${c.source}, ${powerSrc})`).join('\n')}>
+              <div className="num-label">Residents within reach</div>
+              {reach.map(([name, c]) => <div key={name} className="mini"><span>{name}</span><b>{pct(c.value)}</b></div>)}
+            </div>
+          )}
           {bio && <NumRow label="Biomass carbon" from={bio.today} to={bio.after} unit="t C" source={BOTH_SRC} note={`${fmt(bio.lost)} t C lost`} />}
           {green && <NumRow label="Green land" from={green.today} to={green.after} unit="ha" tag="includes assumption: rewilding" source={BOTH_SRC} />}
           {green && <NumRow label="Rewilding gain" from={green.gained_by_rewilding} unit="ha" tag="assumption: rewilding" source="assumption" />}
@@ -122,23 +143,23 @@ function WhyTable({ adoption }) {
       best[key] = Math.min(...MAYORS.map((x) => adoption.cells[x]?.[key] ?? Infinity))
     }
   }
+  const cell = (x, h, m) => {
+    const v = adoption.cells[x]?.[`${h}.${m}`]
+    return <span data-source={ADOPT_SRC} className={`${m === 'people' ? 'ppl' : 'm2'} ${v === best[`${h}.${m}`] ? 'win' : ''}`} title={`${fmt(v)} ${m === 'people' ? 'people' : 'm² of buildings'}`}>{v === undefined ? '–' : compact(v)}</span>
+  }
   return (
     <div className="why">
-      <h3>Why this plan</h3>
+      <h3>Why this plan <small>still in the zone: people, then m² of buildings</small></h3>
       <table>
-        <colgroup><col className="who-col" />{MOVABLE.flatMap((h) => [<col key={`${h}p`} />, <col key={`${h}b`} />])}<col className="won-col" /></colgroup>
+        <colgroup><col className="who-col" />{MOVABLE.map((h) => <col key={h} />)}<col className="won-col" /></colgroup>
         <thead>
-          <tr><th />{MOVABLE.map((h) => <th key={h} colSpan={2}>{HAZARD_SHORT[h]}</th>)}<th>Won</th></tr>
-          <tr className="sub"><th />{MOVABLE.flatMap((h) => [<th key={`${h}p`}>ppl</th>, <th key={`${h}b`}>m²</th>])}<th /></tr>
+          <tr><th />{MOVABLE.map((h) => <th key={h}>{HAZARD_SHORT[h]}</th>)}<th>Won</th></tr>
         </thead>
         <tbody>
           {MAYORS.map((x) => (
             <tr key={x} className={x === adoption.adopted ? 'adopted' : ''}>
               <td className="who">{x}{x === adoption.adopted && <span title="adopted"> ★</span>}</td>
-              {MOVABLE.flatMap((h) => metrics.map((m) => {
-                const v = adoption.cells[x]?.[`${h}.${m}`]
-                return <td key={`${h}${m}`} data-source={ADOPT_SRC} className={v === best[`${h}.${m}`] ? 'win' : ''} title={fmt(v)}>{v === undefined ? '–' : compact(v)}</td>
-              }))}
+              {MOVABLE.map((h) => <td key={h}>{cell(x, h, 'people')}{cell(x, h, 'buildings_m2')}</td>)}
               <td>{adoption.cells_won?.[x] ?? 0}/8</td>
             </tr>
           ))}
@@ -243,7 +264,7 @@ function Hero({ board }) {
   return (
     <div className="hero" data-source="computed:scoring/adopt.py" title="source: computed:scoring/adopt.py">
       <div className="hero-num">{fmt(moved)}</div>
-      <div className="hero-label">people moved out of harm's way</div>
+      <div className="hero-label">people moved to safe ground</div>
       <div className="hero-sub">{Number.isFinite(Number(housed)) ? `${fmt(housed)} housed, all inside the city · ` : ''}<SourceChip source="computed:scoring/adopt.py" /></div>
     </div>
   )
@@ -261,6 +282,9 @@ export default function App() {
   const [fly, setFly] = useState(false)
   const [tourTick, setTourTick] = useState(0)
   const [earthTurn, setEarthTurn] = useState(0)
+  const [earthStage, setEarthStage] = useState(null)
+  const [hudOpen, setHudOpen] = useState(false)
+  const [sideOpen, setSideOpen] = useState(true) // the numbers panel on the right; × hides it, "Numbers" brings it back
   const [showMoves, setShowMoves] = useState(false)
   const [showFinds, setShowFinds] = useState(false)
   const [picked, setPicked] = useState(null)
@@ -325,6 +349,7 @@ export default function App() {
     playSfx('boom', 0.9)
     playSfx('siren', 0.55)
     setHazard(null)
+    setEarthStage(null)
     setEarthTurn((n) => n + 1)
   }
   const tour = () => {
@@ -384,7 +409,16 @@ export default function App() {
       </div>
     )
   }
-  if (!data) return <div className="boot"><h1>Valparaíso Utopia</h1><p>Loading the city…</p></div>
+  if (!data) {
+    return (
+      <div className="veil" data-testid="boot">
+        <h1>Valparaíso Utopia</h1>
+        <p className="veil-tag">Four AI mayors redesign the city to survive the Earth's worst case</p>
+        <p>Reading the city's layers…</p>
+        <div className="bar"><i /></div>
+      </div>
+    )
+  }
 
   const srcs = board?.sources ?? {}
   const chipSource = [srcs.today ? withTool(srcs.today) : TODAY_SRC, ...(utopia ? [srcs.after ?? ADOPT_SRC] : [])].join(' · ')
@@ -394,7 +428,7 @@ export default function App() {
   const home = picked?.kind === 'home' ? data.plan?.placed.find((p) => p.tile === picked.id) : null
 
   return (
-    <div className={`app ${earthTurn ? 'earth' : ''} ${storyRun ? 'storying' : ''} ${council ? 'council-open' : ''}`}>
+    <div className={`app ${earthTurn ? 'earth' : ''} ${storyRun ? 'storying' : ''} ${council ? 'council-open' : ''} ${hudOpen ? 'hud-open' : ''} ${showSplats && !splat ? 'splats-open' : ''} ${sideOpen ? '' : 'side-closed'}`}>
       <TwinMap
         data={data}
         hazard={earthTurn ? null : hazard}
@@ -403,6 +437,7 @@ export default function App() {
         phasePlan={phasePlan}
         earthTurn={earthTurn}
         onEarthTurnDone={() => setEarthTurn(0)}
+        onEarthStage={setEarthStage}
         onViewer={setViewer}
         photoreal={photoreal}
         showMoves={showMoves}
@@ -435,34 +470,38 @@ export default function App() {
         </div>
       </header>
 
-      <div className="chips">
-        {HAZARDS.map((h) => (
-          <Chip key={h} h={h} on={hazard === h && !earthTurn} board={board} utopia={utopia} source={chipSource} onClick={() => toggleHazard(h)} />
-        ))}
-        <button data-testid="moves" className={`chip ${showMoves ? 'on' : ''}`} style={{ '--c': '#4ade80' }} onClick={() => { sfx('toggle', !showMoves); setShowMoves((v) => !v) }}>
-          <span className="dot" /><span className="chip-name">Relocation routes</span>
-        </button>
-        {data.finds && (
-          <button data-testid="finds" data-source="computed:bonus/finds.py" className={`chip ${showFinds ? 'on' : ''}`} style={{ '--c': '#db2777' }} onClick={() => { sfx('toggle', !showFinds); setShowFinds((v) => !v) }}>
-            <span className="dot" /><span className="chip-name">Satellite model finds</span><span className="chip-delta">{fmt(data.finds.finds.length)}</span>
+      <div className="map-top">
+        <div className="chips">
+          {HAZARDS.map((h) => (
+            <Chip key={h} h={h} on={hazard === h && !earthTurn} board={board} utopia={utopia} source={chipSource} onClick={() => toggleHazard(h)} />
+          ))}
+          <button data-testid="moves" className={`chip ${showMoves ? 'on' : ''}`} style={{ '--c': '#4ade80' }} onClick={() => { sfx('toggle', !showMoves); setShowMoves((v) => !v) }}>
+            <span className="dot" /><span className="chip-name">Relocation routes</span>
           </button>
-        )}
+          {data.finds && (
+            <button data-testid="finds" data-source="computed:bonus/finds.py" className={`chip ${showFinds ? 'on' : ''}`} style={{ '--c': '#db2777' }} onClick={() => { sfx('toggle', !showFinds); setShowFinds((v) => !v) }}>
+              <span className="dot" /><span className="chip-name">Satellite model finds</span><span className="chip-delta">{fmt(data.finds.finds.length)}</span>
+            </button>
+          )}
+        </div>
+        <Legend dotResidents={data.people?.dot_residents} />
       </div>
 
-      <aside className="side">
+      {!sideOpen && <button className="side-toggle" data-testid="side-toggle" onClick={() => { sfx('click'); setSideOpen(true) }} aria-expanded="false" title="Show the numbers panel">{Icon.layers}Numbers</button>}
+      <aside className="side" aria-hidden={!sideOpen}>
+        <button className="side-close" data-testid="side-close" onClick={() => { sfx('click'); setSideOpen(false) }} aria-expanded="true" aria-label="Hide the numbers panel" title="Hide the numbers panel">×</button>
         {project && <ProjectCard project={project} onClose={() => setPicked(null)} />}
         {tile && <TileCard tile={tile} onClose={() => setPicked(null)} />}
         {home && <HomeCard home={home} tile={data.tileById[home.tile]} onClose={() => setPicked(null)} />}
         {find && <FindCard find={find} onClose={() => setPicked(null)} />}
         {utopia && !hazard && <Hero board={board} />}
-        <h2>{hazard ? HAZARD_LABELS[hazard] : '4 movable hazards'} · {!utopia ? 'today' : phase < lastPhase ? `today → phase ${phase} (${phasePlan?.years ?? ''})` : 'today → utopia'}</h2>
+        <h2>{hazard === QUAKE ? 'Earthquake · whole city' : hazard ? HAZARD_LABELS[hazard] : '4 movable hazards'} · {!utopia ? 'today' : phase < lastPhase ? `today → phase ${phase} (${phasePlan?.years ?? ''})` : 'today → utopia'}</h2>
         <Numbers board={board} hazard={hazard} utopia={utopia} />
         <WhyTable adoption={board} />
       </aside>
 
-      {hazard === 'liquefaction' && <div className="map-caption">{fmt(board?.today?.liquefaction ?? 0)} residents, {fmt(board?.today_built?.liquefaction ?? 0)} m² in liquefaction zones ({withTool(board?.sources?.today)})</div>}
-      {earthTurn ? <div className="earth-banner">EARTH'S TURN</div> : null}
-      <CameraHud viewer={viewer && !viewer.isDestroyed() ? viewer : null} boundary={data.boundary} fly={fly} />
+      {earthTurn ? <div className="earth-banner"><b>EARTH'S TURN</b>{earthStage && <span data-testid="earth-stage">{EARTH_STAGE_LABELS[earthStage] ?? earthStage} · worst case</span>}</div> : null}
+      <CameraHud viewer={viewer && !viewer.isDestroyed() ? viewer : null} boundary={data.boundary} fly={fly} open={hudOpen} onToggle={() => { sfx('click'); setHudOpen((v) => !v) }} />
       <FlyOverlay active={fly} />
       <BuildStory run={storyRun} data={data} spots={spots} viewer={viewer && !viewer.isDestroyed() ? viewer : null}
         onStep={(id) => { setStoryStep(id); if (id) sfx('click') }} onDone={() => { setStoryRun(false); if (spots.length) setShowSplats(true) }} />

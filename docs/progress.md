@@ -2,7 +2,7 @@
 
 ## Done
 - Twin on CesiumJS (upgraded); optional Photoreal (Google 3D tiles via Cesium ion).
-- Drone 3D: 12 Gaussian splats trained on Modal (splatfacto-big), cleaned and published by `splat/publish.py`, shown from `twin/public/splats/index.json` (PSNR per splat; places set by hand, tagged "assumption").
+- Drone 3D: Gaussian splats trained on Modal (6 kept in the twin and in Cesium ion) (splatfacto-big), cleaned and published by `splat/publish.py`, shown from `twin/public/splats/index.json` (PSNR per splat; places set by hand, tagged "assumption").
 - "How it's built" story (7 steps: ground, buildings, heights, hazards, 25 years, plan, drone).
 - Phase timeline: Today → phase 1–4 (council §7 pick each phase) → phase 5 = adopted plan (Utopia). Data: `layers/phases.json` from `scoring/export_phases.py`.
 - Council panel: the 4 mayors' candidates per phase, each with an animated 2D sandbox, numbers from `runs/final`, ★ on the §7 pick, "adopt" sets the 3D phase.

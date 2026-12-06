@@ -4,6 +4,35 @@
 
 Four AI mayors, each grounded in a large, well-known governance framework, redesign **Valparaíso, Chile** to survive every worst-case hazard in PangeAI's data. Every plan is scored on **real PangeAI numbers**: people and buildings left in harm's way. Over **5 phases (2026–2050)** the best moves are adopted into a shared city, each mayor hears what worked and adapts, and a deterministic solver places every move. The result is shown in a **3D twin** where you can press **"Earth's turn"**.
 
+## For judges / Geoffrey
+
+Every claim maps to a file and a receipt. Numbers are in the sections below; `data/check_receipts.py` traces each one to a call_id or a committed script step.
+
+| Criterion | What proves it | Where |
+|---|---|---|
+| **Hazard-proof** (30) | People and building footprint in the worst-case zone, today vs the adopted plan, for landslide, wildfire, river flood and coastal flood. Earthquake and heat are city-wide and reported, not gated. | Results below; `runs/final/adopted_scoreboard.json`, `runs/final/adoption.json`, `scoring/score.py`, `scoring/adopt.py`; receipts in `data/ledger/` and `data/raw/replies/` |
+| **Smart** (15) | LLM picks strategy only; a fixed-seed solver places whole tiles; code does every sum; every reply is recorded and replayed. Four mayors learn across 5 phases. | How it works below; `engine/cpsat.py`, `engine/locks.py`, `mayors/replies/`, `docs/PERSONAS.md`, `docs/LEARNING-LOOP.md` |
+| **Sustainable** (15) | Biomass, green land and clean power, with assumptions labelled. Biomass falls (31,716 t lost); we say so. | "Sustainable and power" in Results; `engine/metrics.py`, `data/derived/power_inputs.json`, `docs/DATA-LIMITS.md` |
+| **Flair** (40) | 3D twin: phase timeline, council panel, citizen dots, Earth's turn, "How it's built", drone 3D. Every number on screen carries its source. | "What you'll see in the twin" below; `twin/`, `demo/script.md` |
+| **Bonus** (+10) | U-Net on one Sentinel-2 image, trained on Modal GPUs, out-of-fold scores, precision-first finds in the hazard zones, 10 picks each checked with `read_sites`. | `bonus/README.md`, `bonus/metrics.json`, `bonus/finds.geojson`, `bonus/finds_top10.geojson`, `bonus/finds.py`; shown in the twin as "Satellite model finds" |
+| **Lock: everyone stays** | Residents after = residents today (264,210), held by construction. All 219,321 moved people are rehoused inside the city. | `scoring/score.py`, `engine/locks.py`, `runs/final/plan_city.geojson` (104 shapes, 264,210 residents) |
+| **Lock: worst case only** | Hazard maps are PangeAI's fixed worst case (1-in-500 river, 1-in-1000 coast + 2100 sea level, 475-year quake). Nothing is escalated or softened per phase. | `data/derived/flood.geojson`, check_city `533b3725f338e2f4`, `docs/DATA-LIMITS.md` |
+| **Lock: at least 100k people and 2 hazards** | 264,210 residents; landslide (140,661) and wildfire (193,447) each exceed 100k. | The city table below; check_city `533b3725f338e2f4` |
+
+## What you'll see in the twin
+
+Run it: `cd twin && npm install && npm run dev`. It works with no key (keyless imagery, no terrain). Keys are optional, see `twin/README.md`.
+
+- **Phase timeline.** Today, then 2030, 2035, 2040, 2045, 2050. Click a stop or press play. Phases 1 to 4 show the council's pick for that phase; the last stop shows the adopted plan. Data: `twin/public/layers/phases.json`, built by `scoring/export_phases.py`.
+- **Council panel.** The four AI mayors' plans for the chosen phase. Each has a small animated 2D hazard sandbox, a star on the plan that won, and an "adopt" button that sets the 3D city to that phase.
+- **Citizen dots.** One dot is about 50 residents. It is a picture, not a count: the people numbers on screen come from the scoreboards. Dots move from vacated tiles to new homes as the phases advance, and pulse red while still inside a shown hazard.
+- **Earth's turn.** Every worst case plays over the real zones in 3D: coastal flood, river flood, landslide, wildfire, then heat and earthquake over the whole city. The sidebar shows today against the adopted plan.
+- **Hazard chips, relocation routes, projects.** One hazard at a time; click any project for its sourced numbers. Design assumptions are tagged `assumption`.
+- **How it's built.** A short story that stacks the twin layer by layer (ground, buildings, heights, hazards, 25 years, plan, drone), each step with its source.
+- **Drone 3D.** Six Gaussian splats of Valparaíso trained on Modal from a 4K drone video (`splat/train_modal.py`, `splat/publish.py`), shown inside the twin from `twin/public/splats/index.json`, and uploaded as six Cesium ion assets (IDs in `docs/progress.md`). Their map positions are placed by hand and tagged `assumption`; the splats show real streets, not plan changes.
+- **Photoreal (optional).** Google Photorealistic 3D Tiles through Cesium ion. It needs a key; without one the button is hidden.
+- **Satellite model finds.** The bonus model's finds drawn in the hazard zones.
+
 **The final plan** is chosen by the judges' own rubric (`scoring/adopt.py`): a plan must have fewer people and fewer buildings in harm's way than today in each of landslide, wildfire, river flood and coastal flood (heat and earthquake shaking cover the whole city and are not gated); then the plan that wins the most cells (4 hazards x people, buildings) is adopted, and ties go to the least biomass lost. The adoption table below shows how many of the 8 cells each candidate won. The council's own "hybrid" history (the per-phase winners that built phases 1 to 4) is kept unchanged under `runs/final/p*_hybrid_*`.
 
 **Every number below comes from a PangeAI call (call_id in `data/ledger/` and `data/raw/replies/`) or a committed script step on one. No synthetic data.**
@@ -135,6 +164,8 @@ python3 twin/scripts/build_layers.py && cd twin && npm install && npm run dev
 | `mayors/` | persona prompts, strategy parser, infrastructure menu, recorded replies |
 | `runs/final*` | the frozen council runs (plans, scoreboards, events, bulletins, playbook), plus `adopted_*.json`, `adoption.json` and `plan_city.geojson` |
 | `twin/` | the CesiumJS 3D twin |
+| `bonus/` | the bonus U-Net model, its finds and metrics |
+| `splat/` | drone Gaussian-splat training (Modal) and publishing |
 | `demo/` | demo script and film capture script (film not yet recorded) |
 | `docs/` | PLAN, PERSONAS, LEARNING-LOOP, UTOPIA, DATA-LIMITS, TWIN-DATA |
 
@@ -150,10 +181,10 @@ Every PangeAI call is logged with tool, full arguments, call_id and data version
 | Data | `data/derived/` (tiles, flood zones, buildings, power inputs), raw replies in `data/raw/replies/` |
 | City boundary | `data/boundary/valparaiso_mainland.geojson` (source polygon; the headline numbers use its simplified copy, 1.6 km² symmetric difference, see the file's note); PangeAI refs `b608a41a0eabef52` (save_shapes call `2440026fe10d2f34`, in `data/ledger/calls_valparaiso_utopia.jsonl`) and `ba7f5325a0e5a217` (call `33d1a4d60c565feb`, in `data/ledger/calls.jsonl`) |
 | Tool-call log | `data/ledger/*.jsonl` and `data/raw/replies/` |
-| Twin | `cd twin && npm install && npm run dev` (runs without a key on keyless imagery, with no terrain; an ArcGIS key adds terrain and Esri imagery) |
+| Twin | `cd twin && npm install && npm run dev` (runs without a key on keyless imagery, with no terrain; an ArcGIS key adds terrain and Esri imagery; a Cesium ion token adds Photoreal) |
 | Film (1 min) | to be added |
 | Plan shapes | `runs/final/plan_city.geojson` (whole city: `residents`, `built_m2` = footprint, `floors`); save_shapes ref: pending upload |
-| Team | MomenTUM (placeholder: Ali to confirm the team and organisation name) |
+| Team | MomenTUM: Shehryar Hassan and Ali (Muhammadali) per `docs/PLAN.md` and git history. TODO Ali: confirm full names and the organisation name. |
 
 ## Honest limits
 

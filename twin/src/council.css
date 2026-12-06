@@ -59,6 +59,7 @@
 .cn-stat dd { margin: 0; font-size: 12px; }
 .cn-worst { margin: 0; color: var(--_muted); font-size: 10px; cursor: help; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+@media (max-width: 1340px) { .cn-legend { display: none; } } /* keeps the header on one line, so the panel stays under the timeline */
 @media (max-width: 900px) {
   /* the app's .side becomes a bottom sheet at 45% height: sit above it */
   .council { left: 8px; right: 8px; bottom: calc(45% + 8px); }
@@ -66,3 +67,4 @@
   .cn-legend { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .cn-adopt { transition: none; } }
+.cn-honest { margin: 0 0 8px; color: var(--_muted); font-size: 10px; line-height: 1.4; }
