@@ -25,7 +25,8 @@ How the work on [docs/PLAN.md](docs/PLAN.md) is split between the two machines. 
 | `bonus/` | A | satellite model, finds, chips |
 | `engine/` | S | state brief, solver, bulletin, event log writer, lock checks |
 | `twin/` | S | CesiumJS twin and dashboard |
-| `README.md`, `docs/DATA-LIMITS.md`, `demo/` | S | write-up, demo script, film |
+| `README.md`, `docs/DATA-LIMITS.md` | S | write-up, data limits |
+| `demo/` | A | demo script, film (moved from S, 2026-12-05) |
 | `docs/PLAN.md`, `docs/PERSONAS.md`, `docs/LEARNING-LOOP.md`, this file | both | change only by PR |
 
 ## Work items
@@ -39,7 +40,7 @@ How the work on [docs/PLAN.md](docs/PLAN.md) is split between the two machines. 
 | A3 | Mayor persona prompts (4) from PERSONAS.md | `docs/PERSONAS.md`, state brief | `mayors/prompts/<mayor>.md` | Sat 21:00 |
 | A4 | Mayor loop, phase 1 end to end, with record-replay | E1 state brief, E2 solver, A3 | `mayors/replies/<run>/<phase>_<mayor>.json`, `runs/<run>/events.jsonl` | **Sat 23:00** |
 | A5 | Full runs: 5 phases × 4 mayors × 3 seeds, hybrid, playbook | A4, E2–E4 | `runs/final/` (events, scoreboard, `playbook.json`) | **frozen Sun 06:00** |
-| A6 | Bonus model (+10) | Sentinel-2 2026 scene ca12e518afce72c5, a ~2020 scene, Overture 7524f3d5d05c0fcc, grid 098cd9df0c2cdf13 | `bonus/finds.geojson`, `bonus/metrics.json`, `bonus/chips/*.png`, `bonus/README.md` | Sun 06:00 |
+| A6 | Bonus model (+10), **on hold until A4–A9, D2, D3 are built** | Sentinel-2 2026 scene ca12e518afce72c5, a ~2020 scene, Overture 7524f3d5d05c0fcc, grid 098cd9df0c2cdf13 | `bonus/finds.geojson`, `bonus/metrics.json`, `bonus/chips/*.png`, `bonus/README.md` | Sun 06:00 |
 | A7 | Building heights retry (building_height_100m) | export_grid | `data/derived/heights.json` (footprint id → m), or a "design heights, labelled" note | Sun 03:00 |
 | A8 | State-brief data: exposure per neighbourhood, safe land, slope, land cover, solar/wind, roads, grid | ledger exports | `data/derived/brief_inputs.json` | Sat 21:00 |
 | A9 | Receipts check: every number in README, twin and film traces to the ledger | all outputs | `data/derived/receipts_check.md` (pass/fail) | Sun 11:30 |
@@ -55,8 +56,8 @@ How the work on [docs/PLAN.md](docs/PLAN.md) is split between the two machines. 
 | T1 | CesiumJS twin on real data (replace the synthetic data) | `data/`, `runs/final/`, `bonus/finds.geojson` | `twin/` static build + public link | first view Sun 02:00, final Sun 09:00 |
 | T2 | Dashboard: timeline, mayor rail, frontier, learning curve, Chronicler, ethics tab, receipts drawer | `scoreboard.json`, `events.jsonl` | `twin/src/` | Sun 09:00 |
 | D1 | README + data limits | everything | `README.md`, `docs/DATA-LIMITS.md` | Sun 11:30 |
-| D2 | 3-minute demo script + two rehearsals | twin | `demo/script.md` | Sun 11:00 |
-| D3 | One-minute film | twin | `demo/film.mp4` (zipped) | Sun 10:00 |
+| D2 (owner A) | 3-minute demo script + two rehearsals | twin | `demo/script.md` | Sun 11:00 |
+| D3 (owner A) | One-minute film | twin | `demo/film.mp4` (zipped) | Sun 10:00 |
 
 ## Interfaces (file formats)
 
