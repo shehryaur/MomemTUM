@@ -60,9 +60,22 @@ The adopted plan for the Utopia view: `vacated` (tile ids emptied), `placed`
 `scoring/export_plan.py`, height = floors x `storey_m`, an assumption shown as such), and `flows`
 (`{from, to, people}`). Moves are drawn only when the Moves chip is on.
 
+### `sim.json`
+A replay document: `build_layers.py::build_sim` copies `meta`, `today`, `worlds`, `winner_by_step` and
+`tiles_ref` from the recorded `runs/sim/run.json`. `meta` carries `start_year`, `step_years`,
+`max_steps`, `replay_note`, the step budgets (`people_per_step` is an assumption; `land_ha_per_step`
+is computed from free safe land / terms) and `step_sources` (why a step is one four-year term).
+`worlds.<world>[i]` is step `i + 1` for the four sandboxes and the hybrid: `scoreboard.after` (people
+per hazard), `after_built`, `vacated`, `built` (`{tile, residents}`), `decisions`
+(`{tile, to, people}`), and for the hybrid `picked_from` / `pick_reason`. `winner_by_step[k]` names
+the leading world at step `k` with the rubric's `gate`, `cells_won` and `rule`. The app only reads
+this file; Run replays it (no live model calls), and the 3D view follows the leading world's step.
+
 Existing files (`tiles.json`, `buildings.json`, `flood.json`, `boundary.json`, `people.json`,
 `finds.json`, `runs.json`, `meta.json`) keep their shape. `runs.json` gains nothing; the twin's main view
-is the adopted plan.
+is the adopted plan. `people.json` is the dot layer: 5,276 dots, `dots ≈ 50 people each`; the receipted
+city population is 264,210 (check_city `533b3725f338e2f4`), while the per-tile residents as shipped
+sum to 264,208; the 264,210 total is the one to quote.
 
 ## Pick payload (TwinMap -> App)
 `onPick({kind: "project", id})`, `onPick({kind: "tile", id})`, `onPick({kind: "home", id: tile})` or

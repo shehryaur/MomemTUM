@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import * as Cesium from 'cesium'
 import 'cesium/Build/Cesium/Widgets/widgets.css'
 import { HAZARD_COLORS } from './theme'
@@ -18,7 +18,7 @@ const flowFrom = (f) => (Array.isArray(f) ? f[0] : f.from)
 // Hazard shown: tour / Earth's turn / __twin.hazard override, else the `hazard` prop,
 // else none. One hazard at a time; 'all' = every movable worst case at once.
 export default function TwinMap({
-  data, hazard, view, projects, earthTurn, onPick, onEarthTurnDone,
+  data, hazard, allWorst = false, view, projects, earthTurn, onPick, onEarthTurnDone,
   tourTick, fly = false, showFinds, showMoves = false,
 }) {
   const container = useRef(null)
@@ -29,16 +29,19 @@ export default function TwinMap({
   const [override, setOverride] = useState(undefined)
   const [picked, setPicked] = useState(null)
 
-  const fallback = hazard ?? null
+  const fallback = allWorst ? 'all' : hazard ?? null
   const shown = override !== undefined ? override : fallback
   const shownList = shown === 'all' ? MOVABLE : shown ? [shown] : []
   const shownKey = shownList.join(',')
   const list = projects ?? []
   const projKey = list.length ? `${list.length}:${list[0].id}:${list[list.length - 1].id}` : ''
 
-  // Plan view (Utopia) vs today, from the adopted plan (layers/plan.json).
+  // Plan view (Utopia or a simulation step) vs today. A step carries vacated/placed/flows;
+  // the Utopia view from runs.json has no home geometry, so its placed list comes from plan.json.
   const utopia = !!view
-  const plan = data.plan ?? null
+  const plan = useMemo(() => (view
+    ? { vacated: view.vacated ?? [], placed: view.placed ?? data.plan?.placed ?? [], flows: view.flows ?? [] }
+    : data.plan ?? null), [view, data.plan])
   const vacated = utopia ? plan?.vacated ?? [] : []
   const placed = utopia ? plan?.placed ?? [] : []
   const flows = utopia ? plan?.flows ?? [] : []
@@ -164,6 +167,7 @@ export default function TwinMap({
         }
       },
       tour: () => s.tour?.() ?? Promise.resolve(),
+      planCounts: () => ({ vacated: s.vacCount ?? 0, placed: s.placedCount ?? 0 }),
       hazard: (name) => setOverride(name ?? null),
       picked: () => s.picked,
     }
@@ -216,7 +220,7 @@ export default function TwinMap({
     setOverride(undefined)
     const viewer = st.current.viewer
     if (viewer && (hazard === 'flood_coast' || hazard === 'flood_river')) flyToPoints(viewer, zonePoints(hazard, data), { duration: 2.5 })
-  }, [hazard, data])
+  }, [hazard, allWorst, data])
 
   // Projects: pins and diamonds by type, native forest as a green tile tint.
   useEffect(() => {
@@ -279,6 +283,7 @@ export default function TwinMap({
   // Plan view: buildings on vacated tiles are gone (their tiles show as native forest).
   useEffect(() => {
     const s = st.current
+    s.vacCount = vacated.length
     if (!ready || !s.bld) return
     if (vacKey && s.vacKey !== vacKey) {
       // destination tiles (safe ground, where new homes go) can sit inside a vacated source tile: keep those
@@ -299,6 +304,7 @@ export default function TwinMap({
   useEffect(() => {
     const s = st.current
     const scene = s.viewer?.scene
+    s.placedCount = placed.length
     if (!ready || !scene) return
     let cancelled = false
     const tiles = placed.map((p) => data.tileById[p.tile]).filter(Boolean)

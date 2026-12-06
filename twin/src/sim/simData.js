@@ -7,7 +7,7 @@ export const HAZARDS = ['landslide', 'wildfire', 'flood_river', 'flood_coast']
 export const HAZARD_SHORT = { landslide: 'Slide', wildfire: 'Fire', flood_river: 'River', flood_coast: 'Coast' }
 
 export const WORLD_LABEL = {
-  engineer: 'Engineer', gardener: 'Gardener', neighbour: 'Neighbour', planner: 'Planner', hybrid: 'Hybrid',
+  engineer: 'Engineer', gardener: 'Gardener', neighbour: 'Neighbour', planner: 'Planner', hybrid: 'Hybrid (§7 council)',
 }
 export const WORLD_ICON = {
   engineer: '🛠', gardener: '🌿', neighbour: '🤝', planner: '🏙', hybrid: '⚖',
@@ -63,17 +63,41 @@ export function srcPath(sim, world, step, field) {
   return `${sourceFile(sim)} · worlds.${world}[${step - 1}].${field}`
 }
 
+// Geometry for a built tile the exported plan does not cover (destination tiles): the median of
+// the plan's own placed homes, computed from plan.json, never hard-coded.
+function medianHome(data) {
+  const known = (data?.plan?.placed ?? []).filter((p) => p.footprint_m2 > 0 && p.residents > 0 && p.height_m > 0)
+  if (!known.length) return null
+  const median = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]
+  return {
+    perResident: median(known.map((p) => p.footprint_m2 / p.residents)),
+    floors: median(known.map((p) => p.floors)),
+    storey: median(known.map((p) => p.storey_m)),
+  }
+}
+
 // The 3D winner view: the step's vacated/built tiles, with home geometry looked up
 // from the exported adopted plan (layers/plan.json) where that tile has a footprint.
 export function planFromStep(step, data) {
   if (!step) return null
   const known = new Map((data?.plan?.placed ?? []).map((p) => [p.tile, p]))
+  const fb = medianHome(data)
   const placed = (step.built ?? [])
+    .filter((b) => data?.tileById?.[b.tile])
     .map((b) => {
       const g = known.get(b.tile)
-      return g ? { ...g, residents: b.residents ?? g.residents } : null
+      if (g) return { ...g, residents: b.residents ?? g.residents }
+      if (!fb || !(b.residents > 0)) return { tile: b.tile, residents: b.residents ?? 0 }
+      return {
+        tile: b.tile,
+        residents: b.residents,
+        floors: fb.floors,
+        footprint_m2: b.residents * fb.perResident,
+        storey_m: fb.storey,
+        height_m: fb.floors * fb.storey,
+        source: 'assumption: median of plan.json placed homes',
+      }
     })
-    .filter(Boolean)
   const flows = (step.decisions ?? [])
     .filter((d) => d.people > 0 && d.tile && d.to && data?.tileById?.[d.tile] && data?.tileById?.[d.to])
     .map((d) => ({ from: d.tile, to: d.to, people: d.people }))
