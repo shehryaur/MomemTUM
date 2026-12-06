@@ -1,0 +1,43 @@
+.splat-strip {
+  position: absolute; z-index: 12; left: 16px; right: 656px; /* stops left of the camera HUD */ bottom: 144px; /* clears the timeline (bottom 64px, ~65px tall) */
+  padding: 12px; border: 1px solid var(--line); border-radius: 14px;
+  background: var(--panel); backdrop-filter: blur(10px);
+  animation: splat-rise 260ms var(--ease-out);
+}
+.splat-strip-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+.splat-strip-head b { font-size: 14px; }
+.splat-strip-head span { font-size: 12px; color: var(--muted); }
+.splat-x { margin-left: auto; width: 28px; height: 28px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 18px; }
+.splat-x:hover { background: rgba(255, 255, 255, 0.08); color: var(--text); }
+.splat-cards { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+.splat-card {
+  flex: none; width: 168px; padding: 0; border: 1px solid var(--line-strong); border-radius: 10px; overflow: hidden;
+  background: #0b1118; text-align: left; transition: transform 160ms var(--ease-out), border-color 160ms var(--ease-out);
+}
+.splat-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+.splat-card img { display: block; width: 100%; height: 94px; object-fit: cover; background: #111a24; }
+.splat-card span { display: block; padding: 7px 9px; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.splat-view { position: absolute; inset: 0; z-index: 40; background: var(--bg); opacity: 0; transition: opacity 420ms var(--ease-out); }
+.splat-view.in { opacity: 1; }
+.splat-view iframe { position: absolute; inset: 0 0 60px 0; width: 100%; height: calc(100% - 60px); border: 0; }
+.splat-bar {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 60px; display: flex; align-items: center; gap: 16px; padding: 0 18px;
+  border-top: 1px solid var(--line); background: rgba(10, 14, 19, 0.94);
+}
+.splat-bar div { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+.splat-bar b { font-size: 15px; white-space: nowrap; }
+.splat-bar div span { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.splat-help { margin-left: auto; font-size: 12px; color: var(--muted); }
+@keyframes splat-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (max-width: 960px) { .splat-strip { right: 16px; } .splat-help { display: none; } }
+@media (prefers-reduced-motion: reduce) { .splat-strip { animation: none; } .splat-view { transition: none; } }
+
+.splat-thumb-missing { display: grid; place-items: center; width: 100%; height: 94px; background: linear-gradient(135deg, #111a24, #1a2633); color: var(--muted); font-size: 22px; font-weight: 700; letter-spacing: 0.08em; }
+.splat-missing { position: absolute; inset: 0 0 60px 0; display: grid; place-content: center; gap: 8px; padding: 24px; text-align: center; color: var(--muted); }
+.splat-missing b { color: var(--text); font-size: 18px; }
+.splat-missing p { margin: 0; max-width: 420px; font-size: 13px; line-height: 1.5; }
+.app.council-open .splat-strip { bottom: 494px; }
+/* city mode: the splat stands in the 3D twin, so the view is see-through except its bar */
+.splat-view.city { background: transparent; pointer-events: none; }
+.splat-view.city .splat-bar { pointer-events: auto; }
