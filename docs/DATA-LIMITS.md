@@ -31,7 +31,7 @@ The brief: *"Say where your plan hits these limits; it counts toward proof."* Th
 ## Counting choices
 
 - **Grid vs check_city.** Tile sums differ from check_city by at most 1 resident per hazard (e.g. 140,660 vs 140,661 landslide); scores start from the check_city receipt.
-- **Mainland boundary.** OSM relation 110808 with islands dropped. The mainland figures are slightly above the full-commune ones for landslide (140,661 vs 140,655) and coast (316 vs 294), because the two boundary sources differ by a few cells.
+- **Mainland boundary.** OSM relation 110808 with islands dropped. It is not a strict subset of the full-commune polygon (the two boundary sources differ by a few cells at the edges), so only the mainland check_city `533b3725f338e2f4` figures are used.
 - **Destination residents** (13,808 people already living on safe tiles) are counted once, inside the source tiles; the twin draws people from source tiles only.
 - **New homes' footprint** = residents × 47.17 m² (check_city city-wide built area ÷ residents); floors are a separate property.
 - **Whole tiles only.** A tile is vacated entirely or not at all; fractional residents are rounded per tile in both the solver and the scorer.

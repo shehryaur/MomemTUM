@@ -22,14 +22,15 @@ async function baseLayers(viewer) {
   layers.removeAll()
   if (ARCGIS_KEY) {
     Cesium.ArcGisMapService.defaultAccessToken = ARCGIS_KEY
-    layers.addImageryProvider(
-      await Cesium.ArcGisMapServerImageryProvider.fromBasemapType(Cesium.ArcGisBaseMapType.SATELLITE),
-    )
+    const imagery = await Cesium.ArcGisMapServerImageryProvider.fromBasemapType(Cesium.ArcGisBaseMapType.SATELLITE)
+    if (viewer.isDestroyed()) return
+    layers.addImageryProvider(imagery)
     try {
-      viewer.terrainProvider = await Cesium.ArcGISTiledElevationTerrainProvider.fromUrl(
+      const terrain = await Cesium.ArcGISTiledElevationTerrainProvider.fromUrl(
         'https://elevation3d.arcgis.com/arcgis/rest/services/WorldElevation3D/Terrain3D/ImageServer',
         { token: ARCGIS_KEY },
       )
+      if (!viewer.isDestroyed()) viewer.terrainProvider = terrain
     } catch (e) {
       console.warn('Terrain unavailable, using the ellipsoid', e)
     }
@@ -74,7 +75,7 @@ function addBuildings(scene, b) {
   return collection
 }
 
-export default function TwinMap({ data, activeHazards, view, showBuildings, earthTurn, onPick }) {
+export default function TwinMap({ data, activeHazards, view, showBuildings, earthTurn, onPick, homeTick, fireKey }) {
   const container = useRef(null)
   const viewerRef = useRef(null)
   const refs = useRef({})
@@ -94,13 +95,15 @@ export default function TwinMap({ data, activeHazards, view, showBuildings, eart
     scene.skyAtmosphere.show = true
     scene.fog.enabled = true
     viewer.clock.currentTime = Cesium.JulianDate.fromIso8601('2026-12-05T19:30:00Z')
+    viewer.clock.shouldAnimate = true // particles and the water material update with the clock
+    viewer.clock.multiplier = 1
     baseLayers(viewer).catch((e) => console.error('Base layers failed', e))
     viewer.camera.setView(HOME)
 
     refs.current.buildings = addBuildings(scene, data.buildings)
     Cesium.GeoJsonDataSource.load(data.boundary, {
       stroke: Cesium.Color.fromCssColorString('#f8fafc'), fill: Cesium.Color.TRANSPARENT, strokeWidth: 2, clampToGround: true,
-    }).then((s) => viewer.dataSources.add(s))
+    }).then((s) => { if (!viewer.isDestroyed()) viewer.dataSources.add(s) })
 
     refs.current.zones = new Cesium.CustomDataSource('zones')
     refs.current.flood = new Cesium.CustomDataSource('flood')
@@ -110,15 +113,30 @@ export default function TwinMap({ data, activeHazards, view, showBuildings, eart
     viewer.dataSources.add(refs.current.arcs)
     refs.current.points = scene.primitives.add(new Cesium.PointPrimitiveCollection())
 
-    for (const p of data.flood.polygons) {
-      refs.current.flood.entities.add({
-        polygon: {
-          hierarchy: Cesium.Cartesian3.fromDegreesArray(p.ring.flat()),
-          material: Cesium.Color.fromCssColorString(HAZARD_COLORS[p.hazard] ?? '#3b82f6').withAlpha(0.55),
-          classificationType: Cesium.ClassificationType.TERRAIN,
-        },
-      })
-    }
+    // Worst-case flood extents as an animated water surface draped on the ground
+    // (extent from PangeAI; surface_m is kept in the layer for the click card).
+    const water = new Cesium.GroundPrimitive({
+      geometryInstances: data.flood.polygons.map((p) => new Cesium.GeometryInstance({
+        geometry: new Cesium.PolygonGeometry({
+          polygonHierarchy: new Cesium.PolygonHierarchy(Cesium.Cartesian3.fromDegreesArray(p.ring.flat())),
+        }),
+      })),
+      appearance: new Cesium.EllipsoidSurfaceAppearance({
+        aboveGround: false,
+        material: new Cesium.Material({
+          fabric: {
+            type: 'Water',
+            uniforms: {
+              baseWaterColor: Cesium.Color.fromCssColorString('#2b8be0').withAlpha(0.95),
+              normalMap: Cesium.buildModuleUrl('Assets/Textures/waterNormals.jpg'),
+              frequency: 1200.0, animationSpeed: 0.02, amplitude: 4.0, specularIntensity: 0.6,
+            },
+          },
+        }),
+      }),
+      classificationType: Cesium.ClassificationType.TERRAIN,
+    })
+    refs.current.water = scene.primitives.add(water)
 
     const handler = new Cesium.ScreenSpaceEventHandler(scene.canvas)
     handler.setInputAction((click) => {
@@ -160,7 +178,16 @@ export default function TwinMap({ data, activeHazards, view, showBuildings, eart
         properties: { tile: t },
       })
     }
-    refs.current.flood.show = activeHazards.has('flood_river') || activeHazards.has('flood_coast')
+    const floodOn = activeHazards.has('flood_river') || activeHazards.has('flood_coast')
+    if (refs.current.water) refs.current.water.show = floodOn
+    // flood extents are small in Valparaíso (102 + 316 people): fly to them the first time they're switched on
+    const viewer = viewerRef.current
+    if (floodOn && !refs.current.flewToFlood && viewer && !earthTurn) {
+      refs.current.flewToFlood = true
+      const xs = data.flood.polygons.flatMap((p) => p.ring.map((c) => c[0]))
+      const ys = data.flood.polygons.flatMap((p) => p.ring.map((c) => c[1]))
+      viewer.camera.flyTo({ destination: Cesium.Rectangle.fromDegrees(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)), duration: 2.5 })
+    }
   }, [data, activeHazards, earthTurn])
 
   // People dots (source tiles only) and move arcs for the selected plan.
@@ -185,6 +212,7 @@ export default function TwinMap({ data, activeHazards, view, showBuildings, eart
         color: danger ? DANGER : SAFE,
         outlineColor: Cesium.Color.BLACK.withAlpha(0.4),
         outlineWidth: 1,
+        disableDepthTestDistance: Number.POSITIVE_INFINITY, // dots sit at 30 m; never hide them under hills
       })
     }
     // Arrivals: dots at destination tiles, one per ~dot_residents moved, plus arcs from origin.
@@ -199,6 +227,7 @@ export default function TwinMap({ data, activeHazards, view, showBuildings, eart
         points.add({
           position: Cesium.Cartesian3.fromDegrees(b[0] + (j - 0.5) * 0.004, b[1] + (((i * 0.3819) % 1) - 0.5) * 0.004, 30),
           pixelSize: 4, color: MOVED,
+          disableDepthTestDistance: Number.POSITIVE_INFINITY,
         })
       }
       const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
@@ -213,16 +242,104 @@ export default function TwinMap({ data, activeHazards, view, showBuildings, eart
     }
   }, [data, view, activeHazards, earthTurn])
 
+  // Fire, keyed on the sequence (fireKey from App), not on object identity, so re-renders can't tear it down.
+  // 1) glowing, pulsing patches clamped to the ground (follow terrain automatically: always visible)
+  // 2) particle plumes added after the camera arrives, at the loaded terrain height + 20 m
+  useEffect(() => {
+    const viewer = viewerRef.current
+    if (!viewer) return
+    const scene = viewer.scene
+    const clear = () => {
+      for (const ps of refs.current.fires ?? []) if (!scene.isDestroyed()) scene.primitives.remove(ps)
+      refs.current.fires = []
+      if (refs.current.fireSrc) refs.current.fireSrc.entities.removeAll()
+    }
+    clear()
+    if (!fireKey) return clear
+    if (!refs.current.fireSrc) {
+      refs.current.fireSrc = new Cesium.CustomDataSource('fire')
+      viewer.dataSources.add(refs.current.fireSrc)
+    }
+    const vacated = new Set(view?.vacated ?? [])
+    const burning = data.tiles
+      .filter((t) => t.kind === 'source' && !vacated.has(t.id) && (t.in_zone?.wildfire?.residents ?? 0) > 0)
+      .sort((a, b) => (b.in_zone.wildfire.residents ?? 0) - (a.in_zone.wildfire.residents ?? 0))
+      .slice(0, 40)
+    const t0 = performance.now()
+    for (const t of burning) {
+      const r = 120 + Math.min(260, (t.in_zone.wildfire.residents ?? 0) / 15)
+      refs.current.fireSrc.entities.add({
+        position: Cesium.Cartesian3.fromDegrees(t.centroid[0], t.centroid[1]),
+        ellipse: {
+          semiMajorAxis: r, semiMinorAxis: r,
+          heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
+          material: new Cesium.ColorMaterialProperty(new Cesium.CallbackProperty(() => {
+            const k = 0.55 + 0.35 * Math.sin((performance.now() - t0) / 180 + t.centroid[0] * 1000)
+            return Cesium.Color.fromCssColorString('#ff5a1f').withAlpha(k)
+          }, false)),
+        },
+      })
+    }
+    console.count('fire patches added')
+    if (!burning[0]) return clear
+    let cancelled = false
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 32
+    const g = canvas.getContext('2d')
+    const grad = g.createRadialGradient(16, 16, 0, 16, 16, 16)
+    grad.addColorStop(0, 'rgba(255,240,180,1)')
+    grad.addColorStop(0.4, 'rgba(255,120,30,0.85)')
+    grad.addColorStop(1, 'rgba(120,20,0,0)')
+    g.fillStyle = grad
+    g.fillRect(0, 0, 32, 32)
+    const addPlumes = () => {
+      if (cancelled || viewer.isDestroyed()) return
+      for (const t of burning) {
+        const ground = scene.globe.getHeight(Cesium.Cartographic.fromDegrees(t.centroid[0], t.centroid[1])) ?? 0
+        const pos = Cesium.Cartesian3.fromDegrees(t.centroid[0], t.centroid[1], ground + 20)
+        refs.current.fires.push(scene.primitives.add(new Cesium.ParticleSystem({
+          image: canvas,
+          startColor: Cesium.Color.ORANGE.withAlpha(0.95),
+          endColor: Cesium.Color.DARKGRAY.withAlpha(0.0),
+          startScale: 2.0, endScale: 8.0, sizeInMeters: true,
+          minimumParticleLife: 1.5, maximumParticleLife: 3.5,
+          minimumSpeed: 25.0, maximumSpeed: 60.0,
+          imageSize: new Cesium.Cartesian2(120, 120),
+          emissionRate: 40.0,
+          emitter: new Cesium.ConeEmitter(Cesium.Math.toRadians(25.0)),
+          modelMatrix: Cesium.Transforms.eastNorthUpToFixedFrame(pos),
+          lifetime: 60.0, loop: true,
+        })))
+      }
+      console.count('fire plumes added')
+    }
+    const [lon, lat] = burning[0].centroid
+    viewer.camera.flyTo({
+      destination: Cesium.Cartesian3.fromDegrees(lon - 0.004, lat - 0.016, 1500),
+      orientation: { heading: Cesium.Math.toRadians(10), pitch: Cesium.Math.toRadians(-28), roll: 0 },
+      duration: 2.0,
+      complete: () => setTimeout(addPlumes, 600), // terrain under the view is loaded by now
+    })
+    return () => { cancelled = true; clear() }
+  }, [fireKey]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Home: back to the city view.
+  useEffect(() => {
+    const viewer = viewerRef.current
+    if (viewer && homeTick) viewer.camera.flyTo({ ...HOME, duration: 1.5 })
+  }, [homeTick])
+
   // Earth's turn: a short camera shake for the quake.
   useEffect(() => {
     const viewer = viewerRef.current
     if (!viewer || !earthTurn) return
     let n = 0
     const id = setInterval(() => {
-      const d = (n % 2 ? 1 : -1) * 0.0015
-      viewer.camera.twistRight(d)
-      if (++n > 24) clearInterval(id)
-    }, 40)
+      const d = (n % 2 ? 1 : -1) * (40 - n)
+      viewer.camera.moveRight(d)
+      viewer.camera.moveUp(d * 0.4)
+      if (++n > 36) clearInterval(id)
+    }, 45)
     return () => clearInterval(id)
   }, [earthTurn])
 

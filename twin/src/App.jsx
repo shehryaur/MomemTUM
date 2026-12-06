@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { loadTwinData, todayFrom } from './data'
 import TwinMap from './TwinMap'
 import { HAZARD_COLORS, HAZARD_LABELS, fmt } from './theme'
@@ -51,6 +51,17 @@ function Curve({ runData, phases, today, current }) {
   )
 }
 
+function powerScoreboard(runData, phases, phase, view) {
+  const has = (sb) => sb && sb.clean_share_total !== undefined
+  const cur = (runData?.[phase]?.hybrid ?? view)?.scoreboard
+  if (has(cur)) return cur
+  for (const k of [...phases].reverse()) {
+    const sb = runData?.[k]?.hybrid?.scoreboard
+    if (has(sb)) return { ...sb, _phase: k }
+  }
+  return cur
+}
+
 const LENS_LABEL = { utilitarian: 'Utilitarian · most people protected', rawls: 'Rawls · best for the worst-off', sufficiency: 'Sufficiency · fewest left unprotected' }
 
 function EthicsPanel({ ethics }) {
@@ -95,11 +106,92 @@ function PowerPanel({ sb }) {
   ]
   return (
     <>
-      <h3>Power, sized for the hottest year</h3>
+      <h3>Power, sized for the hottest year{sb._phase ? ` · phase ${sb._phase}` : ''}</h3>
       {rows.map(([k, val]) => (
         <div key={k} className="card"><div className="card-head"><span>{k}</span><b>{val}</b></div></div>
       ))}
       <p className="card-foot">From data/derived/power_inputs.json: per-capita use, cooling degree-days (read_sites fb3dff302f27c355), cited densities.</p>
+    </>
+  )
+}
+
+const SCENES = [
+  { id: 'qf', label: 'Quake → fire', steps: [
+    { hazards: [], text: 'the ground shakes across the whole city; retrofits and looped water keep hydrants working' },
+    { hazards: ['wildfire'], text: 'fires break out at the wildland edge; defensible space and native fire belts hold the line' },
+  ] },
+  { id: 'fl', label: 'Fire → landslide', steps: [
+    { hazards: ['wildfire'], text: 'a fire strips the hillsides' },
+    { hazards: ['wildfire', 'landslide'], text: 'the next rain brings burned slopes down; vacated cerros are now native forest and drained quebradas' },
+  ] },
+  { id: 'tf', label: 'Storm tide + river', steps: [
+    { hazards: ['flood_coast'], text: 'a 1-in-1000 storm tide on 2100 sea level' },
+    { hazards: ['flood_coast', 'flood_river'], text: 'the 1-in-500 river flood arrives together; flood warning gives the lockdown window' },
+  ] },
+]
+
+const CUT = (today, after) => (today?.landslide ?? 0) + (today?.wildfire ?? 0) - ((after?.landslide ?? 0) + (after?.wildfire ?? 0))
+
+function FrontierPanel({ runData, phases, today, current, mayor }) {
+  const W = 262
+  const H = 190
+  const pad = 30
+  const pts = []
+  for (const k of phases) {
+    for (const m of ['engineer', 'gardener', 'neighbour', 'planner', 'hybrid']) {
+      const sb = runData?.[k]?.[m]?.scoreboard
+      if (sb) pts.push({ k, m, moved: sb.people_moved ?? 0, cut: CUT(today, sb.after) })
+    }
+  }
+  const extra = (runData?.frontier?.points ?? runData?.frontier ?? []).filter?.((p) => p && p.moved !== undefined) ?? []
+  const maxX = Math.max(1, ...pts.map((p) => p.moved), ...extra.map((p) => p.moved))
+  const maxY = Math.max(1, (today?.landslide ?? 0) + (today?.wildfire ?? 0))
+  const x = (v) => pad + (v / maxX) * (W - pad - 8)
+  const y = (v) => 8 + (1 - v / maxY) * (H - pad - 8)
+  return (
+    <>
+      <h3>Frontier · protected vs uprooted</h3>
+      <svg width={W} height={H} className="curve">
+        <line x1={pad} y1={H - pad + 2} x2={W - 8} y2={H - pad + 2} stroke="#475569" />
+        <line x1={pad} y1={8} x2={pad} y2={H - pad + 2} stroke="#475569" />
+        <text x={W / 2 - 40} y={H - 8} fontSize="9" fill="#94a3b8">people moved →</text>
+        <text x={2} y={14} fontSize="9" fill="#94a3b8">cut</text>
+        <text x={2} y={y(maxY) + 12} fontSize="8" fill="#64748b">{Math.round(maxY / 1000)}k</text>
+        <text x={pad - 2} y={H - pad + 12} fontSize="8" fill="#64748b">0</text>
+        <text x={W - 30} y={H - pad + 12} fontSize="8" fill="#64748b">{Math.round(maxX / 1000)}k</text>
+        {extra.map((p, i) => <circle key={`f${i}`} cx={x(p.moved)} cy={y(p.cut ?? 0)} r={2} fill="#475569" />)}
+        {pts.map((p, i) => (
+          <circle key={i} cx={x(p.moved)} cy={y(p.cut)} r={p.k === current ? 5 : 3}
+            fill={CURVE_COLORS[p.m]} opacity={p.k === current ? 1 : 0.45} stroke={p.m === mayor && p.k === current ? '#fff' : 'none'} />
+        ))}
+      </svg>
+      <p className="card-foot">Each dot: a mayor's plan in one phase (landslide + wildfire people out of harm's way vs people moved). Bright = this phase.{extra.length ? ' Grey: solver sweep (frontier.json).' : ''} The binding limit at phase 5 is the mayors' distance cap (runs/final/p5_binding.json).</p>
+    </>
+  )
+}
+
+function ComparePanel({ phaseData, today }) {
+  const ms = ['engineer', 'gardener', 'neighbour', 'planner', 'hybrid'].filter((m) => phaseData[m])
+  if (!ms.length) return <p className="card-foot">No plans scored for this phase yet.</p>
+  return (
+    <>
+      <h3>All mayors, this phase</h3>
+      <table className="regret">
+        <thead><tr><th /><th>Moved</th><th>Landslide</th><th>Wildfire</th><th>Land</th></tr></thead>
+        <tbody>{ms.map((m) => {
+          const sb = phaseData[m].scoreboard
+          return (
+            <tr key={m} className={m === 'hybrid' ? 'adopted' : ''}>
+              <td>{MAYOR_ICON[m]} {MAYOR_LABEL[m]}</td>
+              <td>{fmt(sb.people_moved)}</td>
+              <td>{fmt(sb.after?.landslide)}</td>
+              <td>{fmt(sb.after?.wildfire)}</td>
+              <td>{fmt(Math.round(sb.safe_ha_used ?? 0))}</td>
+            </tr>
+          )
+        })}</tbody>
+      </table>
+      <p className="card-foot">Today: landslide {fmt(today?.landslide)}, wildfire {fmt(today?.wildfire)}. Land = safe hectares used for new homes.</p>
     </>
   )
 }
@@ -115,6 +207,11 @@ export default function App() {
   const [earthTurn, setEarthTurn] = useState(false)
   const [picked, setPicked] = useState(null)
   const [tab, setTab] = useState('harm')
+  const [drawer, setDrawer] = useState(false)
+  const [scene, setScene] = useState(null)
+  const [homeTick, setHomeTick] = useState(0)
+  const [fireKey, setFireKey] = useState(0)
+  const runId = useRef(0)
 
   useEffect(() => {
     loadTwinData()
@@ -126,7 +223,7 @@ export default function App() {
   }, [])
 
   const phases = useMemo(
-    () => (data && run ? Object.keys(data.runs[run]).filter((k) => k !== 'bulletins' && k !== 'ethics').sort((a, b) => a - b) : []),
+    () => (data && run ? Object.keys(data.runs[run]).filter((k) => k !== 'bulletins' && k !== 'ethics' && k !== 'frontier').sort((a, b) => a - b) : []),
     [data, run],
   )
   const phaseData = data && run ? data.runs[run]?.[phase] ?? {} : {}
@@ -142,10 +239,37 @@ export default function App() {
     })
   }, [])
 
+  const playScene = useCallback((sc) => {
+    const id = ++runId.current
+    setFireKey(0)
+    setTab('harm')
+    setEarthTurn(false)
+    sc.steps.forEach((st, i) => {
+      setTimeout(() => {
+        if (runId.current !== id) return
+        setHazards(new Set(st.hazards))
+        setEarthTurn(true)
+        setScene({ title: sc.label, text: st.text })
+        if (st.hazards.includes('wildfire')) setFireKey((k) => (k > 0 ? k : id))
+      }, i * 3500 + 50)
+    })
+    setTimeout(() => {
+      if (runId.current !== id) return
+      setEarthTurn(false)
+      setScene(null)
+      setFireKey(0)
+    }, sc.steps.length * 3500 + 4000)
+  }, [])
+
   const earth = useCallback(() => {
+    const id = ++runId.current
+    setFireKey(id)
     setHazards(new Set(MOVABLE))
+    setTab('harm')
+    setScene({ title: "Earth's turn", text: 'every worst case at once: 1-in-500 river flood, 1-in-1000 storm tide on 2100 sea level, wildfire, landslide, the 475-year quake' })
+    setTimeout(() => { if (runId.current === id) setScene(null) }, 6500)
     setEarthTurn(true)
-    setTimeout(() => setEarthTurn(false), 6000)
+    setTimeout(() => { if (runId.current === id) { setEarthTurn(false); setFireKey(0) } }, 9000)
   }, [])
 
   if (error) {
@@ -177,6 +301,8 @@ export default function App() {
         showBuildings={showBuildings}
         earthTurn={earthTurn}
         onPick={setPicked}
+        homeTick={homeTick}
+        fireKey={fireKey}
       />
 
       <header className="topbar panel">
@@ -196,7 +322,12 @@ export default function App() {
             )
           })}
         </div>
-        <button className="earth-btn" onClick={earth}>🌋 Earth's turn</button>
+        <div className="earth-group">
+          <button className="earth-btn" onClick={earth}>🌋 Earth's turn</button>
+          {SCENES.map((sc) => (
+            <button key={sc.id} className="scene-btn" onClick={() => playScene(sc)}>{sc.label}</button>
+          ))}
+        </div>
       </header>
 
       <aside className="rail panel">
@@ -217,6 +348,9 @@ export default function App() {
             {HAZARD_LABELS[h]}
           </button>
         ))}
+        <button className="hz" onClick={() => setHomeTick((n) => n + 1)}>
+          <span className="dot" style={{ background: '#38bdf8' }} />City view (home)
+        </button>
         <button className={`hz ${showBuildings ? 'on' : ''}`} onClick={() => setShowBuildings((v) => !v)}>
           <span className="dot" style={{ background: '#e2e8f0' }} />Buildings
         </button>
@@ -224,12 +358,15 @@ export default function App() {
 
       <aside className="dash panel">
         <div className="tabs">
-          {[['harm', "Harm's way"], ['ethics', 'Ethics'], ['power', 'Power']].map(([k, label]) => (
+          {[['harm', "Harm's way"], ['frontier', 'Frontier'], ['compare', 'Compare'], ['ethics', 'Ethics'], ['power', 'Power']].map(([k, label]) => (
             <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{label}</button>
           ))}
         </div>
         {tab === 'ethics' && <EthicsPanel ethics={data.runs[run]?.ethics?.[phase]} />}
-        {tab === 'power' && <PowerPanel sb={(phaseData.hybrid ?? view)?.scoreboard} />}
+        {tab === 'power' && <PowerPanel sb={powerScoreboard(data.runs[run], phases, phase, view)} />}
+        {tab === 'frontier' && <FrontierPanel runData={data.runs[run]} phases={phases} today={today?.today} current={phase} mayor={mayor} />}
+        {tab === 'compare' && <ComparePanel phaseData={phaseData} today={today?.today} />}
+        <button className="receipts-btn" onClick={() => setDrawer(true)}>🧾 Receipts for this view</button>
         {tab === 'harm' && (<>
         <h3>In harm's way</h3>
         {cards.map(({ h, t, a, pct }) => (
@@ -293,8 +430,29 @@ export default function App() {
         )}
       </aside>
 
+      {drawer && (
+        <div className="drawer panel" onClick={() => setDrawer(false)}>
+          <div className="drawer-inner" onClick={(e) => e.stopPropagation()}>
+            <div className="card-head"><b>Receipts behind this view</b><button className="x" onClick={() => setDrawer(false)}>×</button></div>
+            <h3>Baseline</h3>
+            <div className="receipt">check_city 533b3725f338e2f4 · residents and people in each worst-case zone today</div>
+            <h3>Layers</h3>
+            {Object.entries(data.meta).map(([k, v]) => (
+              <div key={k} className="receipt">{k}: {[].concat(v.receipts ?? v.receipt ?? v.source ?? []).join(', ')}{v.caption ? ` · ${v.caption}` : ''}</div>
+            ))}
+            {view && (<>
+              <h3>{MAYOR_LABEL[mayor]} · phase {phase} scoreboard ({view.scoreboard.receipts?.length ?? 0} call_ids)</h3>
+              <div className="receipt-list">{(view.scoreboard.receipts ?? []).map((r) => <span key={r}>{r}</span>)}</div>
+            </>)}
+            <p className="card-foot">Every reply is in data/raw/replies/&lt;call_id&gt;.json and its ledger line in data/ledger/.</p>
+          </div>
+        </div>
+      )}
+
+      {earthTurn && <div className="earth-banner">{(scene?.title ?? "Earth's turn").toUpperCase()}</div>}
+
       <footer className="chronicler panel">
-        📜 {view
+        📜 {scene ? `${scene.title}: ${scene.text}` : view
           ? `Phase ${phase}: the ${MAYOR_LABEL[mayor]} moved ${fmt(view.scoreboard.people_moved)} people from ${view.vacated.length} tiles. Landslide ${fmt(today?.today?.landslide)} → ${fmt(after.landslide)}, wildfire ${fmt(today?.today?.wildfire)} → ${fmt(after.wildfire)}.`
           : `Today: ${fmt(today?.today?.wildfire)} people in the wildfire zone, ${fmt(today?.today?.landslide)} in the landslide zone. Pick a mayor.`}
         <span className="src">{data.meta.people.caption}</span>
