@@ -1,0 +1,23 @@
+{
+ "buildings.geojson": {
+  "bytes": 43148433,
+  "features": 117235,
+  "note": "117,235 footprints; height_m and num_floors are mostly null (A7 pending)",
+  "receipts": [
+   "7524f3d5d05c0fcc"
+  ],
+  "sha256": "94698e135f65c74614247ef1af9528df47a68d9113adfc851812d95a6c2fe62c",
+  "source": "valparaiso-utopia@1857737 data/downloads/7524f3d5d05c0fcc/buildings_94698e13.geojson (PangeAI export_features, Overture buildings)"
+ },
+ "flood.geojson": {
+  "bytes": 165226,
+  "features": 363,
+  "note": "363 water-surface polygons; surface_m is height above EGM2008; river 1-in-500 depth from the grid, coast 1-in-1000 storm tide on 2100 sea level",
+  "receipts": [
+   "2888399a123baed0",
+   "533b3725f338e2f4"
+  ],
+  "sha256": "da6429b248a7e0c1f60ccc55aec1b8de8217544433ec62e0f13804df200b04ee",
+  "source": "valparaiso-utopia@1857737 scripts/flood_depth.py -> twin/data/flood.geojson"
+ }
+}
