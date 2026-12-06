@@ -166,8 +166,10 @@ def place_shelters(plan: dict[str, Any], tiles_doc: dict[str, Any], max_walk_m: 
     return shelters
 
 
-def place_solar(plan: dict[str, Any], tiles_doc: dict[str, Any], target_mw: float, mw_per_ha: float) -> list[dict[str, Any]]:
-    """Solar on safe, unused, non-green destination tiles with the best solar_pvout until target_mw.
+def place_solar(plan: dict[str, Any], tiles_doc: dict[str, Any], target_mw: float, mw_per_ha: float,
+                max_green_share: float = 0.25) -> list[dict[str, Any]]:
+    """Solar on safe, unused destination tiles with the best solar_pvout until target_mw, skipping tiles
+    whose green cover exceeds max_green_share of their area (keeps land green; Sustainable).
     mw_per_ha is a cited design density; MW is 'computed' (design capacity), yield uses solar_pvout."""
     tiles = {t["id"]: t for t in tiles_doc["tiles"] if t["kind"] == "source" or not t.get("outside_boundary")}
     used = {p["tile"] for p in plan.get("placed", [])}
@@ -175,7 +177,8 @@ def place_solar(plan: dict[str, Any], tiles_doc: dict[str, Any], target_mw: floa
     cands = [
         t for t in tiles.values()
         if t["kind"] == "destination" and t["id"] not in used and _safe(t)
-        and (val(t.get("green_ha")) or 0) == 0 and val(t.get("solar_pvout")) is not None
+        and (val(t.get("green_ha")) or 0) <= max_green_share * float(t.get("area_ha", 0) or 0)
+        and val(t.get("solar_pvout")) is not None
     ]
     cands.sort(key=lambda t: (-float(val(t["solar_pvout"])), t["id"]))
     out: list[dict[str, Any]] = []
@@ -189,3 +192,78 @@ def place_solar(plan: dict[str, Any], tiles_doc: dict[str, Any], target_mw: floa
         out.append({"type": "solar", "tile": t["id"], "capacity": 0, "mw": mw})
         total += mw
     return out
+
+
+def place_wind(plan: dict[str, Any], tiles_doc: dict[str, Any], target_mw: float, mw_per_ha: float,
+               min_power_w_m2: float = 0.0) -> list[dict[str, Any]]:
+    """Wind on safe, unused destination tiles with the highest wind_power_100m (W/m², receipted grid)
+    until target_mw. mw_per_ha and min_power_w_m2 are cited design constants; MW is 'computed'."""
+    tiles = {t["id"]: t for t in tiles_doc["tiles"] if t["kind"] == "source" or not t.get("outside_boundary")}
+    used = {p["tile"] for p in plan.get("placed", [])} | {a["tile"] for a in plan.get("assets", [])}
+    cands = [
+        t for t in tiles.values()
+        if t["kind"] == "destination" and t["id"] not in used and _safe(t)
+        and val(t.get("wind_power_100m")) is not None and float(val(t["wind_power_100m"])) >= min_power_w_m2
+    ]
+    cands.sort(key=lambda t: (-float(val(t["wind_power_100m"])), t["id"]))
+    out: list[dict[str, Any]] = []
+    total = 0.0
+    for t in cands:
+        if total >= target_mw:
+            break
+        mw = min(mw_per_ha * float(t.get("area_ha", 0)), target_mw - total)
+        if mw > 0:
+            out.append({"type": "wind", "tile": t["id"], "capacity": 0, "mw": mw})
+            total += mw
+    return out
+
+
+def residents_after(plan: dict[str, Any], tiles_doc: dict[str, Any]) -> dict[str, int]:
+    """Residents per tile after the move: kept source residents + placed residents. Destination tiles'
+    existing residents are already inside the source tiles, so they are not added again."""
+    tiles = {t["id"]: t for t in tiles_doc["tiles"]}
+    vacated = set(plan.get("vacated", []))
+    out = {tid: round(t.get("residents", 0)) for tid, t in tiles.items()
+           if t["kind"] == "source" and tid not in vacated and round(t.get("residents", 0)) > 0}
+    for p in plan.get("placed", []):
+        out[p["tile"]] = out.get(p["tile"], 0) + p["residents"]
+    return out
+
+
+def place_transit(plan: dict[str, Any], tiles_doc: dict[str, Any], walk_m: float) -> list[dict[str, Any]]:
+    """Tram stops where people live after the move (brief: "transit and roads where people actually live").
+    Greedy cover: stops on populated tiles until every populated tile is within walk_m of a stop.
+    walk_m is a cited constant. Stops on safe tiles are preferred at equal gain."""
+    tiles = {t["id"]: t for t in tiles_doc["tiles"]}
+    pop = {k: v for k, v in residents_after(plan, tiles_doc).items() if val(tiles[k].get("centroid"))}
+    reach = walk_m / 1000.0
+    uncovered = set(pop)
+    stops: list[dict[str, Any]] = []
+    cands = sorted(pop)
+    while uncovered:
+        best, best_gain = None, 0
+        for c in cands:
+            cc = val(tiles[c]["centroid"])
+            gain = sum(pop[u] for u in uncovered if haversine_km(cc, val(tiles[u]["centroid"])) <= reach)
+            if gain > best_gain or (gain == best_gain and best is not None and _safe(tiles[c]) and not _safe(tiles[best])):
+                best, best_gain = c, gain
+        if best is None or best_gain == 0:
+            break
+        bc = val(tiles[best]["centroid"])
+        uncovered -= {u for u in uncovered if haversine_km(bc, val(tiles[u]["centroid"])) <= reach}
+        stops.append({"type": "tram_stop", "tile": best, "capacity": best_gain, "mw": 0.0})
+        cands.remove(best)
+    return stops
+
+
+def coverage_share(plan: dict[str, Any], tiles_doc: dict[str, Any], asset_type: str, walk_m: float) -> dict[str, Any]:
+    """Share of residents (after the move) within walk_m of an asset of asset_type. Source 'computed'."""
+    tiles = {t["id"]: t for t in tiles_doc["tiles"]}
+    pop = {k: v for k, v in residents_after(plan, tiles_doc).items() if val(tiles[k].get("centroid"))}
+    sites = [val(tiles[a["tile"]]["centroid"]) for a in plan.get("assets", []) if a["type"] == asset_type
+             and val(tiles.get(a["tile"], {}).get("centroid"))]
+    reach = walk_m / 1000.0
+    total = sum(pop.values())
+    near = sum(v for k, v in pop.items() if any(haversine_km(val(tiles[k]["centroid"]), s) <= reach for s in sites))
+    return {"value": (near / total) if total else 0.0, "source": "computed",
+            "formula": f"residents within {walk_m:g} m of a {asset_type} / residents after the move"}
