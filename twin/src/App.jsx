@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { loadTwinData, adoptedView } from './data'
 import TwinMap from './TwinMap'
 import SimMode from './sim/SimMode'
+import Solutions from './Solutions.jsx'
 import { HAZARDS, HAZARD_COLORS, HAZARD_LABELS, fmt } from './theme'
 
 const MOVABLE = ['flood_coast', 'flood_river', 'landslide', 'wildfire']
@@ -229,6 +230,7 @@ export default function App() {
   const [tourTick, setTourTick] = useState(0)
   const [earthTurn, setEarthTurn] = useState(0)
   const [allWorst, setAllWorst] = useState(false)
+  const [sideOpen, setSideOpen] = useState(true) // the numbers panel on the right; × hides it, "Numbers" brings it back
   const [showMoves, setShowMoves] = useState(false)
   const [showFinds, setShowFinds] = useState(false)
   const [picked, setPicked] = useState(null)
@@ -293,7 +295,7 @@ export default function App() {
   const home = picked?.kind === 'home' ? data.plan?.placed.find((p) => p.tile === picked.id) : null
 
   return (
-    <div className={`app ${earthTurn ? 'earth' : ''} ${simOn ? 'sim-on' : ''}`}>
+    <div className={`app ${earthTurn ? 'earth' : ''} ${simOn ? 'sim-on' : ''} ${sideOpen ? '' : 'side-closed'}`}>
       <TwinMap
         data={data}
         hazard={earthTurn ? null : hazard}
@@ -342,13 +344,16 @@ export default function App() {
         )}
       </div>
 
-      <aside className="side">
+      {!sideOpen && <button className="side-toggle" data-testid="side-toggle" onClick={() => setSideOpen(true)} aria-expanded="false" title="Show the numbers panel">Numbers</button>}
+      <aside className="side" aria-hidden={!sideOpen}>
+        <button className="side-close" data-testid="side-close" onClick={() => setSideOpen(false)} aria-expanded="true" aria-label="Hide the numbers panel" title="Hide the numbers panel">×</button>
         {project && <ProjectCard project={project} onClose={() => setPicked(null)} />}
         {tile && <TileCard tile={tile} onClose={() => setPicked(null)} />}
         {home && <HomeCard home={home} tile={data.tileById[home.tile]} onClose={() => setPicked(null)} />}
         {find && <FindCard find={find} onClose={() => setPicked(null)} />}
         <h2>{hazard ? HAZARD_LABELS[hazard] : '4 movable hazards'} · {utopia ? 'today → utopia' : 'today'}</h2>
         <Numbers board={board} hazard={hazard} utopia={utopia} />
+        {hazard && <Solutions hazard={hazard} utopia={utopia} />}
         <WhyTable adoption={board} />
       </aside>
 

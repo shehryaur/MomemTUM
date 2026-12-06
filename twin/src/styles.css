@@ -49,6 +49,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .side h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 8px; text-transform: none; }
 .side h3 { font-size: 12px; font-weight: 600; color: var(--muted); margin: 18px 0 6px; }
+.side { transition: transform 260ms ease-out; }
+.side-close { position: sticky; top: 0; float: right; margin: -6px -6px 0 8px; z-index: 1; width: 26px; height: 26px; padding: 0; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--muted); font-size: 17px; line-height: 1; cursor: pointer; }
+.side-close:hover { color: var(--text); border-color: var(--muted); }
+.side-toggle { position: absolute; z-index: 11; bottom: 40px; right: 16px; height: 30px; padding: 0 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); font-size: 12px; cursor: pointer; }
+.side-toggle:hover { border-color: var(--good); }
+/* numbers panel closed: it slides out and the map uses the full width */
+.app.side-closed .side { transform: translateX(100%); visibility: hidden; transition: transform 260ms ease-out, visibility 0s 260ms; }
+.app.side-closed .chips { right: 16px; }
 
 .num-row { padding: 8px 0; border-bottom: 1px solid var(--line); }
 .num-label { font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; }

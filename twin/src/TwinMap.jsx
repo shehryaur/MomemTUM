@@ -8,6 +8,10 @@ import { zoneLayer, buildingLevels, zonePoints, tileMask, combineLevels } from '
 import { addNewHomes, tileGround } from './map/plan'
 import { addMarkers, addLandUse, FOREST, FOREST_PICKED } from './map/markers'
 import { HOME, flyHome, flyToPoints, flyControls, wait } from './map/camera'
+import { addEarthFx } from './map/earth'
+
+const EARTH_STAGE_MS = 900 // how long each hazard holds before the next one
+const EARTH_FX_MS = EARTH_STAGE_MS // the effect's intro lasts as long as its stage
 
 const MOVED = Cesium.Color.fromCssColorString('#4ade80')
 const MOVABLE = ['flood_coast', 'flood_river', 'landslide', 'wildfire']
@@ -207,7 +211,10 @@ export default function TwinMap({
       const { levels, which } = combineLevels(shownList.map((h) => s.levels[h]))
       renderUntilReady(scene, () => cancelled || s.bld.ready()).then(() => {
         if (cancelled || scene.isDestroyed() || !s.bld.ready()) return
-        tintBuildings(s.bld, levels, which, shownList.map((h) => HAZARD_COLORS[h]))
+        const colours = shownList.map((h) => HAZARD_COLORS[h])
+        if (s.tintColours !== colours.join()) tintBuildings(s.bld, null, null, []) // same levels, new colours: start from the base colour
+        s.tintColours = colours.join()
+        tintBuildings(s.bld, levels, which, colours)
         scene.requestRender()
       })
     }
@@ -215,11 +222,16 @@ export default function TwinMap({
     return () => { cancelled = true }
   }, [data, shownKey, ready, utopia]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // A hazard chosen in the UI wins over any override; small flood zones get a fly-to.
+  // A hazard chosen in the UI wins over any override; the camera goes to its hero spot (a real place from the layers).
   useEffect(() => {
     setOverride(undefined)
-    const viewer = st.current.viewer
-    if (viewer && (hazard === 'flood_coast' || hazard === 'flood_river')) flyToPoints(viewer, zonePoints(hazard, data), { duration: 2.5 })
+    const s = st.current
+    const viewer = s.viewer
+    if (!viewer || !hazard) return
+    s.fx ??= addEarthFx(viewer, data)
+    const focus = s.fx.focus(hazard, s.fp)
+    if (focus) flyToPoints(viewer, focus.points, { duration: 2.2, ...focus.opts })
+    else if (hazard === 'flood_coast' || hazard === 'flood_river') flyToPoints(viewer, zonePoints(hazard, data), { duration: 2.5 })
   }, [hazard, allWorst, data])
 
   // Projects: pins and diamonds by type, native forest as a green tile tint.
@@ -378,7 +390,8 @@ export default function TwinMap({
     st.current.tour?.()
   }, [tourTick])
 
-  // Earth's turn: each worst case in its own zone, then all of them at once over the city; then onEarthTurnDone.
+  // Earth's turn: each worst case in its own zone with its 3D effect, then all of them at once over the city;
+  // then onEarthTurnDone. Kept brief so the whole turn stays under the e2e's 12 s banner wait.
   // earthTurn may be a counter: each new truthy value restarts it; a falsy one only stops it (the worst cases stay on).
   useEffect(() => {
     const s = st.current
@@ -388,20 +401,36 @@ export default function TwinMap({
     if (!earthTurn) return
     s.tourToken++
     const live = () => s.earthToken === token && !viewer.isDestroyed()
+    s.fx ??= addEarthFx(viewer, data)
+    s.fx.clear()
+    // the twin's buildings for the effect: which are in the hazard's zone, and which the plan has vacated (hidden)
+    const fxOpts = (h) => ({ ms: EARTH_FX_MS, utopia, fp: s.fp, levels: s.fp ? (s.levels[h] ??= buildingLevels(h, data, s.fp)) : null, hidden: utopia ? s.vacMask : null })
     ;(async () => {
       for (const h of MOVABLE) {
         if (!live()) return
         setOverride(h)
-        await flyToPoints(viewer, zonePoints(h, data), { duration: 1.5 })
+        // fly to the hazard's hero spot (a real place from the layers), close enough for the effect to read
+        const focus = s.fx.focus(h, s.fp)
+        await flyToPoints(viewer, focus?.points ?? zonePoints(h, data), { duration: 1, ...focus?.opts })
         if (!live()) return
-        await wait(900)
+        s.fx.clear() // one hazard on screen at a time
+        s.fx.play(h, fxOpts(h))
+        await wait(EARTH_STAGE_MS)
       }
       if (!live()) return
       setOverride('all')
-      await flyHome(viewer, 1.5)
-      if (live()) cb.current.onEarthTurnDone?.()
-    })()
+      s.fx.clear()
+      for (const h of MOVABLE) s.fx.play(h, { ...fxOpts(h), finale: true })
+      s.fx.play('heat', { ms: 900 }) // the finale's city-wide haze; the quake would fight the camera flight home
+      await flyHome(viewer, 1)
+      if (!live()) return
+      s.fx.clear() // the worst-case layers stay on; the effects do not
+      cb.current.onEarthTurnDone?.()
+    })().finally(() => { if (!live()) s.fx?.clear() })
   }, [earthTurn, data])
+
+  // Free the Earth's turn effects with the map (or when the layers are reloaded).
+  useEffect(() => () => { st.current.fx?.destroy(); st.current.fx = null }, [data])
 
   // Fly mode (WASD, Q/E, drag to look).
   useEffect(() => {
