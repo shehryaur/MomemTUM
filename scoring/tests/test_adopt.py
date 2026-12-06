@@ -36,4 +36,5 @@ def test_adopted_is_below_today_for_people_and_buildings(built):
 
 def test_committed_files_match_a_rebuild(built):
     saved = json.loads(adopt.ADOPTED_PLAN.read_text())
-    assert saved == json.loads(json.dumps(built["plan"]))
+    from engine.io import dumps
+    assert saved == json.loads(dumps(built["plan"]))
