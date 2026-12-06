@@ -2,9 +2,10 @@ import * as Cesium from 'cesium'
 
 const BATCH = 6000
 const BASE = Cesium.Color.fromCssColorString('#ece5da') // warm plaster, reads as Valparaíso under a low sun
-// Valparaíso's painted corrugated-metal houses: each building gets one muted pastel, picked by a hash of its index
+// Valparaíso's weathered plaster, concrete and faded paint: mostly warm greys and creams, a few dusty terracotta,
+// ochre and faded-blue walls; each building gets one tone, picked by a hash of its index
 // (a look, not data). Hazard tints lerp from this colour.
-const PALETTE = ['#e8b4a0', '#f2d49b', '#a8c8e0', '#b9d7b0', '#e6a9b8', '#c9b6e0', '#f0c987', '#9fc9c3', '#ece5da', '#d98f7c', '#8fb3d9', '#e3d3a8']
+const PALETTE = ['#d9d2c5', '#cfc7b8', '#e3ddd1', '#bfb8ab', '#c9c3b9', '#d6cdbd', '#b8b2a8', '#ddd5c6', '#c8a58e', '#b9a17e', '#9fb0ba', '#c4ad98', '#a9a49b', '#d1c3a8']
   .map((h) => Cesium.Color.fromCssColorString(h))
 const baseOf = (i) => PALETTE[((i * 2654435761) >>> 0) % PALETTE.length] ?? BASE
 const SINK_M = 6 // footprints start a little under the sampled ground so slopes don't show a gap
