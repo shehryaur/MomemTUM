@@ -1,26 +1,28 @@
 PHASE 4
 
 CITY DID
-  moved out of Alto del Puerto, Andorra, Barrio O'Higgins +97  (gardener)
-  rewilded 172 tiles
-  built 101 shelter
+  moved out of Almendral, Andorra, Bosque Inglés +20  (engineer)
+  moved out of Alto del Puerto, Brisas de Curauma I, Curauma +45  (gardener)
+  moved out of Barrio O'Higgins, Cerro Bellavista, Cerro La Cruz +5  (planner)
+  rewilded 111 tiles
+  built 89 shelter
 
 CHANGED
-  Landslide     140,661 → 56,973  (-83,688)
-  Wildfire      193,447 → 45,742  (-147,705)
-  River flood   102 → 72  (-30)
-  Coastal flood 316 → 267  (-49)
+  Landslide     140,661 → 37,066  (-103,595)
+  Wildfire      193,447 → 29,857  (-163,590)
+  River flood   102 → 75  (-27)
+  Coastal flood 316 → 316  (0)
   Earthquake    unchanged (whole city in zone)
-  People moved  149,175
+  People moved  172,228
 
 SCORES
-  engineer   cut 231,391 · moved 149,094
-  gardener   cut 231,472 · moved 149,175
-  neighbour  cut 226,799 · moved 146,149
-  planner    cut 229,419 · moved 148,140
+  engineer   cut 266,531 · moved 171,662
+  gardener   cut 267,212 · moved 172,228
+  neighbour  cut 248,788 · moved 154,351
+  planner    cut 252,799 · moved 158,362
 
 LEARNED
-  engineer   Two-hazard cerros remain the core of intolerable risk, so the floor and full relocation budget should go to them first; Denser rehousing near transit lets the smaller land budget still absorb the full relocation cap; Flood exposure stays small and in place, so warning, drainage, shoreline and lifeline measures carry it
-  gardener   The floor plus high wildfire and landslide weights keeps paying off: two-hazard cerros are where each move removes the most exposure; Every listed tile now carries both hazards, so protect-in-place has no single-hazard tile in this brief to take; Flood stays small and is never chosen for moves, so warned and sudden flood cover must come from measures in place
-  neighbour  Every listed cerro carries both landslide and wildfire, so the floor should take them and protect-in-place adds nothing there; Other mayors who matched the full relocation budget with dense rehousing cut more exposure than my slightly smaller move; A distance cap that is too tight starves the solver of nearby safe infill land, so moving whole cerros needs some room
-  planner    Weight landslide and wildfire together and take whole two-hazard cerros under the floor; Denser infill on a looser distance cap uses less new land and keeps the solver fed; Flood stays in place under warning, drainage, shoreline and lifeline measures; never move people for it
+  engineer   Landslide-first ranking with the two-hazard floor and the full relocation budget still gives the largest cut, so keep it; Wildfire exposure is now larger than landslide on the same cerro tiles, so weight it close to landslide; Flood exposure does not change when people move off the hills, so measures in place must carry the plains and the coast
+  gardener   Landslide exposure stayed highest in my own result, so weighting landslide level with wildfire on doubly exposed cerros matters more than leaning wildfire alone; The two-hazard floor plus the full relocation cap still delivers almost the whole hillside cut; River and coastal flood exposure does not respond to relocation, so in-place grey and green measures must carry the plan and the Almendral
+  neighbour  Ranking landslide just above wildfire with the floor and the full relocation cap reaches the double-exposed cerro families no measure can hold; Flood exposure in the Almendral and along the shore does not fall when people move, so warning, shelters, quebrada drainage and the shoreline must protect those homes in place; Somewhat denser infill close to home spares green land and keeps whole cerro communities together
+  planner    Filling the whole relocation budget through the two-hazard floor gives the largest cut, and I left budget unused; Higher density on infill spares land and green cover without lowering the cut; Coastal and river flood exposure stays flat under relocation, so it must be covered in place, both warned and sudden

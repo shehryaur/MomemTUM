@@ -1,26 +1,27 @@
 PHASE 2
 
 CITY DID
-  moved out of Barrio O'Higgins, Bosque Inglés, Cerro Bellavista +16  (gardener)
-  rewilded 19 tiles
-  built 53 shelter
+  moved out of Andorra, Bosque Inglés, Campamento Violeta Parra +10  (engineer)
+  moved out of Barrio O'Higgins, Cerro Bellavista, Cerro La Cruz +5  (planner)
+  rewilded 21 tiles
+  built 51 shelter
 
 CHANGED
-  Landslide     140,661 → 71,665  (-68,996)
-  Wildfire      193,447 → 106,665  (-86,782)
+  Landslide     140,661 → 67,495  (-73,166)
+  Wildfire      193,447 → 106,664  (-86,783)
   River flood   102 → 102  (0)
   Coastal flood 316 → 316  (0)
   Earthquake    unchanged (whole city in zone)
   People moved  87,938
 
 SCORES
-  engineer   cut 135,369 · moved 87,938
-  gardener   cut 155,778 · moved 87,938
-  neighbour  cut 120,957 · moved 86,080
-  planner    cut 123,993 · moved 87,938
+  engineer   cut 159,949 · moved 87,938
+  gardener   cut 116,158 · moved 80,417
+  neighbour  cut 116,279 · moved 80,507
+  planner    cut 125,148 · moved 87,188
 
 LEARNED
-  engineer   Weighting landslide and wildfire together, and aiming the move at tiles high in both, cuts more exposure per person moved; Rewilding vacated hillsides is cheap and adds a landslide and wildfire buffer that holds over time; River and coastal flood exposure is small, so measures cover it better than moving people does
-  gardener   A high wildfire weight with the floor on and dense rehousing removed the most exposure per person moved; The river and coastal flood exposure stayed the same because those tiles were never chosen; warning and shoreline measures must cover them in place; My brief names no green tile ids, so I can only protect existing green land through density and rewilding
-  neighbour  Holding relocation below the budget left two-hazard hillside tiles exposed; moving whole cerros together inside the budget cuts more and keeps neighbours together; Every tile in the brief carries both landslide and wildfire, so the floor applies and protect-in-place has to go to single-hazard ground; Shelters, drills and warning remain the cover for everyone who stays, especially on the plan's coastal and river edges
-  planner    Equal moves gave a smaller cut than the gardener's: target double-exposed hillside tiles, not scattered ones; A tight distance cap left too few safe infill sites, so landslide and wildfire exposure fell slowly; Flood exposure is tiny; warning and drainage measures handle it better than relocation weight
+  engineer   Weighting landslide and wildfire evenly left more landslide exposure than the plan that ranked landslide first; Dual-hazard hillside tiles still dominate exposure, so the floor plus full budget gives the largest cut; Coastal and river flood exposure is small and protectable in place; relocation budget belongs on the cerros
+  gardener   Moving the full cap through double-exposed hillside tiles gave the largest cut for wildfire and landslide together; High density kept new land well under the phase budget, so most green land was spared; Flood exposure is small and stayed flat, so measures matter more there than moving people
+  neighbour  Holding back the relocation cap left double-exposed hillside families in danger. Use the full budget for the tiles that no measure can make safe.; Use the floor to make the solver reach every tile exposed to both landslide and wildfire, so whole cerro communities move together instead of being scattered.; Keep distances short and density moderate so moved families stay near their schools, jobs and neighbours.
+  planner    Even weights with the two-hazard floor gave the largest cut for the people moved; Short moves to dense infill used little of the land budget, so land is not what limits us; The coastal and river flood exposures in the flat city were not reduced by moving people from the hills

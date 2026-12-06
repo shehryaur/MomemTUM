@@ -31,7 +31,7 @@ from engine.power import power_summary
 from engine.run_phase import run as run_phase
 from mayors import loop
 from mayors.power import power_up
-from mayors.strategy import INFRA, MAYORS, StrategyError, _json_object
+from mayors.strategy import INFRA, MAYORS, RANGES, StrategyError, _json_object
 from scoring.score import load_tiles, score, today_from_check_city
 
 LABEL = "§7 winner each phase"  # one mayor's plan adopted per phase, not a merge
@@ -42,6 +42,28 @@ REFLECT = Path(__file__).resolve().parent / "prompts/reflect.md"
 def run_dir(run_id: str, seed: int) -> str:
     """Seed 0 is runs/<run>; other seeds are runs/<run>_s<seed> (flat, so the twin packs them)."""
     return run_id if seed == 0 else f"{run_id}_s{seed}"
+
+
+TACTICS = ("floor", "rewild_vacated", "transit", "distance_cap_km", "density_cap")
+
+
+def flip_tactic(strategy: dict, seed: int, phase: int, i: int) -> dict:
+    """Seeded A/B arm: each mayor gets one tactic flipped per phase, so every playbook rule sees
+    both settings in every seed. Deterministic in (seed, phase, mayor index); recorded."""
+    t = TACTICS[(seed + phase + i) % len(TACTICS)]
+    old = strategy["assets"]["transit"] if t == "transit" else strategy[t]
+    if isinstance(old, bool):
+        new = not old
+    else:
+        lo, hi = RANGES[t]
+        new = min(hi, old * 2) if old <= (lo + hi) / 2 else max(lo, old / 2)
+    s = json.loads(json.dumps(strategy))
+    if t == "transit":
+        s["assets"]["transit"] = new
+    else:
+        s[t] = new
+    s["experiment"] = {"rule": "seeded A/B tactic flip", "tactic": t, "from": old, "to": new}
+    return s
 
 
 def remaining_tiles(tiles_doc: dict, plan: dict | None) -> dict:
@@ -117,8 +139,18 @@ def reflect_prompt(brief: str, bulletin_text: str, own_board: dict) -> str:
 
 def decide(mayor: str, phase: int, seed: int, budget: dict, prompt: str, tile_ids: set[str],
            reply_path: Path, model: str, replay: bool) -> tuple[dict, dict, list[str]]:
-    strategy, llm = loop.decide(mayor, phase, seed, budget, prompt, tile_ids, reply_path, model,
-                                replay)
+    """replay: True = strict replay; "auto" = replay when the record matches the prompt, else
+    record afresh (used once to re-record phases whose prompts changed)."""
+    if replay == "auto":
+        try:
+            strategy, llm = loop.decide(mayor, phase, seed, budget, prompt, tile_ids, reply_path,
+                                        model, True)
+        except (RuntimeError, FileNotFoundError):
+            strategy, llm = loop.decide(mayor, phase, seed, budget, prompt, tile_ids, reply_path,
+                                        model, False)
+    else:
+        strategy, llm = loop.decide(mayor, phase, seed, budget, prompt, tile_ids, reply_path,
+                                    model, replay)
     rec = read_json(reply_path)
     lessons: list[str] = []
     for att in reversed(rec["attempts"]):
@@ -168,8 +200,19 @@ def run_seed(run_id: str, seed: int, replay: bool, model: str, solver: str,
                 strategy, llm, new_lessons = decided[m]
                 lessons[m] = new_lessons or lessons[m]
                 s_path = out / f"p{k}_{m}_strategy.json"
+                strategy = flip_tactic(strategy, seed, k, mayors.index(m))
                 write_json(s_path, strategy)
                 step = run_phase(str(tpath), str(s_path), str(out), solver=solver, llm=llm)
+                if not step["flows"] and strategy["distance_cap_km"] < RANGES["distance_cap_km"][1]:
+                    strategy = {**strategy, "distance_cap_km": RANGES["distance_cap_km"][1],
+                                "escalation": {
+                                    "rule": "binding-limit escalation",
+                                    "from_distance_cap_km": strategy["distance_cap_km"],
+                                    "reason": "no tile could move at the chosen distance cap; "
+                                              "distance is the binding limit (mayors/binding.py), "
+                                              "so the cap is raised to its allowed maximum"}}
+                    write_json(s_path, strategy)
+                    step = run_phase(str(tpath), str(s_path), str(out), solver=solver, llm=llm)
                 plans[m] = merge(hybrid, step, m)
                 boards[m] = score(tiles, plans[m], today)
                 boards[m]["mayor"] = m
@@ -222,11 +265,13 @@ def main() -> None:
     ap.add_argument("--run", default="final")
     ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     ap.add_argument("--replay", action="store_true")
+    ap.add_argument("--rerecord", action="store_true",
+                    help="replay matching records, record the rest")
     ap.add_argument("--model", default=loop.MODEL)
     ap.add_argument("--solver", choices=["cpsat", "greedy"], default="cpsat")
     a = ap.parse_args()
     for s in a.seeds:
-        r = run_seed(a.run, s, a.replay, a.model, a.solver)
+        r = run_seed(a.run, s, "auto" if a.rerecord else a.replay, a.model, a.solver)
         last = r["phases"][-1]
         print(f"seed {s}: moved {last['people_moved']:,}  after {last['after']}")
 
