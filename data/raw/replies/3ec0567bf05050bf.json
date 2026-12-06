@@ -1,0 +1,21 @@
+{
+ "ok": true,
+ "call_id": "3ec0567bf05050bf",
+ "data_version": "2026-12-02b",
+ "summary": "Saved 100 features (29.4 km2 of polygon), centred 33.11 S, 71.59 W",
+ "payload": {
+  "ref": "cc031945b0eb4e3a",
+  "feature_count": 100,
+  "area_km2": 29.442912213335426
+ },
+ "files": [],
+ "pending": [],
+ "sources": [],
+ "caveats": [
+  "Feature plan-070 crossed itself; it was repaired and only its polygon parts kept.",
+  "Feature plan-081 crossed itself; it was repaired and only its polygon parts kept.",
+  "Feature plan-082 crossed itself; it was repaired and only its polygon parts kept.",
+  "Feature plan-089 crossed itself; it was repaired and only its polygon parts kept."
+ ],
+ "retry_after_s": null
+}
