@@ -1,0 +1,94 @@
+{
+ "per_capita_kwh": {
+  "value": 4322.993,
+  "unit": "kWh per person per year",
+  "year": 2023,
+  "source": "World Bank WDI EG.USE.ELEC.KH.PC (IEA statistics), Chile",
+  "url": "https://www.ceicdata.com/en/chile/environmental-energy-production-and-consumption",
+  "quote": "Electric Power Consumption per capita was reported at 4,322.993 kWh in 2023"
+ },
+ "solar_density": {
+  "acres_per_mwac": 8.9,
+  "source": "NREL/TP-6A20-56290 (Ong et al. 2013), total-area capacity-weighted avg",
+  "url": "https://www.osti.gov/biblio/1086349",
+  "mw_per_ha": 0.2776462505789618
+ },
+ "wind_density": {
+  "mw_per_km2": 3.0,
+  "source": "NREL/TP-6A2-45834 (Denholm et al. 2009), Conclusions",
+  "url": "https://www.osti.gov/biblio/964608",
+  "quote": "average value for the total project area was about 34 ± 22 hectares/MW",
+  "mw_per_ha": 0.03
+ },
+ "cooling_degree_days": {
+  "mean": 304.2494166880008,
+  "max": 394.489501953125,
+  "call_id": "fb3dff302f27c355",
+  "uplift": 0.0,
+  "note": "national per-capita figure already includes cooling"
+ },
+ "demand_mw": {
+  "value": 130.4,
+  "source": "computed",
+  "residents": 264209,
+  "formula": "residents x kWh/person/yr / 8760 / 1000"
+ },
+ "clean_mw_by_plan": {
+  "runs/smoke/p1_smoketest_greedy_plan.json": {
+   "solar_capacity_mw": 0,
+   "solar_avg_mw": {
+    "value": 0,
+    "source": "computed",
+    "formula": "capacity x solar_pvout (kWh/kWp/day) / 24",
+    "call_id": null
+   },
+   "wind_capacity_mw": 89.4,
+   "wind_note": "wind average output not computed: no cited power curve; capacity only",
+   "value": 89.4,
+   "source": "computed",
+   "formula": "design capacity, solar + wind"
+  },
+  "runs/smoke/p1_smoketest_cpsat_plan.json": {
+   "solar_capacity_mw": 0,
+   "solar_avg_mw": {
+    "value": 0,
+    "source": "computed",
+    "formula": "capacity x solar_pvout (kWh/kWp/day) / 24",
+    "call_id": null
+   },
+   "wind_capacity_mw": 89.1,
+   "wind_note": "wind average output not computed: no cited power curve; capacity only",
+   "value": 89.1,
+   "source": "computed",
+   "formula": "design capacity, solar + wind"
+  }
+ },
+ "solar_note": "0 MW solar: place_solar skips destination tiles with green cover > 25%; only 8 of 180 qualify and the smoke plans already use them",
+ "asset_receipts": {
+  "save_shapes": [
+   "772aca09c3a65851",
+   "155f229a09516c33",
+   "4f0068efe9e21956",
+   "c5ae97a756f8b7f7"
+  ],
+  "shapes_ref": "a26625378c2002d4",
+  "boundary_ref": "b608a41a0eabef52",
+  "read_sites": [
+   "697c9bebc32297ca",
+   "c8df765627e282ea",
+   "3f5bd356ace8377e",
+   "6ae7171957e81990",
+   "7b6ed29b1f2f349c",
+   "8cbd1f32e1a6a783",
+   "b46dfc08e7f26806",
+   "b8ec4692f56300bc",
+   "5ee5e8a10f9ed0f4",
+   "ba4cfd9f5e5ddab0",
+   "8a7f75079f601497",
+   "d6a540c7fa5df535",
+   "d1a05dc4a5194cfa",
+   "ce5478afbbb71069",
+   "f7ededbd65dd867d"
+  ]
+ }
+}
