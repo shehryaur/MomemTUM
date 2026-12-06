@@ -44,6 +44,30 @@ def run_dir(run_id: str, seed: int) -> str:
     return run_id if seed == 0 else f"{run_id}_s{seed}"
 
 
+DISTANCE_KM = RANGES["distance_cap_km"][1]
+DISTANCE_REASON = ("p5 binding probe (mayors/binding.py): distance was the only binding limit, "
+                   "so every mayor starts from the allowed maximum; the A/B flip still halves it")
+
+
+def proof(plan: dict, tiles: dict) -> dict:
+    """Every placed tile, asset, measure and rewilded tile with its receipt and liquefaction share."""
+    def row(kind: str, tile: str, call_id: str | None, **extra) -> dict:
+        t = tiles[tile]
+        return {"kind": kind, "tile": tile, "call_id": call_id or t["call_id"],
+                "tile_call_id": t["call_id"],
+                "liquefaction_share": (t.get("liquefaction") or {}).get("zone_share"), **extra}
+
+    rows = [row("home", p["tile"], None, residents=p["residents"]) for p in plan["placed"]]
+    rows += [row(a["type"], a["tile"], a.get("call_id"), asset=True)
+             for a in plan["assets"] if a.get("tile")]
+    rows += [row(m["type"], m["tile"], None, measure=True) for m in plan.get("measures", [])]
+    rows += [row("rewilded", u["tile"], None) for u in plan["land_use"]]
+    land = [r for r in rows if r["kind"] != "rewilded" and not r.get("measure")]
+    return {"rows": rows, "count": len(rows),
+            "land_using_on_liquefaction": [r for r in land if r["liquefaction_share"]],
+            "missing_call_id": [r for r in rows if not r["call_id"]]}
+
+
 TACTICS = ("floor", "rewild_vacated", "transit", "distance_cap_km", "density_cap")
 
 
@@ -200,6 +224,9 @@ def run_seed(run_id: str, seed: int, replay: bool, model: str, solver: str,
                 strategy, llm, new_lessons = decided[m]
                 lessons[m] = new_lessons or lessons[m]
                 s_path = out / f"p{k}_{m}_strategy.json"
+                strategy = {**strategy, "distance_cap_km": DISTANCE_KM,
+                            "distance_rule": {"from": strategy["distance_cap_km"],
+                                              "reason": DISTANCE_REASON}}
                 strategy = flip_tactic(strategy, seed, k, mayors.index(m))
                 write_json(s_path, strategy)
                 step = run_phase(str(tpath), str(s_path), str(out), solver=solver, llm=llm)
@@ -218,6 +245,9 @@ def run_seed(run_id: str, seed: int, replay: bool, model: str, solver: str,
                 boards[m]["mayor"] = m
                 write_json(out / f"p{k}_{m}_scoreboard.json", boards[m])
                 cands[m] = lenses(tiles, plans[m], boards[m])
+                boards[m]["floor_left"] = cands[m]["floor_left"]
+                boards[m]["floor_met"] = cands[m]["floor_left"] == 0
+                write_json(out / f"p{k}_{m}_scoreboard.json", boards[m])
                 own[m] = {"after": boards[m]["after"], "people_moved": boards[m]["people_moved"],
                           "safe_ha_used": boards[m]["safe_ha_used"]}
         pick = hybrid_pick(cands)
@@ -235,6 +265,7 @@ def run_seed(run_id: str, seed: int, replay: bool, model: str, solver: str,
             hboard["covered_residents"] = covered_residents(hybrid, tiles_doc, INFRA,
                                                             hybrid["measures"],
                                                             shelter_walk_m=walk)
+            write_json(out / f"p{k}_hybrid_proof.json", proof(hybrid, tiles))
         else:
             hboard.update(power_summary(hybrid, tiles_doc))
         write_json(out / f"p{k}_hybrid_plan.json", hybrid)
