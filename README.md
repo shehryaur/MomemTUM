@@ -164,3 +164,5 @@ See **[docs/DATA-LIMITS.md](docs/DATA-LIMITS.md)**: what the data can and can't 
 ## Credits
 
 The idea of comparing AI mayors that differ only in how they learn comes from [four-mayors](https://github.com/Bereket-Belachew/four-mayors) by Bereket Belachew (no licence: ideas only, no code copied). Data: PangeAI toolkit (JRC GHSL, Copernicus, IPCC AR6, GEM, NASA, ESA WorldCover, Global Solar and Wind Atlases, Overture Maps, OpenStreetMap contributors). 3D: CesiumJS (Apache-2.0).
+
+Film music: "Strength of the Titans" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/); source: Wikimedia Commons. See [demo/music/CREDITS.md](demo/music/CREDITS.md).
