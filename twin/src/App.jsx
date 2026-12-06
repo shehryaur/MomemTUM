@@ -51,6 +51,17 @@ function Curve({ runData, phases, today, current }) {
   )
 }
 
+function powerScoreboard(runData, phases, phase, view) {
+  const has = (sb) => sb && sb.clean_share_total !== undefined
+  const cur = (runData?.[phase]?.hybrid ?? view)?.scoreboard
+  if (has(cur)) return cur
+  for (const k of [...phases].reverse()) {
+    const sb = runData?.[k]?.hybrid?.scoreboard
+    if (has(sb)) return { ...sb, _phase: k }
+  }
+  return cur
+}
+
 const LENS_LABEL = { utilitarian: 'Utilitarian · most people protected', rawls: 'Rawls · best for the worst-off', sufficiency: 'Sufficiency · fewest left unprotected' }
 
 function EthicsPanel({ ethics }) {
@@ -95,7 +106,7 @@ function PowerPanel({ sb }) {
   ]
   return (
     <>
-      <h3>Power, sized for the hottest year</h3>
+      <h3>Power, sized for the hottest year{sb._phase ? ` · phase ${sb._phase}` : ''}</h3>
       {rows.map(([k, val]) => (
         <div key={k} className="card"><div className="card-head"><span>{k}</span><b>{val}</b></div></div>
       ))}
@@ -238,6 +249,9 @@ export default function App() {
 
   const earth = useCallback(() => {
     setHazards(new Set(MOVABLE))
+    setTab('harm')
+    setScene({ title: "Earth's turn", text: 'every worst case at once: 1-in-500 river flood, 1-in-1000 storm tide on 2100 sea level, wildfire, landslide, the 475-year quake' })
+    setTimeout(() => setScene(null), 6500)
     setEarthTurn(true)
     setTimeout(() => setEarthTurn(false), 6000)
   }, [])
@@ -328,7 +342,7 @@ export default function App() {
           ))}
         </div>
         {tab === 'ethics' && <EthicsPanel ethics={data.runs[run]?.ethics?.[phase]} />}
-        {tab === 'power' && <PowerPanel sb={(phaseData.hybrid ?? view)?.scoreboard} />}
+        {tab === 'power' && <PowerPanel sb={powerScoreboard(data.runs[run], phases, phase, view)} />}
         {tab === 'frontier' && <FrontierPanel runData={data.runs[run]} phases={phases} today={today?.today} current={phase} mayor={mayor} />}
         {tab === 'compare' && <ComparePanel phaseData={phaseData} today={today?.today} />}
         <button className="receipts-btn" onClick={() => setDrawer(true)}>🧾 Receipts for this view</button>
@@ -413,6 +427,8 @@ export default function App() {
           </div>
         </div>
       )}
+
+      {earthTurn && <div className="earth-banner">EARTH'S TURN</div>}
 
       <footer className="chronicler panel">
         📜 {scene ? `${scene.title}: ${scene.text}` : view

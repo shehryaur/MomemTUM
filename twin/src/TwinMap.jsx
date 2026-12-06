@@ -22,14 +22,15 @@ async function baseLayers(viewer) {
   layers.removeAll()
   if (ARCGIS_KEY) {
     Cesium.ArcGisMapService.defaultAccessToken = ARCGIS_KEY
-    layers.addImageryProvider(
-      await Cesium.ArcGisMapServerImageryProvider.fromBasemapType(Cesium.ArcGisBaseMapType.SATELLITE),
-    )
+    const imagery = await Cesium.ArcGisMapServerImageryProvider.fromBasemapType(Cesium.ArcGisBaseMapType.SATELLITE)
+    if (viewer.isDestroyed()) return
+    layers.addImageryProvider(imagery)
     try {
-      viewer.terrainProvider = await Cesium.ArcGISTiledElevationTerrainProvider.fromUrl(
+      const terrain = await Cesium.ArcGISTiledElevationTerrainProvider.fromUrl(
         'https://elevation3d.arcgis.com/arcgis/rest/services/WorldElevation3D/Terrain3D/ImageServer',
         { token: ARCGIS_KEY },
       )
+      if (!viewer.isDestroyed()) viewer.terrainProvider = terrain
     } catch (e) {
       console.warn('Terrain unavailable, using the ellipsoid', e)
     }
@@ -94,13 +95,15 @@ export default function TwinMap({ data, activeHazards, view, showBuildings, eart
     scene.skyAtmosphere.show = true
     scene.fog.enabled = true
     viewer.clock.currentTime = Cesium.JulianDate.fromIso8601('2026-12-05T19:30:00Z')
+    viewer.clock.shouldAnimate = true // particles and the water material update with the clock
+    viewer.clock.multiplier = 1
     baseLayers(viewer).catch((e) => console.error('Base layers failed', e))
     viewer.camera.setView(HOME)
 
     refs.current.buildings = addBuildings(scene, data.buildings)
     Cesium.GeoJsonDataSource.load(data.boundary, {
       stroke: Cesium.Color.fromCssColorString('#f8fafc'), fill: Cesium.Color.TRANSPARENT, strokeWidth: 2, clampToGround: true,
-    }).then((s) => viewer.dataSources.add(s))
+    }).then((s) => { if (!viewer.isDestroyed()) viewer.dataSources.add(s) })
 
     refs.current.zones = new Cesium.CustomDataSource('zones')
     refs.current.flood = new Cesium.CustomDataSource('flood')
@@ -124,7 +127,7 @@ export default function TwinMap({ data, activeHazards, view, showBuildings, eart
           fabric: {
             type: 'Water',
             uniforms: {
-              baseWaterColor: Cesium.Color.fromCssColorString('#1d6fb8').withAlpha(0.75),
+              baseWaterColor: Cesium.Color.fromCssColorString('#2b8be0').withAlpha(0.95),
               normalMap: Cesium.buildModuleUrl('Assets/Textures/waterNormals.jpg'),
               frequency: 1200.0, animationSpeed: 0.02, amplitude: 4.0, specularIntensity: 0.6,
             },
@@ -175,7 +178,16 @@ export default function TwinMap({ data, activeHazards, view, showBuildings, eart
         properties: { tile: t },
       })
     }
-    if (refs.current.water) refs.current.water.show = activeHazards.has('flood_river') || activeHazards.has('flood_coast')
+    const floodOn = activeHazards.has('flood_river') || activeHazards.has('flood_coast')
+    if (refs.current.water) refs.current.water.show = floodOn
+    // flood extents are small in Valparaíso (102 + 316 people): fly to them the first time they're switched on
+    const viewer = viewerRef.current
+    if (floodOn && !refs.current.flewToFlood && viewer && !earthTurn) {
+      refs.current.flewToFlood = true
+      const xs = data.flood.polygons.flatMap((p) => p.ring.map((c) => c[0]))
+      const ys = data.flood.polygons.flatMap((p) => p.ring.map((c) => c[1]))
+      viewer.camera.flyTo({ destination: Cesium.Rectangle.fromDegrees(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)), duration: 2.5 })
+    }
   }, [data, activeHazards, earthTurn])
 
   // People dots (source tiles only) and move arcs for the selected plan.
@@ -256,11 +268,12 @@ export default function TwinMap({ data, activeHazards, view, showBuildings, eart
         image: canvas,
         startColor: Cesium.Color.ORANGE.withAlpha(0.9),
         endColor: Cesium.Color.DARKGRAY.withAlpha(0.0),
-        startScale: 2.0, endScale: 7.0,
+        startScale: 1.0, endScale: 4.0,
+        sizeInMeters: true,
         minimumParticleLife: 1.2, maximumParticleLife: 3.0,
-        minimumSpeed: 8.0, maximumSpeed: 20.0,
-        imageSize: new Cesium.Cartesian2(28, 28),
-        emissionRate: 30.0,
+        minimumSpeed: 25.0, maximumSpeed: 60.0,
+        imageSize: new Cesium.Cartesian2(60, 60),
+        emissionRate: 40.0,
         emitter: new Cesium.ConeEmitter(Cesium.Math.toRadians(25.0)),
         modelMatrix: Cesium.Transforms.eastNorthUpToFixedFrame(pos),
         lifetime: 8.0,
@@ -274,10 +287,11 @@ export default function TwinMap({ data, activeHazards, view, showBuildings, eart
     if (!viewer || !earthTurn) return
     let n = 0
     const id = setInterval(() => {
-      const d = (n % 2 ? 1 : -1) * 0.0015
-      viewer.camera.twistRight(d)
-      if (++n > 24) clearInterval(id)
-    }, 40)
+      const d = (n % 2 ? 1 : -1) * (40 - n)
+      viewer.camera.moveRight(d)
+      viewer.camera.moveUp(d * 0.4)
+      if (++n > 36) clearInterval(id)
+    }, 45)
     return () => clearInterval(id)
   }, [earthTurn])
 
