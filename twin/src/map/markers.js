@@ -237,5 +237,5 @@ export function addLandUse(projects, tileById) {
   })
 }
 
-export const FOREST = Cesium.Color.fromCssColorString(PROJECT_COLORS.native_forest).withAlpha(0.3)
+export const FOREST = Cesium.Color.fromCssColorString('#2f6b3c').withAlpha(0.16) // a light wash: the satellite ground shows through
 export const FOREST_PICKED = Cesium.Color.fromCssColorString('#bbf7d0').withAlpha(0.6)
