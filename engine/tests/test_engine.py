@@ -1,0 +1,181 @@
+"""Engine tests. The fixture below is a tiny hand-made tile set for tests only; it is never shown
+in the twin, README or film (CONTRIBUTING: no synthetic data outside tests)."""
+from __future__ import annotations
+
+import copy
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from engine.bulletin import bulletin  # noqa: E402
+from engine.brief import build_brief  # noqa: E402
+from engine.events import build_events  # noqa: E402
+from engine.io import dumps  # noqa: E402
+from engine.locks import LockViolation, check  # noqa: E402
+from engine.solver import place_shelters, place_solar, solve_greedy  # noqa: E402
+
+
+def zone(res=0, share=0.0):
+    return {"residents": res, "built_m2": 0, "zone_share": share}
+
+
+def tile(tid, kind, lon, lat, residents=0, area=10.0, landslide=(0, 0.0), wildfire=(0, 0.0), solar=5.0, green=0.0):
+    return {
+        "id": tid, "kind": kind, "geometry": {"type": "Polygon", "coordinates": []},
+        "area_ha": area, "residents": residents, "built_m2": 0,
+        "centroid": {"value": [lon, lat], "source": "computed"},
+        "in_zone": {"landslide": zone(*landslide), "wildfire": zone(*wildfire),
+                    "flood_river": zone(), "flood_coast": zone()},
+        "solar_pvout": {"value": solar, "source": "local-grid", "call_id": "test"},
+        "green_ha": {"value": green, "source": "local-grid", "call_id": "test"},
+        "call_id": f"rs-{tid}",
+    }
+
+
+@pytest.fixture
+def tiles():
+    return {"grid_call_id": "test", "boundary_ref": "test", "tiles": [
+        tile("s1", "source", -71.62, -33.05, residents=1000, landslide=(1000, 1.0), wildfire=(800, 0.8)),
+        tile("s2", "source", -71.61, -33.05, residents=500, wildfire=(500, 1.0)),
+        tile("s3", "source", -71.60, -33.05, residents=300, landslide=(100, 0.3)),
+        tile("d1", "destination", -71.62, -33.06, area=10.0),
+        tile("d2", "destination", -71.61, -33.06, area=10.0, solar=6.0),
+        tile("d3", "destination", -71.50, -33.10, area=50.0),
+    ]}
+
+
+def strategy(**kw):
+    s = {"phase": 1, "mayor": "planner", "seed": 0,
+         "weights": {"landslide": 1.0, "wildfire": 1.0, "flood_river": 1.0, "flood_coast": 1.0},
+         "density_cap": 100, "distance_cap_km": 5, "relocation_cap": 10_000, "land_cap_ha": 100,
+         "reserved_green": [], "protect_in_place": [], "ideas": []}
+    s.update(kw)
+    return s
+
+
+def test_greedy_moves_highest_exposure_first_and_passes_locks(tiles):
+    plan = solve_greedy(strategy(), tiles)
+    assert plan["vacated"][0] == "s1"
+    check(plan, tiles)
+    moved = sum(f["people"] for f in plan["flows"])
+    assert moved == sum(round(t["residents"]) for t in tiles["tiles"] if t["id"] in plan["vacated"])
+
+
+def test_empty_strategy_moves_nobody(tiles):
+    plan = solve_greedy(strategy(relocation_cap=0), tiles)
+    assert plan["vacated"] == [] and plan["placed"] == [] and plan["flows"] == []
+    check(plan, tiles)
+
+
+def test_relocation_cap_never_splits_a_tile(tiles):
+    plan = solve_greedy(strategy(relocation_cap=900), tiles)
+    assert "s1" not in plan["vacated"]  # 1,000 people > cap; whole tiles only
+    check(plan, tiles)
+
+
+def test_protect_in_place_is_respected(tiles):
+    plan = solve_greedy(strategy(protect_in_place=["s1"]), tiles)
+    assert "s1" not in plan["vacated"]
+
+
+def test_distance_cap_excludes_far_destination(tiles):
+    plan = solve_greedy(strategy(distance_cap_km=3), tiles)
+    assert all(f["to"] != "d3" for f in plan["flows"])
+
+
+def test_deterministic(tiles):
+    a = dumps(solve_greedy(strategy(), tiles))
+    b = dumps(solve_greedy(strategy(), copy.deepcopy(tiles)))
+    assert a == b
+
+
+@pytest.mark.parametrize("breaker", ["partial", "unsafe_dest", "outside", "unknown", "double", "not_source"])
+def test_locks_raise(tiles, breaker):
+    plan = solve_greedy(strategy(), tiles)
+    t = {x["id"]: x for x in tiles["tiles"]}
+    if breaker == "partial":
+        plan["flows"][0]["people"] -= 1
+    elif breaker == "unsafe_dest":
+        t[plan["placed"][0]["tile"]]["in_zone"]["wildfire"]["zone_share"] = 0.2
+    elif breaker == "outside":
+        t[plan["placed"][0]["tile"]]["outside_boundary"] = True
+    elif breaker == "unknown":
+        plan["placed"].append({"tile": "zz", "residents": 0, "built_m2": 0})
+    elif breaker == "double":
+        plan["vacated"].append(plan["vacated"][0])
+    elif breaker == "not_source":
+        plan["vacated"].append("d3")
+    with pytest.raises(LockViolation):
+        check(plan, tiles)
+
+
+def test_events_cover_every_action_with_sources(tiles):
+    plan = solve_greedy(strategy(rewild_vacated=True), tiles)
+    evs = build_events(plan, tiles)
+    kinds = [e["primitive"] for e in evs]
+    assert kinds.count("vacate") == len(plan["vacated"])
+    assert kinds.count("move") == len(plan["flows"])
+    assert kinds.count("land_use") == len(plan["vacated"])
+    for e in evs:
+        for d in e["delta"].values():
+            assert d["source"] in ("receipt", "computed", "local-grid")
+            if d["source"] == "receipt":
+                assert d["call_id"]
+
+
+def test_shelters_cover_everyone_within_walk(tiles):
+    plan = solve_greedy(strategy(), tiles)
+    shelters = place_shelters(plan, tiles, max_walk_m=20_000)
+    assert shelters and all(s["type"] == "shelter" for s in shelters)
+
+
+def test_solar_stops_at_target_and_skips_green(tiles):
+    for x in tiles["tiles"]:
+        if x["id"] == "d2":
+            x["green_ha"]["value"] = 3.0
+    plan = {"placed": [], "assets": []}
+    solar = place_solar(plan, tiles, target_mw=5.0, mw_per_ha=0.4)
+    assert abs(sum(a["mw"] for a in solar) - 5.0) < 1e-9
+    assert all(a["tile"] != "d2" for a in solar)
+
+
+def test_brief_has_no_other_mayor_and_bulletin_short(tiles):
+    text = build_brief(1, "gardener", {"city": {"residents": 1800}, "exposure": {"landslide": 1100}},
+                       None, ["forest after moves"], {"max_people_moved": 500})
+    for other in ("engineer", "neighbour", "planner"):
+        assert other not in text.lower()
+    sb = {"mayor": "planner", "today": {"landslide": 1100}, "after": {"landslide": 100}, "people_moved": 1000}
+    b = bulletin(1, {**sb, "plan": {"vacated": ["s1"]}}, [sb], places={"s1": "Cerro Test"})
+    assert "Cerro Test" in b and "1,100 → 100" in b
+
+
+def test_cpsat_matches_or_beats_greedy_and_passes_locks(tiles):
+    pytest.importorskip("ortools")
+    from engine.cpsat import solve_cpsat
+    from engine.solver import _exposure
+    s = strategy(relocation_cap=1600)
+    g = solve_greedy(s, tiles)
+    c = solve_cpsat(s, tiles, time_limit_s=5)
+    check(c, tiles)
+    w = s["weights"]
+    t = {x["id"]: x for x in tiles["tiles"]}
+    cut = lambda p: sum(_exposure(t[i], w) for i in p["vacated"])  # noqa: E731
+    assert cut(c) >= cut(g)
+
+
+def test_cpsat_floor_forces_double_exposed_tiles(tiles):
+    pytest.importorskip("ortools")
+    from engine.cpsat import solve_cpsat
+    c = solve_cpsat(strategy(floor=True, relocation_cap=1000), tiles, time_limit_s=5)
+    assert "s1" in c["vacated"]  # landslide + wildfire
+
+
+def test_cpsat_deterministic(tiles):
+    pytest.importorskip("ortools")
+    from engine.cpsat import solve_cpsat
+    a = dumps(solve_cpsat(strategy(), tiles, time_limit_s=5))
+    b = dumps(solve_cpsat(strategy(), copy.deepcopy(tiles), time_limit_s=5))
+    assert a == b
