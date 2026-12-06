@@ -1,6 +1,6 @@
 # Valparaíso 3D twin
 
-CesiumJS twin of the plan, on **real, receipted data only**:
+CesiumJS twin of the plan, on receipted data; design assumptions are labelled `assumption` on screen:
 
 - 117,235 Overture building footprints at GHSL heights (100 m cell mean)
 - six hazard chips (one at a time); 363 worst-case flood water surfaces

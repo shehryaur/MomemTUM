@@ -5,8 +5,7 @@ from pathlib import Path
 
 import pytest
 
-pytest.importorskip("ortools")
-from scoring import adopt  # noqa: E402
+from scoring import adopt
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -35,6 +34,6 @@ def test_adopted_is_below_today_for_people_and_buildings(built):
 
 
 def test_committed_files_match_a_rebuild(built):
-    saved = json.loads(adopt.ADOPTED_PLAN.read_text())
     from engine.io import dumps
-    assert saved == json.loads(dumps(built["plan"]))
+    for path, key in ((adopt.ADOPTED_PLAN, "plan"), (adopt.ADOPTED_BOARD, "board"), (adopt.ADOPTION, "adoption")):
+        assert json.loads(path.read_text()) == json.loads(dumps(built[key])), path.name
