@@ -14,7 +14,7 @@ Sources: cool-apron draft 1 → Fable research + fetching-agouti critique (Ali's
 
 ## 2. Three facts that shape everything
 1. **The earthquake can't be moved away from.** Its zone is the whole city and nobody may leave, so plan(quake) = today(quake). Retrofits are real policy but change no toolkit number: reported as a structural measure, never as reduced exposure. Say this on the first slide.
-2. **The hazard optimum is trivial; the trade-off is the story.** ≈219,848 people (local-grid step) live in landslide ∪ wildfire on 3,561 safe ha (≈62/ha). A pure "max cut" solver says "move 83% of the city". The centre of the pitch is the **frontier: exposure removed vs people moved** (and distance, land used).
+2. **The hazard optimum is trivial; the trade-off is the story.** ≈219,848 people (local-grid step) live in landslide ∪ wildfire on 3,540 safe ha (≈62/ha). A pure "max cut" solver says "move 83% of the city". The centre of the pitch is the **frontier: exposure removed vs people moved** (and distance, land used).
 3. **Score plans as sums of receipted numbers** (tile catalogue, §3), so the local-vs-PangeAI gap is zero by construction.
 
 ## 3. Receipted tile catalogue (build first tonight)
@@ -25,7 +25,7 @@ Sources: cool-apron draft 1 → Fable research + fetching-agouti critique (Ali's
 - Labels: 219,848 (union) and 114,260 (overlap) are **local-grid script steps** (land_budget.py on export_grid 098cd9df0c2cdf13). Only the 69,898 lower bound (140,661 + 193,447 − 264,210) is pure receipts.
 
 ## 4. Who decides what
-- **Mayor (LLM):** sets 6–8 parameters from its fixed persona: hazard weights w_h, density cap ρ, distance cap D, relocation cap R, land cap L ≤ 3,561 ha, reserved green tiles, protect-in-place tiles. Plus creative project ideas.
+- **Mayor (LLM):** sets 6–8 parameters from its fixed persona: hazard weights w_h, density cap ρ, distance cap D, relocation cap R, land cap L ≤ 3,540 ha, reserved green tiles, protect-in-place tiles. Plus creative project ideas.
 - **Solver (deterministic):** OR-Tools CP-SAT (fixed seed, 1 worker, 10–30 s) or PuLP/CBC; a greedy solver first, as fallback and sanity bound. Transport model: vacate source tiles, open destination tiles, flows f_ij; everyone rehoused; density, land, relocation and distance caps; floor tiles forced. Objective: max weighted cut − λ·people-km − μ·land, or lexicographic.
 - **Evaluator:** sums of tile receipts; finalists re-checked with fresh PangeAI calls.
 - **Reflection (LLM):** reads the scored result and the bulletin, adjusts its parameters next round.

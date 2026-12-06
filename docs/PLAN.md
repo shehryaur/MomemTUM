@@ -34,7 +34,7 @@ Organiser guidance (Discord, Marek Miltner): improving the resilience of an **ex
 | Heat | 0 days >35 °C; cooling 394 degree-days (p90, 2041–60) | read_sites fb3dff302f27c355 |
 | Green / biomass carbon | 26,967 ha / 860,091 t | 533b3725f338e2f4 |
 | Landslide ∪ wildfire | 219,848 (**local-grid script step**, not a tool reply) | export_grid 098cd9df0c2cdf13 + land_budget.py |
-| Safe buildable land | **3,561 ha** (sum of the 180 receipted destination tiles; the earlier 6,612 ha local-grid estimate is retired) | tiles.json, data/derived/brief_inputs.json |
+| Safe buildable land | **3,540 ha** (sum of the 179 receipted destination tiles; D5-r180-c315 dropped for liquefaction; the earlier 6,612 ha local-grid estimate is retired) | tiles.json, data/derived/brief_inputs.json |
 
 Three facts shape everything:
 1. **The earthquake can't be lowered by moving people** (the whole city is in the zone). Retrofits are reported as a structural measure, never as reduced exposure.
