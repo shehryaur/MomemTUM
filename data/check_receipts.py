@@ -355,8 +355,11 @@ def computed(calls: dict) -> tuple[dict[str, dict], list[dict]]:
 
 
 def _lookup(raw: str, seen: dict[str, str]) -> str | None:
+    # Only the number as written (and without trailing zeros): rounding happens on the reply side, never here,
+    # so an invented decimal cannot match a rounded neighbour.
     v = raw.replace(",", "")
-    return seen.get(v) or next((seen[k] for k in sorted(_forms(float(v))) if k in seen), None)
+    stripped = v.rstrip("0").rstrip(".") if "." in v else v
+    return seen.get(v) or seen.get(stripped)
 
 
 def check() -> tuple[list[dict], list[dict]]:

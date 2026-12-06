@@ -108,6 +108,8 @@ export function flyControls(viewer) {
       drag = null
       if (raf) cancelAnimationFrame(raf)
       raf = 0
+      Cesium.Cartesian3.clone(Cesium.Cartesian3.ZERO, vel)
+      last = 0
       canvas.removeEventListener('keydown', onDown)
       canvas.removeEventListener('keyup', onUp)
       canvas.removeEventListener('blur', onBlur)

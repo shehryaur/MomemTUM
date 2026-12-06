@@ -34,10 +34,14 @@ export async function sampleGround(terrain, fp) {
   const pts = Array.from(fp.lon, (x, i) => Cesium.Cartographic.fromDegrees(x, fp.lat[i]))
   await Cesium.sampleTerrain(terrain, 13, pts)
   const ground = new Float64Array(pts.length)
+  let missing = 0
   for (let i = 0; i < pts.length; i++) {
     const h = pts[i].height
-    ground[i] = Number.isFinite(h) && h > -100 && h < 5000 ? h : 0
+    const ok = Number.isFinite(h) && h > -100 && h < 5000
+    if (!ok) missing++
+    ground[i] = ok ? h : 0
   }
+  if (missing) console.warn(`terrain: no ground height for ${missing} of ${pts.length} buildings; drawn at 0 m`)
   return ground
 }
 
@@ -55,7 +59,7 @@ export function addBuildings(scene, fp, ground) {
         geometry: new Cesium.PolygonGeometry({
           polygonHierarchy: new Cesium.PolygonHierarchy(Cesium.Cartesian3.fromDegreesArray(Array.from(pts))),
           height: ground ? g - SINK_M : 0,
-          extrudedHeight: g + (Number.isFinite(fp.h[i]) ? fp.h[i] : 3),
+          extrudedHeight: g + fp.h[i],
           vertexFormat: Cesium.PerInstanceColorAppearance.VERTEX_FORMAT,
         }),
         attributes: {

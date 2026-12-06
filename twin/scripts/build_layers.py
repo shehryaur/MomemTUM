@@ -3,7 +3,7 @@
     python3 twin/scripts/build_layers.py
 
 Inputs (all receipted, see data/derived/*manifest*.json and data/ledger/):
-  data/derived/tiles.json        445 source + 180 destination tiles, in_zone per hazard (read_sites)
+  data/derived/tiles.json        624 tiles (sources and destinations), in_zone per hazard (read_sites)
   data/derived/buildings.geojson 117,235 Overture footprints (export_features 7524f3d5d05c0fcc)
   data/derived/heights.json      GHSL 100 m cell-mean height per footprint (b16d0be7390a5ecb)
   data/derived/flood.geojson     363 water surfaces, surface_m on EGM2008
@@ -379,7 +379,8 @@ def build_adoption(meta: dict) -> None:
     out["after_built"] = {**out["after_built"], "liquefaction": 0}
     out["sources"] = {"today": CHECK_CITY, "today_built": CHECK_CITY, "after": "computed:scoring/adopt.py",
                       "after_built": "computed:scoring/adopt.py", "people_moved": "computed:scoring/adopt.py",
-                      "power": "computed:mayors/power.py"}
+                      "power": "computed:mayors/power.py",
+                      "liquefaction_after": f"{CHECK_CITY} (0 in zone today); computed:scoring/score.py refuses homes in the zone"}
     out["power"] = {k: sb[k] for k in POWER_KEYS if k in sb}
     (OUT / "adoption.json").write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     meta["adoption"] = {"adopted": adoption["adopted"], "people_moved": sb["people_moved"]}

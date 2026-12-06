@@ -79,7 +79,7 @@ export default function TwinMap({
       try {
         terrain = await baseLayers(viewer)
       } catch (e) {
-        console.error('Base layers failed', e)
+        console.error('Base layers failed', String(e?.message ?? e).split('?')[0])
       }
       if (!alive) return
       let ground = null

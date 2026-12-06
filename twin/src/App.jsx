@@ -126,7 +126,7 @@ function WhyTable({ adoption }) {
               <td className="who">{x}{x === adoption.adopted && <span title="adopted"> ★</span>}</td>
               {MOVABLE.flatMap((h) => metrics.map((m) => {
                 const v = adoption.cells[x]?.[`${h}.${m}`]
-                return <td key={`${h}${m}`} data-source={ADOPT_SRC} className={v === best[`${h}.${m}`] ? 'win' : ''} title={fmt(v ?? 0)}>{compact(v ?? 0)}</td>
+                return <td key={`${h}${m}`} data-source={ADOPT_SRC} className={v === best[`${h}.${m}`] ? 'win' : ''} title={fmt(v)}>{v === undefined ? '–' : compact(v)}</td>
               }))}
               <td>{adoption.cells_won?.[x] ?? 0}/8</td>
             </tr>
@@ -146,17 +146,17 @@ function findFor(finds, id) {
 
 function HomeCard({ home, tile, onClose }) {
   const rows = [
-    ['Residents placed', home.residents, ''],
-    ['Floors', home.floors, ''],
-    ['Footprint', home.footprint_m2, 'm²'],
-    ['Height', home.height_m, 'm', `assumption: ${home.storey_m ?? 3} m storey`],
+    ['Residents placed', home.residents, '', home.source],
+    ['Floors', home.floors, '', home.source],
+    ['Footprint', home.footprint_m2, 'm²', home.source],
+    ['Height', home.height_m, 'm', 'assumption', `assumption: floors x ${fmt(home.storey_m)} m storey`],
   ]
   return (
     <div className="pick" data-testid="home-card">
       <div className="pick-head"><b>New homes · {tile?.neighbourhood || home.tile}</b><button className="x" onClick={onClose}>×</button></div>
-      {rows.map(([name, value, unit, tag]) => (
-        <div key={name} className="pnum" data-testid="num-row" data-source={home.source} title={`source: ${home.source}`}>
-          <span>{name}{tag && <small className="tag"> {tag}</small>}</span><b>{fmt(value)} <small>{unit}</small></b><SourceChip source={home.source} />
+      {rows.map(([name, value, unit, source, tag]) => (
+        <div key={name} className="pnum" data-testid="num-row" data-source={source} title={`source: ${source}`}>
+          <span>{name}{tag && <small className="tag"> {tag}</small>}</span><b>{fmt(value)} <small>{unit}</small></b><SourceChip source={source} />
         </div>
       ))}
     </div>
@@ -205,10 +205,10 @@ function FindCard({ find, onClose }) {
   const source = find.receipts?.length ? find.receipts.join(',') : 'computed:bonus/finds.py'
   return (
     <div className="pick">
-      <div className="pick-head"><b>{find.pick ? `Pick ${find.n}: ` : ''}{find.class}</b><button className="x" onClick={onClose}>×</button></div>
+      <div className="pick-head"><b>{find.n !== undefined ? `Pick ${find.n}: ` : ''}{find.class}</b><button className="x" onClick={onClose}>×</button></div>
       <div className="pnum" data-testid="num-row" data-source={source}><span>Zone</span><b>{HAZARD_LABELS[find.hazard] ?? find.hazard}</b></div>
-      <div className="pnum" data-testid="num-row" data-source={source}><span>Zone share</span><b>{Math.round((find.zone_share ?? 0) * 100)}%</b></div>
-      <div className="pnum" data-testid="num-row" data-source={source}><span>Confidence</span><b>{Math.round((find.confidence ?? 0) * 100)}%</b></div>
+      <div className="pnum" data-testid="num-row" data-source={source}><span>Zone share</span><b>{find.zone_share === undefined ? '–' : `${Math.round(find.zone_share * 100)}%`}</b></div>
+      <div className="pnum" data-testid="num-row" data-source="computed:bonus/finds.py"><span>Confidence (our model)</span><b>{find.confidence === undefined ? '–' : `${Math.round(find.confidence * 100)}%`}</b></div>
       {find.chip && <img className="sat" src={`${import.meta.env.BASE_URL}layers/${find.chip}`} alt={`satellite chip, pick ${find.n}`} />}
       {find.receipts?.length > 0 && <div className="receipt">receipts · {find.receipts.join(', ')}</div>}
       <div className="receipt">Sentinel-2 RGB only</div>

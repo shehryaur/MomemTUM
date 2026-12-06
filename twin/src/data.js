@@ -2,13 +2,14 @@
 // twin/scripts/build_layers.py (served from twin/public/layers/). No synthetic data.
 const BASE = `${import.meta.env.BASE_URL}layers/`
 
-async function get(name) {
+async function get(name, optional = false) {
   const r = await fetch(`${BASE}${name}`)
+  if (optional && r.status === 404) return null // an optional layer that was not built
   if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`)
   return r.json()
 }
 
-const getOptional = (name) => get(name).catch(() => null)
+const getOptional = (name) => get(name, true)
 
 export async function loadTwinData() {
   const [boundary, tiles, flood, runs, buildings, finds, projects, adoption, plan] = await Promise.all([
@@ -26,11 +27,12 @@ export async function loadTwinData() {
   for (const t of tiles.tiles) {
     let x = 0
     let y = 0
-    for (const [lon, lat] of t.ring) {
+    const ring = t.ring.length > 1 && t.ring[0][0] === t.ring.at(-1)[0] && t.ring[0][1] === t.ring.at(-1)[1] ? t.ring.slice(0, -1) : t.ring
+    for (const [lon, lat] of ring) {
       x += lon
       y += lat
     }
-    t.centroid = [x / t.ring.length, y / t.ring.length]
+    t.centroid = [x / ring.length, y / ring.length]
   }
   const projectList = projects?.projects ?? []
   const projectById = Object.fromEntries(projectList.map((p) => [p.id, p]))

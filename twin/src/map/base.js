@@ -8,21 +8,34 @@ const ARCGIS_KEY = import.meta.env.VITE_ARCGIS_KEY
 export const PUBLIC_IMAGERY = 'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
 const TERRAIN_URL = 'https://elevation3d.arcgis.com/arcgis/rest/services/WorldElevation3D/Terrain3D/ImageServer'
 
+// Never let the key reach a log: Cesium's error messages carry the full request URL.
+const redact = (e) => String(e?.message ?? e).replaceAll(ARCGIS_KEY || '\u0000', '***')
+
+const publicImagery = () => new Cesium.UrlTemplateImageryProvider({
+  url: PUBLIC_IMAGERY,
+  maximumLevel: 19,
+  credit: 'Esri, Maxar, Earthstar Geographics, and the GIS User Community',
+})
+
 // Adds imagery and, when keyed, terrain. Resolves to the terrain provider, or null on the ellipsoid.
+// A bad key or no network falls back to the public imagery, so the twin always opens.
 export async function baseLayers(viewer) {
   const layers = viewer.imageryLayers
-  layers.removeAll()
   if (!ARCGIS_KEY) {
-    layers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({
-      url: PUBLIC_IMAGERY,
-      maximumLevel: 19,
-      credit: 'Esri, Maxar, Earthstar Geographics, and the GIS User Community',
-    }))
+    layers.removeAll()
+    layers.addImageryProvider(publicImagery())
     return null
   }
   Cesium.ArcGisMapService.defaultAccessToken = ARCGIS_KEY
-  const imagery = await Cesium.ArcGisMapServerImageryProvider.fromBasemapType(Cesium.ArcGisBaseMapType.SATELLITE)
+  let imagery
+  try {
+    imagery = await Cesium.ArcGisMapServerImageryProvider.fromBasemapType(Cesium.ArcGisBaseMapType.SATELLITE)
+  } catch (e) {
+    console.warn(`Keyed imagery unavailable, using public imagery: ${redact(e)}`)
+    imagery = publicImagery()
+  }
   if (viewer.isDestroyed()) return null
+  layers.removeAll()
   layers.addImageryProvider(imagery)
   try {
     const terrain = await Cesium.ArcGISTiledElevationTerrainProvider.fromUrl(TERRAIN_URL, { token: ARCGIS_KEY })
@@ -30,7 +43,7 @@ export async function baseLayers(viewer) {
     viewer.terrainProvider = terrain
     return terrain
   } catch (e) {
-    console.warn('Terrain unavailable, using the ellipsoid', e)
+    console.warn(`Terrain unavailable, using the ellipsoid: ${redact(e)}`)
     return null
   }
 }

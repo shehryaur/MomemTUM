@@ -4,8 +4,9 @@ export const NEW_HOMES = Cesium.Color.fromCssColorString('#2dd4bf')
 const GRID = 3
 const M_PER_DEG = 111320
 
-// New homes on each placed tile: a 3 x 3 grid of blocks whose total area is the plan's footprint_m2
-// and whose height is its height_m (floors x 3 m). Pickable as {kind:'home', id: tile}.
+// New homes on each placed tile: a 3 x 3 grid of blocks sized to the plan's footprint_m2 (each block capped
+// at 90% of its grid cell, so a narrow tile draws less than footprint_m2) and as tall as its height_m
+// (floors x the assumed storey height). Pickable as {kind:'home', id: tile}.
 export function addNewHomes(scene, placed, tileById, ground) {
   const instances = []
   for (const p of placed) {

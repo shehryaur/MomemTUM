@@ -60,7 +60,9 @@ def pick(boards: dict[str, dict]) -> dict:
                       _v(b["after_built"][h]) < _v(b["today_built"][h]) for h in MOVABLE_HAZARDS)
     table = {m: cells(b) for m, b in boards.items()}
     keys = next(iter(table.values())).keys()
-    passed = [m for m in boards if gate[m]] or list(boards)
+    passed = [m for m in boards if gate[m]]
+    if not passed:
+        raise ValueError("no plan passes the hazard gate (fewer people and buildings than today)")
     won = {m: sum(1 for k in keys if table[m][k] == min(table[o][k] for o in passed)) for m in passed}
     biomass = {m: _v(boards[m]["biomass_t"]["lost"]) for m in passed}
     adopted = min(passed, key=lambda m: (-won[m], biomass[m], m))
