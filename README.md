@@ -2,6 +2,8 @@
 
 *Build Hard or Die Trying: Utopia vs the Earth* (PangeAI · TUM.ai MomenTUM, San Francisco).
 
+**Live 3D twin:** https://momentum-valparaiso-twin.vercel.app
+
 Four AI mayors, each grounded in a large, well-known governance framework, redesign **Valparaíso, Chile** to survive every worst-case hazard in PangeAI's data. Every plan is scored on **real PangeAI numbers**: people and buildings left in harm's way. Over **5 phases (2026–2050)** the best moves are adopted into a shared city, each mayor hears what worked and adapts, and a deterministic solver places every move. The result is shown in a **3D twin** where you can press **"Earth's turn"**.
 
 ## For judges / Geoffrey
@@ -10,6 +12,7 @@ Every claim maps to a file and a receipt. Numbers are in the sections below; `da
 
 | Criterion | What proves it | Where |
 |---|---|---|
+| **Live twin** | Open it in a browser: Tour, Earth's turn, hazard chips, Drone 3D, Council. | https://momentum-valparaiso-twin.vercel.app |
 | **Hazard-proof** (30) | People and building footprint in the worst-case zone, today vs the adopted plan, for landslide, wildfire, river flood and coastal flood. Earthquake and heat are city-wide and reported, not gated. | Results below; `runs/final/adopted_scoreboard.json`, `runs/final/adoption.json`, `scoring/score.py`, `scoring/adopt.py`; receipts in `data/ledger/` and `data/raw/replies/` |
 | **Smart** (15) | LLM picks strategy only; a fixed-seed solver places whole tiles; code does every sum; every reply is recorded and replayed. Four mayors learn across 5 phases. | How it works below; `engine/cpsat.py`, `engine/locks.py`, `mayors/replies/`, `docs/PERSONAS.md`, `docs/LEARNING-LOOP.md` |
 | **Sustainable** (15) | Biomass, green land and clean power, with assumptions labelled. Biomass falls (31,716 t lost); we say so. | "Sustainable and power" in Results; `engine/metrics.py`, `data/derived/power_inputs.json`, `docs/DATA-LIMITS.md` |
