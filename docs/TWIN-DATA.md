@@ -6,7 +6,7 @@ A source is a PangeAI `call_id`, `"computed:<script>"` for a committed step on r
 
 ## Adopted plan
 `scoring/adopt.py` picks the final plan by the brief's Hazard-proof rubric over the four phase-5 plans
-(gate: fewer people and buildings than today in every hazard; then most hazard x {people, buildings}
+(gate: fewer people and buildings than today in each of the four movable hazards, landslide, wildfire, river flood and coastal flood; liquefaction has no residents today; then most hazard x {people, buildings}
 cells won; then least biomass lost). It writes `runs/final/adopted_plan.json`,
 `runs/final/adopted_scoreboard.json` and `runs/final/adoption.json`. The council history
 (`runs/final/p*_hybrid_*`) stays as recorded. Everything downstream (export, README, twin) reads the
@@ -21,7 +21,7 @@ adopted plan.
   "adopted_from": "planner",
   "projects": [
     {
-      "id": "asset-wind-0",               // unique, stable: <kind>-<type>-<index in plan list>
+      "id": "asset-wind-108",             // unique, stable: <kind>-<type>-<index in plan list>
       "kind": "asset",                    // "asset" | "measure" | "land_use"
       "type": "wind",                     // plan type string
       "label": "Wind turbine",            // short human name
@@ -29,11 +29,11 @@ adopted plan.
       "tile": "D5-r175-c355",
       "lon": -71.6, "lat": -33.0,         // tile centroid (tiles.json centroid), deterministic offset per index so icons don't stack
       "what": "one line, from infra.json 'what' or a fixed label",
-      "rule": "G8",                       // paper rule id when the plan/infra names one, else the plan's rule string, else null
+      "rule": null,                       // measures: infra.json rule ids joined, else the plan item's rule string, else null; assets and land use are always null
       "numbers": [
         {"name": "Power", "value": 0.6261, "unit": "MW", "source": "computed:engine/solver.py"},
         {"name": "Site safety check", "value": null, "unit": "", "source": "8cbd1f32e1a6a783"},
-        {"name": "Wind power at 100 m", "value": 260.5, "unit": "W/m2", "source": "1e4073596ff3191e"}
+        {"name": "Wind power at 100 m", "value": 270.1, "unit": "W/m2", "source": "1e4073596ff3191e"}
       ]
     }
   ]
@@ -42,13 +42,13 @@ adopted plan.
 A call_id source is allowed only when that reply contains that exact value (or the tile field it carries).
 Numbers come only from the plan item itself (with its `call_id`) and the tile's receipted fields in
 `data/derived/tiles.json` (`solar_pvout`, `wind_power_100m`, `slope_mean_deg`, `biomass_t`,
-`green_ha`, `in_zone.*` from the tile `call_id`). A plan number with no call_id gets
-`"source": "computed:engine/<file>.py"` if the engine computed it from receipted inputs, else
-`"assumption"`.
+`green_ha`, `in_zone.*` from the tile `call_id`). Plan-item numbers (power, energy, residents
+covered) always get `"source": "computed:engine/<file>.py"` (`item_number` in `build_layers.py`); the
+item's `call_id` is shown only as the "Site safety check" row (value null), never as the number's source.
 
 ### `adoption.json`
 Copy of `runs/final/adoption.json` plus `today`/`today_built` per hazard and the adopted scoreboard's
-`after`, `after_built`, `people_moved`, `biomass_t`, `green_ha`, power summary. The sidebar reads only this
+`after`, `after_built` (the liquefaction entry is labelled by its source in `sources`), `people_moved`, `biomass_t`, `green_ha`, power summary. The sidebar reads only this
 for its big numbers.
 
 `sources` names each block's source (`today`: check_city call_id; `after`, `people_moved`:
@@ -72,7 +72,7 @@ App looks the id up in the loaded JSON; TwinMap never formats numbers.
 ## Hazards the twin can switch on (all six)
 `flood_coast`, `flood_river`, `landslide`, `wildfire`, `liquefaction`, `hot_days`.
 Draw each only inside its real zone (tile zone_share > 0, flood polygons for floods). Liquefaction has 0
-residents (say so). `hot_days` is city-wide at about 28 km (say so; draw as a light whole-city tint).
+residents (say so). `hot_days` is city-wide and coarse (about 28 km, see `docs/DATA-LIMITS.md`; say so; draw as a light whole-city tint).
 One hazard at a time by default.
 
 ## Test hook (always on)

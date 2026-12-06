@@ -9,7 +9,11 @@ CALL_ID = re.compile(r"^[0-9a-f]{16}$")
 def _known_call_ids() -> set:
     ids = {p.stem for p in (ROOT / "data" / "raw" / "replies").glob("*.json")}
     for ledger in (ROOT / "data" / "ledger").glob("*.jsonl"):
-        ids |= set(re.findall(r'"call_id":\s*"([0-9a-f]{16})"', ledger.read_text(encoding="utf-8")))
+        for line in ledger.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                row = json.loads(line)
+                if isinstance(row, dict) and row.get("call_id"):
+                    ids.add(row["call_id"])
     return ids
 
 
@@ -37,7 +41,7 @@ def test_ids_unique_and_counts_match_plan():
     assert len(projects) == len(plan["measures"]) + len(plan["assets"]) + len(plan["land_use"])
 
 
-def test_positions_deterministic_and_near_tile_centroid():
+def test_positions_near_tile_centroid_and_unique():
     tiles = {t["id"]: t for t in json.loads((ROOT / "data/derived/tiles.json").read_text())["tiles"]}
     seen = set()
     for p in _projects():
@@ -49,8 +53,15 @@ def test_positions_deterministic_and_near_tile_centroid():
 
 def test_adoption_has_big_numbers():
     a = json.loads((ROOT / "twin/public/layers/adoption.json").read_text(encoding="utf-8"))
-    for k in ("adopted", "today", "today_built", "after", "after_built", "people_moved", "biomass_t", "green_ha", "power"):
-        assert k in a
+    assert isinstance(a["people_moved"], (int, float)) and a["people_moved"] > 0
+    for k, field in (("biomass_t", "after"), ("green_ha", "after")):
+        assert isinstance(a[k][field], (int, float)) and a[k][field] > 0, k
+    for k in ("today", "today_built"):
+        assert all(isinstance(v, (int, float)) and v >= 0 for v in a[k].values()), k
+        assert any(v > 0 for v in a[k].values()), k
+    for k in ("after", "after_built"):
+        assert all(isinstance(v, (int, float)) and v >= 0 for v in a[k].values()), k
+    assert a["adopted"] and a["power"]["clean_mw"]["value"] > 0
 
 
 def _numbers_in(node) -> list:
@@ -62,23 +73,42 @@ def _numbers_in(node) -> list:
     return [v for item in items for v in _numbers_in(item)]
 
 
-def test_call_id_values_are_in_their_receipt():
+ZONE_NAMES = {"coastal flood": "flood_coast", "river flood": "flood_river", "landslide": "landslide", "wildfire": "wildfire"}
+
+
+def _reply_numbers(call_id: str) -> list:
+    reply = json.loads((ROOT / "data/raw/replies" / f"{call_id}.json").read_text(encoding="utf-8"))
+    return _numbers_in(reply.get("payload", reply))
+
+
+def test_call_id_values_equal_their_receipt_field():
+    """Each receipted number equals (after the stated rounding) the exact field it names."""
     tiles = {t["id"]: t for t in json.loads((ROOT / "data/derived/tiles.json").read_text())["tiles"]}
     for p in _projects():
         tile = tiles[p["tile"]]
         grid = {(f["call_id"], f["value"]) for f in tile.values()
                 if isinstance(f, dict) and f.get("call_id") and isinstance(f.get("value"), (int, float))}
         for n in p["numbers"]:
-            s, v = n["source"], n["value"]
+            s, v, name = n["source"], n["value"], n["name"]
             if not CALL_ID.match(s):
                 continue
             if v is None:
-                assert n["name"] == "Site safety check", (p["id"], n)
+                assert name == "Site safety check", (p["id"], n)
                 continue
             if (s, v) in grid:
                 continue
-            reply = json.loads((ROOT / "data/raw/replies" / f"{s}.json").read_text(encoding="utf-8"))
-            assert any(abs(x - v) <= 0.5 for x in _numbers_in(reply.get("payload", reply))), (p["id"], n)
+            if name in ("Residents of this tile today", "Residents who live here today"):
+                raw = tile["residents"]
+            elif " in the " in name and name.endswith(" zone today"):
+                raw = tile["in_zone"][ZONE_NAMES[name.split(" in the ")[1][: -len(" zone today")]]]["residents"]
+            elif name == "Worst-case water level to hold out":
+                assert any(abs(x - v) < 1e-9 for x in _reply_numbers(s)), (p["id"], n)
+                continue
+            else:
+                raise AssertionError(("unmapped receipted number", p["id"], n))
+            assert s == tile["call_id"], (p["id"], n)
+            assert v == round(raw), (p["id"], n)
+            assert any(abs(x - raw) < 0.01 for x in _reply_numbers(s)), (p["id"], n)
 
 
 def test_plan_item_values_never_carry_a_call_id():

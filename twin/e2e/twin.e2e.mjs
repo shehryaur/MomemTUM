@@ -10,7 +10,7 @@ const { chromium } = require(PW)
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const SHOTS = process.env.SHOTS ?? path.resolve(HERE, 'shots')
-const BASE = process.env.BASE_URL ?? 'http://localhost:5190'
+const BASE = process.env.TWIN_URL ?? process.env.BASE_URL ?? 'http://localhost:5190'
 const HEADED = process.env.HEADED === '1'
 fs.mkdirSync(SHOTS, { recursive: true })
 
@@ -124,10 +124,13 @@ await step('load', async (ev) => {
   await page.goto(BASE, { waitUntil: 'domcontentloaded' })
   await page.waitForFunction(() => window.__twin?.ready === true, null, { timeout: 60000 })
   ev(`__twin.ready after ${((Date.now() - t0) / 1000).toFixed(1)}s`)
-  ev('projects registered:', await page.evaluate(() => window.__twin.projects.length), `(json ${projectsJson.projects.length})`)
+  const nProj = await page.evaluate(() => window.__twin.projects.length)
+  ev('projects registered:', nProj, `(json ${projectsJson.projects.length})`)
+  if (nProj !== projectsJson.projects.length) throw new Error(`registered ${nProj} != projects.json ${projectsJson.projects.length}`)
   await sleep(4000)
-  const buf = await page.screenshot({ path: `${SHOTS}/e2e-load.png` })
-  const st = await pixelStats(buf)
+  await page.screenshot({ path: `${SHOTS}/e2e-load.png` })
+  const canvasBuf = await page.locator('canvas').first().screenshot()
+  const st = await pixelStats(canvasBuf)
   ev('pixel stats', { std: +st.std.toFixed(1), colours: st.colours })
   if (st.std < 15 || st.colours < 30) throw new Error('screenshot looks blank')
   const gl = await page.evaluate(() => { const c = document.querySelector('canvas'); return !!(c && (c.getContext('webgl2') || c.getContext('webgl'))) })
@@ -329,8 +332,21 @@ await step('sidebar', async (ev) => {
   const bigs = Object.fromEntries(rows.filter((r) => r.big).map((r) => [r.label.trim(), r.big]))
   ev('big values', bigs)
   if (!rows.filter((r) => r.big).length) throw new Error('no big numbers')
-  const moved = bigs['People moved']
-  if (moved !== fmt(adoptionJson.people_moved)) throw new Error(`People moved ${moved} != adoption.json ${fmt(adoptionJson.people_moved)}`)
+  const A = adoptionJson
+  const expected = {
+    'People moved': [fmt(A.people_moved), 'computed:scoring/adopt.py'],
+    'Clean power': [fmt(A.power?.clean_mw?.value), A.sources?.power ?? 'computed'],
+    'Biomass carbon': [fmt(A.biomass_t?.after), 'computed'],
+    'Green land': [fmt(A.green_ha?.after), 'computed'],
+    'Rewilding gain': [fmt(A.green_ha?.gained_by_rewilding), 'assumption'],
+  }
+  for (const r of rows.filter((x) => x.big)) {
+    const exp = expected[r.label.trim()]
+    if (!exp) throw new Error(`unexpected big number row: ${r.label}`)
+    if (r.big !== exp[0]) throw new Error(`${r.label} ${r.big} != adoption.json ${exp[0]}`)
+    if (!r.src.includes(exp[1])) throw new Error(`${r.label} source '${r.src}' lacks '${exp[1]}'`)
+  }
+  ev('big numbers checked against adoption.json:', rows.filter((x) => x.big).length)
   const row = await page.locator('.why tr.adopted').first().textContent()
   ev('adopted row:', row.replace(/\s+/g, ' ').trim().slice(0, 80), '| adoption.json adopted =', adoptionJson.adopted)
   if (!/planner/.test(row) || adoptionJson.adopted !== 'planner') throw new Error('planner not shown as adopted')
@@ -341,7 +357,6 @@ await step('sidebar', async (ev) => {
 })
 
 await shot('final')
-const ignorable = []
 const fails = results.filter((r) => !r.pass)
 console.log('\nconsole errors:', consoleErrors.length)
 for (const e of consoleErrors.slice(0, 30)) console.log('  ', e)

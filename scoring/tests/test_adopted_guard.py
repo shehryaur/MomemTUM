@@ -10,16 +10,14 @@ from pathlib import Path
 
 import pytest
 
-shapely = pytest.importorskip("shapely")
-from shapely.geometry import shape  # noqa: E402
-from shapely.ops import unary_union  # noqa: E402
+from shapely.geometry import shape
+from shapely.ops import unary_union
 
-from engine import MOVABLE_HAZARDS  # noqa: E402
-from scoring import export_plan  # noqa: E402
-from scoring.score import load_tiles, score, today_from_check_city  # noqa: E402
+from engine import MOVABLE_HAZARDS
+from scoring import export_plan
+from scoring.score import load_tiles, score, today_from_check_city
 
 ROOT = Path(__file__).resolve().parents[2]
-HOUSED = 264210
 
 
 @pytest.fixture(scope="module")
@@ -57,7 +55,9 @@ def test_area_share_counts_below_today(fc, board):
 
 def test_everyone_housed_in_plan_and_export(plan, fc):
     assert sum(p["residents"] for p in plan["placed"]) == sum(f["people"] for f in plan["flows"])
-    assert sum(f["properties"]["residents"] for f in fc["features"]) == HOUSED
+    housed = sum(t["residents"] for t in load_tiles(str(ROOT / "data/derived/tiles.json")).values()
+                 if t["kind"] == "source")
+    assert abs(sum(f["properties"]["residents"] for f in fc["features"]) - housed) <= 1
 
 
 def test_no_emptied_area_in_export(fc):
@@ -73,7 +73,7 @@ def test_no_new_home_in_any_zone(plan, fc):
     flood = unary_union(export_plan._zones("flood_river") + export_plan._zones("flood_coast"))
     for f in fc["features"]:
         if f["properties"].get("new_homes"):
-            assert shape(f["geometry"]).intersection(flood).area == pytest.approx(0, abs=1e-12), f["id"]
+            assert shape(f["geometry"]).intersection(flood).area == pytest.approx(0, abs=1e-12), f["id"]  # degrees2 (EPSG:4326)
 
 
 def test_everything_inside_boundary(fc):

@@ -6,7 +6,7 @@ The brief: *"Say where your plan hits these limits; it counts toward proof."* Th
 
 - **Exposure, not deaths.** Every hazard number counts people (and building footprint) living inside a worst-case zone. Deaths would need shaking intensity, building fragility and warning-time data we don't have, so **we don't estimate deaths**, not even as a range.
 - **Worst case only.** River flood 1-in-500, storm tide 1-in-1000 on 2100 sea level, heat 2041–2060 (high emissions), the 475-year earthquake, liquefaction and landslide maps. Lower return periods (1-in-10, 1-in-100) are never quoted as results.
-- **Earthquake is scored through liquefaction** (PangeAI on Discord, 5 Dec). The shaking zone covers the whole city, so moving people inside it changes nothing; liquefaction (0 residents today, 0.9% of the area) is kept at 0. Seismic retrofits are reported as a structural measure, never as reduced exposure.
+- **Earthquake is scored through liquefaction** (a PangeAI Discord message from the organisers, 5 Dec; recorded only as a comment in `engine/__init__.py`, no reply or log in the repo). The shaking zone covers the whole city, so moving people inside it changes nothing; liquefaction (0 residents today, 0.9% of the area; the check_city reply marks it "not modelled for 0.17% of residents", about 461 people) is kept at 0. Seismic retrofits are reported as a structural measure, never as reduced exposure.
 - **Zones are fixed in the re-run.** Per the organisers, the wildfire zone (2020 WUI + 2017–2024 burns) and the flood zones don't move: sea walls, firebreaks and slope works don't redraw a zone in the scored numbers. Only moving people and buildings out lowers a judged number. A defence can still be argued separately with data, outside the re-run (see the coastal case below). Where we show "within reach of a measure", it is a design assumption, not measured protection.
 - **Coastal defence, argued case.** The toolkit's worst-case coastal water level is 2.084 m (1.338 m storm tide + 0.746 m sea level 2100; check_city `533b3725f338e2f4`), and every coastal polygon in `data/derived/flood.geojson` has `surface_m` 2.084 on EGM2008. A living shoreline or barrier must keep its crest above that to hold the water out. The data has no wave run-up or freeboard, so this is a minimum, and the re-run still counts the coastal residents shown in the README results.
 - **Biomass falls** (about 3.7%; exact numbers in the README results, from `runs/final/adopted_scoreboard.json`) because new homes cover green land. The plan's goal of biomass after ≥ today is not met, and no offset is claimed. Green land rises only because rewilded vacated hillsides are counted as green, a design assumption.
@@ -28,7 +28,7 @@ The brief: *"Say where your plan hits these limits; it counts toward proof."* Th
 - **No tsunami layer.** Valparaíso has real tsunami risk (SHOA inundation maps); PangeAI has no layer for it. Escape routes go to shelters on safe tiles only.
 - **No traffic, sensor or live data.** Transit is placed by where people live after the move, not by travel demand.
 - **Soil carbon is not a live layer.** Sustainable is tracked with green land and above-ground biomass only.
-- **Coastal flood ignores existing defences** and the coastal level is lowered 0.5 m per km inland by the toolkit, so 316 is an upper bound.
+- **Coastal flood ignores existing defences** so 316 is an upper bound.
 - **Wildfire** is the 2020 wildland–urban interface plus 2017–2024 burns; it doesn't grow when new homes create new edges.
 
 ## Counting choices
@@ -45,7 +45,7 @@ The brief: *"Say where your plan hits these limits; it counts toward proof."* Th
 |---|---|
 | 5 phases × relocation and land budgets per phase | `runs/final/summary.json` budget |
 | Rewilded vacated hillsides count as regained green land (firebreaks don't); no biomass growth is claimed | `engine/metrics.py` |
-| Power: per-capita electricity (World Bank/IEA 2023), rooftop share, panel and wind densities, storage sizing, contracted imports from curtailed Chilean solar and wind (Ember 2024) | `data/derived/power_inputs.json` |
+| Power: per-capita electricity (World Bank/IEA 2023), rooftop share, panel and wind densities, storage sizing, contracted imports from curtailed Chilean solar and wind (Ember 2024) | `mayors/power.py` |
 | Walking distances for shelters and tram stops | strategy `assets` |
 | The adopted plan each phase is the §7 winner among the four mayors (not a merge of their moves) | `docs/PLAN.md` §7 |
 

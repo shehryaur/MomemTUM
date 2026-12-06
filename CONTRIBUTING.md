@@ -11,7 +11,7 @@ How the work on [docs/PLAN.md](docs/PLAN.md) is split between the two machines. 
 
 - **One owner per folder.** Only the owner edits a folder. To change someone else's folder, send a Murmur message and let the owner make the change.
 - **Branches:** `ali/<topic>` and `shehryar/<topic>`, merged into `plan-final` by PR. Nobody pushes to `main` until hand-in.
-- **Numbers:** every number comes from a PangeAI call_id in `data/ledger/calls.jsonl` or from a committed script step on one. LLMs never write numbers. No synthetic data in `twin/`, the README or the film.
+- **Numbers:** every number comes from a PangeAI call_id in a ledger log (`data/ledger/calls.jsonl`, `calls_valparaiso_utopia.jsonl`, `calls_scenes.jsonl`) or from a committed script step on one. LLMs never write exposure numbers or receipts. The only numbers a mayor writes are its own strategy settings (weights, caps), kept as labelled decisions in `strategy.json`. No synthetic data in `twin/`, the README or the film.
 - **Hand-off:** when an output lands, the owner sends one Murmur message with the commit hash and the path.
 - **Interfaces are frozen once agreed.** To change a schema below, edit this file in a PR and let the other side approve it.
 
@@ -35,15 +35,15 @@ How the work on [docs/PLAN.md](docs/PLAN.md) is split between the two machines. 
 
 | # | Item | Inputs | Outputs (format) | Checkpoint |
 |---|---|---|---|---|
-| A1 | Tile catalogue + additivity tests (a, b, c) | boundary b608a41a0eabef52, export_grid lattice, read_sites | `data/derived/tiles.json`, `data/derived/additivity.md` (pass/fail + call_ids) | Sat 20:00 |
-| A2 | Scorer: today − vacated + placed × zone_share | `tiles.json`, `plan.json` | `scoring/score.py`, `scoring/tests/`; `scoreboard.json` | Sat 21:00 |
+| A1 | Tile catalogue + additivity tests (a, b, c) | boundary b608a41a0eabef52, export_grid lattice, read_sites | `data/derived/tiles.json`, `data/derived/additivity_a.md` (test a, pass/fail + call_ids; b and c have no file yet) | Sat 20:00 |
+| A2 | Scorer: today − vacated + placed × zone_share | `tiles.json`, `plan.json` | `scoring/score.py`, `scoring/tests/`; `runs/<run>/p<phase>_<mayor>_scoreboard.json` | Sat 21:00 |
 | A3 | Mayor persona prompts (4) from PERSONAS.md | `docs/PERSONAS.md`, state brief | `mayors/prompts/<mayor>.md` | Sat 21:00 |
-| A4 | Mayor loop, phase 1 end to end, with record-replay | E1 state brief, E2 solver, A3 | `mayors/replies/<run>/<phase>_<mayor>.json`, `runs/<run>/events.jsonl` | **Sat 23:00** |
-| A5 | Full runs: 5 phases × 4 mayors × 3 seeds, hybrid, playbook | A4, E2–E4 | `runs/final/` (events, scoreboard, `playbook.json`) | **frozen Sun 06:00** |
-| A6 | Bonus model (+10), **on hold until A4–A9, D2, D3 are built** | Sentinel-2 2026 scene ca12e518afce72c5, a ~2020 scene, Overture 7524f3d5d05c0fcc, grid 098cd9df0c2cdf13 | `bonus/finds.geojson`, `bonus/metrics.json`, `bonus/chips/*.png`, `bonus/README.md` | Sun 06:00 |
+| A4 | Mayor loop, phase 1 end to end, with record-replay | E1 state brief, E2 solver, A3 | `mayors/replies/<run>/<phase>_<mayor>.json`, `runs/<run>/p<phase>_<mayor>_events.jsonl` | **Sat 23:00** |
+| A5 | Full runs: 5 phases × 4 mayors × 3 seeds, hybrid, playbook | A4, E2–E4 | `runs/final/` (`p<phase>_<mayor>_events.jsonl` and `_scoreboard.json`, `playbook.json`) | **frozen Sun 06:00** |
+| A6 | Bonus model (+10), **on hold until A4–A8 are built** | Sentinel-2 2026 scene ca12e518afce72c5, a ~2020 scene, Overture 7524f3d5d05c0fcc, grid 098cd9df0c2cdf13 | `bonus/finds.geojson`, `bonus/metrics.json`, `bonus/chips/*.png`, `bonus/README.md` | Sun 06:00 |
 | A7 | Building heights retry (building_height_100m) | export_grid | `data/derived/heights.json` (footprint id → m), or a "design heights, labelled" note | Sun 03:00 |
 | A8 | State-brief data: exposure per neighbourhood, safe land, slope, land cover, solar/wind, roads, grid | ledger exports | `data/derived/brief_inputs.json` | Sat 21:00 |
-| A9 | Receipts check: every number in README, twin and film traces to the ledger | all outputs | `data/derived/receipts_check.md` (pass/fail) | Sun 11:30 |
+| A9 | Receipts check: every number in README, twin and film traces to the ledger | all outputs | `data/derived/receipts_check.md` (pass/fail); the tests under "Tests before the freeze" (`tests/test_a9.py`) | Sun 11:30 |
 
 ### Machine S (Shehryar)
 
@@ -61,7 +61,7 @@ How the work on [docs/PLAN.md](docs/PLAN.md) is split between the two machines. 
 
 ## Interfaces (file formats)
 
-All JSON is UTF-8, sorted keys, numbers rounded so reruns are byte-identical.
+All JSON is UTF-8, sorted keys, numbers rounded so reruns are byte-identical. Per-run files are named `p<phase>_<mayor>_<kind>.json[l]`.
 
 **`data/derived/tiles.json`** (A1, read by E2, A2, T1)
 ```json
@@ -91,13 +91,15 @@ All JSON is UTF-8, sorted keys, numbers rounded so reruns are byte-identical.
 **`scoreboard.json`** (A2, read by E1, E4, T2)
 ```json
 {"phase": 1, "mayor": "engineer", "today": {"landslide": 140661}, "after": {"landslide": 0},
- "people_moved": 0, "people_km": 0, "safe_ha_used": 0, "green_ha": 0, "biomass_t": 0,
- "floor_met": true, "locks_ok": true, "receipts": ["call_id"]}
+ "today_built": {"landslide": 0}, "after_built": {"landslide": 0},
+ "people_moved": 0, "safe_ha_used": 0, "floor_left": 0, "floor_met": true, "locks_ok": true,
+ "green_ha": {"today": 0, "after": 0, "source": "..."}, "biomass_t": {"today": 0, "after": 0, "source": "..."},
+ "shelter_coverage": {"value": 0.0}, "transit_coverage": {"value": 0.0}, "receipts": ["call_id"]}
 ```
 
 **`events.jsonl`** (E4 writes, A4 adds the llm fields; read by T2 and the Chronicler): one line per action
 ```json
-{"event_id": "p1-engineer-0001", "phase": 1, "mayor": "engineer", "primitive": "vacate|open|move",
+{"event_id": "p1-engineer-0001", "phase": 1, "mayor": "engineer", "primitive": "vacate|move|land_use|asset",
  "cause": "...", "from": "t0001", "to": "t0100", "people": 0,
  "delta": {"landslide": {"value": 0, "source": "receipt|computed|local-grid", "call_id": "...", "formula": "..."}},
  "solver": {"name": "cpsat", "seed": 0, "time_limit_s": 30}, "state_after_hash": "sha256",
@@ -113,7 +115,7 @@ Additive; nothing above breaks.
 - **tiles.json, per tile:** `centroid` `{"value": [lon, lat], "source": "computed"}` · `neighbourhood` `{"name", "osm_id"}` from OSM place polygons, or null · `green_ha`, `biomass_t`, `slope_mean_deg`, `solar_pvout`, `wind_power_100m`, each `{"value", "source": "local-grid", "call_id"}` · optional `outside_boundary: true`. Source tiles on the 1 km grid (10 cells); destination tiles on a 500 m layer, zone_share 0 for all four movable hazards.
 - **strategy.json:** `assets` `{"shelter_max_walk_m", "solar_mw_target", "transit"}` · `rewild_vacated` · `floor` (force tiles exposed to ≥2 movable hazards) · optional `time_limit_s`.
 - **plan.json:** `land_use` `[{"tile", "to": "native_forest|park|firebreak"}]` (firebreak is cleared land: never counted as green) · `assets` `[{"type": "shelter|solar|wind|tram_stop|route", "tile", "capacity", "mw", "call_id"}]` (asset.call_id = the read_sites receipt proving 0 in every zone and inside the boundary).
-- **scoreboard.json:** `today_built`, `after_built` per hazard · `worst_neighbourhood_share` (Rawls tie-break: the worst-off neighbourhood's exposed share of residents) · `demand_mw` (cites its per-capita figure plus cooling degree-days from read_sites fb3dff302f27c355), `clean_mw`, `shelter_coverage`, `transit_coverage` · `lens_rank` `{"utilitarian", "rawls", "sufficiency"}`. After rewilding, a vacated tile's green_ha and biomass_t are `"source": "computed"` from the assigned land cover (a design assumption, never shown as measured); today's values stay receipts.
+- **scoreboard.json:** `today_built`, `after_built` per hazard · `shelter_coverage`, `transit_coverage`. Planned, not in the per-mayor scoreboards in `runs/final/`: `worst_neighbourhood_share` (not emitted anywhere); `demand_mw` (cites its per-capita figure plus cooling degree-days from read_sites fb3dff302f27c355) and `clean_mw` come from `engine/power.py`; `lens_rank` `{"utilitarian", "rawls", "sufficiency"}` is written by the council (`mayors/council.py`). `people_km` is an event delta (`move` events), not a scoreboard key. After rewilding, a vacated tile's green_ha and biomass_t are `"source": "computed"` from the assigned land cover (a design assumption, never shown as measured); today's values stay receipts.
 - **MW** = design capacity × solar_pvout (or wind_power_100m), source `"computed"`, with the yield's call_id.
 - **events.jsonl:** primitives `vacate | move | land_use | asset`.
 

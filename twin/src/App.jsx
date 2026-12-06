@@ -50,7 +50,7 @@ function Chip({ h, on, board, utopia, source, onClick }) {
     exact = utopia ? `${fmt(t)} → ${fmt(board.after?.[h] ?? t)}` : fmt(t)
   }
   return (
-    <button data-testid={`hz-${h}`} data-source={h === 'hot_days' ? 'climate grid' : source} title={`${exact ? exact + ' people · ' : ''}source: ${h === 'hot_days' ? 'climate grid' : source}`} className={`chip ${on ? 'on' : ''}`} style={{ '--c': HAZARD_COLORS[h] }} onClick={onClick}>
+    <button data-testid={`hz-${h}`} data-source={h === 'hot_days' ? TODAY_SRC : source} title={`${exact ? exact + ' people · ' : ''}source: ${h === 'hot_days' ? TODAY_SRC : source}`} className={`chip ${on ? 'on' : ''}`} style={{ '--c': HAZARD_COLORS[h] }} onClick={onClick}>
       <span className="dot" />
       <span className="chip-name">{label}</span>
       <span className="chip-delta">{delta}</span>
@@ -61,7 +61,7 @@ function Chip({ h, on, board, utopia, source, onClick }) {
 function Numbers({ board, hazard, utopia }) {
   if (!board) return <p className="note">Adoption data not built yet (run build_layers.py).</p>
   if (hazard === 'hot_days') {
-    return <p className="note">Heat days are city-wide (climate grid). No one is moved for heat, so there is no per-zone count.</p>
+    return <p className="note">Heat days are city-wide (source: {TODAY_SRC}). No one is moved for heat, so there is no per-zone count.</p>
   }
   const srcs = board.sources ?? {}
   const srcOf = (todayKey, afterKey) => {
