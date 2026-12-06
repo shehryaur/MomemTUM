@@ -1,7 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { loadTwinData, adoptedView } from './data'
 import TwinMap from './TwinMap'
 import SimMode from './sim/SimMode'
+import CameraHud, { FlyOverlay } from './CameraHud'
+import { SplatStrip, SplatView, useSplats } from './SplatGallery.jsx'
+import { createSound } from './sound'
+import { hazardSfx, playSfx, preloadSfx, stopAllSfx } from './sfx'
 import { HAZARDS, HAZARD_COLORS, HAZARD_LABELS, fmt } from './theme'
 
 const MOVABLE = ['flood_coast', 'flood_river', 'landslide', 'wildfire']
@@ -220,6 +224,28 @@ function FindCard({ find, onClose }) {
   )
 }
 
+const Icon = {
+  play: <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.8v10.4c0 .6.6.9 1.1.6l8.2-5.2a.7.7 0 0 0 0-1.2L5.1 2.2C4.6 1.9 4 2.2 4 2.8Z" /></svg>,
+  layers: <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true"><path d="M8 2 14.5 5.3 8 8.6 1.5 5.3z" /><path d="m1.5 8.2 6.5 3.3 6.5-3.3M1.5 11 8 14.3l6.5-3.3" /></svg>,
+  cube: <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true"><path d="M8 1.8 14 5v6L8 14.2 2 11V5z" /><path d="M2 5l6 3.2L14 5M8 8.2v6" /></svg>,
+  fly: <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="1.5" y="4" width="9.5" height="8" rx="1.5" /><path d="m11 7 3.5-2v6L11 9" /></svg>,
+  on: <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M2.5 6h2.5l3.5-3v10L5 10H2.5z" /><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.6a6 6 0 0 1 0 8.8" /></svg>,
+  off: <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M2.5 6h2.5l3.5-3v10L5 10H2.5z" /><path d="m11 6 4 4m0-4-4 4" /></svg>,
+}
+
+function Hero({ board }) {
+  const moved = board?.people_moved
+  if (!Number.isFinite(Number(moved))) return null
+  const housed = board?.housed
+  return (
+    <div className="hero" data-source="computed:scoring/adopt.py" title="source: computed:scoring/adopt.py">
+      <div className="hero-num">{fmt(moved)}</div>
+      <div className="hero-label">people moved to safe ground</div>
+      <div className="hero-sub">{Number.isFinite(Number(housed)) ? `${fmt(housed)} housed, all inside the city · ` : ''}<SourceChip source="computed:scoring/adopt.py" /></div>
+    </div>
+  )
+}
+
 export default function App() {
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
@@ -234,14 +260,36 @@ export default function App() {
   const [picked, setPicked] = useState(null)
   const [simOn, setSimOn] = useState(false)
   const [simInfo, setSimInfo] = useState(null)
+  const [hudOpen, setHudOpen] = useState(false)
+  const [sideOpen, setSideOpen] = useState(true)
+  const [viewer, setViewer] = useState(null)
+  const spots = useSplats()
+  const [showSplats, setShowSplats] = useState(false)
+  const [splat, setSplat] = useState(null)
+  const sound = useRef(null)
+  sound.current ??= createSound()
+  const [muted, setMuted] = useState(() => sound.current.muted)
+  const sfx = (fn, ...a) => { const e = sound.current; e.unlock(); e[fn]?.(...a) }
 
   useEffect(() => {
     loadTwinData().then(setData).catch((e) => setError(String(e)))
   }, [])
 
+  useEffect(() => { preloadSfx() }, [])
+
+  useEffect(() => {
+    if (!viewer || viewer.isDestroyed()) return undefined
+    const e = sound.current
+    e.ambient(true)
+    return e.attachCamera(viewer)
+  }, [viewer])
+
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key.toLowerCase() === 'f' && !e.metaKey && !e.ctrlKey && !/INPUT|TEXTAREA/.test(e.target.tagName)) setFly((v) => !v)
+      if (e.metaKey || e.ctrlKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return
+      const k = e.key.toLowerCase()
+      if (k === 'f') { sfx('click'); setFly((v) => !v) }
+      if (k === 'm') toggleMute()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -254,23 +302,40 @@ export default function App() {
   }, [utopia, data, simOn, simInfo])
 
   const toggleHazard = (h) => {
+    sound.current.unlock() // recorded hazard bed replaces the synth blip
+    hazardSfx(hazard !== h ? h : null)
     setEarthTurn(0)
     setAllWorst(false)
     setHazard((cur) => (cur === h ? null : h))
   }
   const toggleAll = () => {
+    hazardSfx(null)
     setEarthTurn(0)
     setHazard(null)
     setAllWorst((v) => !v)
   }
   const earth = () => {
+    sound.current.unlock() // recorded boom + siren carry Earth's turn
+    hazardSfx(null)
+    playSfx('boom', 0.9)
+    playSfx('siren', 0.55)
     setHazard(null)
     setAllWorst(false)
     setEarthTurn((n) => n + 1)
   }
   const tour = () => {
+    sound.current.unlock() // recorded whoosh opens the tour
+    hazardSfx(null)
+    playSfx('whoosh', 0.7)
     setUtopia(true)
     setTourTick((n) => n + 1)
+  }
+  function toggleMute() {
+    const e = sound.current
+    e.unlock()
+    e.setMuted(!e.muted)
+    setMuted(e.muted)
+    if (e.muted) stopAllSfx()
   }
 
   if (error) {
@@ -283,7 +348,16 @@ export default function App() {
       </div>
     )
   }
-  if (!data) return <div className="boot"><h1>Valparaíso Utopia</h1><p>Loading the city…</p></div>
+  if (!data) {
+    return (
+      <div className="veil" data-testid="boot">
+        <h1>Valparaíso Utopia</h1>
+        <p className="veil-tag">Four AI mayors redesign the city to survive the Earth's worst case</p>
+        <p>Reading the city's layers…</p>
+        <div className="bar"><i /></div>
+      </div>
+    )
+  }
 
   const srcs = board?.sources ?? {}
   const chipSource = [srcs.today ? withTool(srcs.today) : TODAY_SRC, ...(utopia ? [srcs.after ?? ADOPT_SRC] : [])].join(' · ')
@@ -293,7 +367,7 @@ export default function App() {
   const home = picked?.kind === 'home' ? data.plan?.placed.find((p) => p.tile === picked.id) : null
 
   return (
-    <div className={`app ${earthTurn ? 'earth' : ''} ${simOn ? 'sim-on' : ''}`}>
+    <div className={`app ${earthTurn ? 'earth' : ''} ${simOn ? 'sim-on' : ''} ${hudOpen ? 'hud-open' : ''} ${showSplats && !splat ? 'splats-open' : ''} ${sideOpen ? '' : 'side-closed'}`}>
       <TwinMap
         data={data}
         hazard={earthTurn ? null : hazard}
@@ -302,6 +376,7 @@ export default function App() {
         projects={utopia ? data.projects : []}
         earthTurn={earthTurn}
         onEarthTurnDone={() => { setEarthTurn(0); setAllWorst(true) }}
+        onViewer={setViewer}
         showMoves={showMoves}
         onPick={setPicked}
         tourTick={tourTick}
@@ -310,43 +385,55 @@ export default function App() {
       />
 
       <header className="topbar">
-        <div className="brand">Valparaíso Utopia</div>
-        <div className="seg">
-          <button className={!utopia && !simOn ? 'on' : ''} onClick={() => { setUtopia(false); setSimOn(false) }}>Today</button>
-          <button className={utopia && !simOn ? 'on' : ''} onClick={() => { setUtopia(true); setSimOn(false) }}>Utopia</button>
+        <div className="brand">
+          <svg className="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19h20" stroke="#5eead4" strokeWidth="2" strokeLinecap="round" /><path d="M4 19V11l4-3 4 3v8M12 19v-6l4-4 4 4v6" fill="none" stroke="#eaeff4" strokeWidth="1.8" strokeLinejoin="round" /></svg>
+          <b>Valparaíso Utopia</b><span>Utopia vs the Earth</span>
+        </div>
+        <div className="seg" role="group" aria-label="View">
+          <button className={!utopia && !simOn ? 'on' : ''} aria-pressed={!utopia && !simOn} onClick={() => { setUtopia(false); setSimOn(false) }}>Today</button>
+          <button className={utopia && !simOn ? 'on utopia' : 'utopia'} aria-pressed={utopia && !simOn} onClick={() => { setUtopia(true); setSimOn(false) }}>Utopia</button>
           <button data-testid="sim" className={simOn ? 'on' : ''} onClick={() => setSimOn(true)}>Simulation</button>
         </div>
-        <button data-testid="tour" className="btn" onClick={tour}>Tour</button>
-        <button data-testid="fly" className={`btn ${fly ? 'on' : ''}`} onClick={() => setFly((v) => !v)} title="WASD to fly, Q/E up/down">
-          Fly{fly && <span className="hint-inline">WASD to fly, Q/E up/down</span>}
-        </button>
-        <button className="btn earth-btn" onClick={earth}>Earth's turn</button>
+        <div className="actions">
+          <button data-testid="tour" className="btn primary" onClick={tour}>{Icon.play}Tour</button>
+          {spots.length > 0 && <button data-testid="drone3d" className={`btn ${showSplats ? 'on' : ''}`} onClick={() => { sfx('click'); setShowSplats((v) => !v) }} title="Real places rebuilt in 3D from drone video">{Icon.cube}Drone 3D</button>}
+          <button data-testid="fly" className={`btn ${fly ? 'on' : ''}`} onClick={() => { sfx('click'); setFly((v) => !v) }} title="WASD to fly, Q/E up/down">
+            {Icon.fly}Fly{fly && <span className="hint-inline">WASD to fly, Q/E up/down</span>}
+          </button>
+          <button data-testid="sound" className="btn icon" onClick={toggleMute} title={muted ? 'Sound off (M)' : 'Sound on (M)'} aria-label={muted ? 'Turn sound on' : 'Turn sound off'}>{muted ? Icon.off : Icon.on}</button>
+          <button className="btn earth-btn" onClick={earth}><span className="pip" />Earth's turn</button>
+        </div>
       </header>
 
       {simOn && <SimMode data={data} onStep={setSimInfo} />}
 
-      <div className="chips">
-        {HAZARDS.map((h) => (
-          <Chip key={h} h={h} on={hazard === h && !earthTurn && !allWorst} board={board} utopia={utopia} source={chipSource} onClick={() => toggleHazard(h)} />
-        ))}
-        <button data-testid="hz-all" className={`chip ${allWorst ? 'on' : ''}`} style={{ '--c': '#f97316' }} onClick={toggleAll} title="every movable worst case at once">
-          <span className="dot" /><span className="chip-name">All worst cases</span>
-        </button>
-        <button data-testid="moves" className={`chip ${showMoves ? 'on' : ''}`} style={{ '--c': '#16a34a' }} onClick={() => setShowMoves((v) => !v)}>
-          <span className="dot" /><span className="chip-name">Moves</span>
-        </button>
-        {data.finds && (
-          <button data-testid="finds" data-source="computed:bonus/finds.py" className={`chip ${showFinds ? 'on' : ''}`} style={{ '--c': '#db2777' }} onClick={() => setShowFinds((v) => !v)}>
-            <span className="dot" /><span className="chip-name">Model sees</span><span className="chip-delta">{fmt(data.finds.finds.length)}</span>
+      <div className="map-top">
+        <div className="chips">
+          {HAZARDS.map((h) => (
+            <Chip key={h} h={h} on={hazard === h && !earthTurn && !allWorst} board={board} utopia={utopia} source={chipSource} onClick={() => toggleHazard(h)} />
+          ))}
+          <button data-testid="hz-all" className={`chip ${allWorst ? 'on' : ''}`} style={{ '--c': '#f97316' }} onClick={toggleAll} title="every movable worst case at once">
+            <span className="dot" /><span className="chip-name">All worst cases</span>
           </button>
-        )}
+          <button data-testid="moves" className={`chip ${showMoves ? 'on' : ''}`} style={{ '--c': '#4ade80' }} onClick={() => { sfx('toggle', !showMoves); setShowMoves((v) => !v) }}>
+            <span className="dot" /><span className="chip-name">Relocation routes</span>
+          </button>
+          {data.finds && (
+            <button data-testid="finds" data-source="computed:bonus/finds.py" className={`chip ${showFinds ? 'on' : ''}`} style={{ '--c': '#db2777' }} onClick={() => { sfx('toggle', !showFinds); setShowFinds((v) => !v) }}>
+              <span className="dot" /><span className="chip-name">Satellite model finds</span><span className="chip-delta">{fmt(data.finds.finds.length)}</span>
+            </button>
+          )}
+        </div>
       </div>
 
-      <aside className="side">
+      {!sideOpen && <button className="side-toggle" data-testid="side-toggle" onClick={() => { sfx('click'); setSideOpen(true) }} aria-expanded="false" title="Show the numbers panel">{Icon.layers}Numbers</button>}
+      <aside className="side" aria-hidden={!sideOpen}>
+        <button className="side-close" data-testid="side-close" onClick={() => { sfx('click'); setSideOpen(false) }} aria-expanded="true" aria-label="Hide the numbers panel" title="Hide the numbers panel">×</button>
         {project && <ProjectCard project={project} onClose={() => setPicked(null)} />}
         {tile && <TileCard tile={tile} onClose={() => setPicked(null)} />}
         {home && <HomeCard home={home} tile={data.tileById[home.tile]} onClose={() => setPicked(null)} />}
         {find && <FindCard find={find} onClose={() => setPicked(null)} />}
+        {utopia && !hazard && <Hero board={board} />}
         <h2>{hazard ? HAZARD_LABELS[hazard] : '4 movable hazards'} · {utopia ? 'today → utopia' : 'today'}</h2>
         <Numbers board={board} hazard={hazard} utopia={utopia} />
         <WhyTable adoption={board} />
@@ -354,7 +441,11 @@ export default function App() {
 
       {hazard === 'liquefaction' && <div className="map-caption">{fmt(board?.today?.liquefaction ?? 0)} residents, {fmt(board?.today_built?.liquefaction ?? 0)} m² in liquefaction zones ({withTool(board?.sources?.today)})</div>}
       {earthTurn && <div className="earth-banner">EARTH'S TURN</div>}
-      <footer className="hint">drag to orbit · scroll to zoom · click any project for its numbers · F to fly</footer>
+      <CameraHud viewer={viewer && !viewer.isDestroyed() ? viewer : null} boundary={data.boundary} fly={fly} open={hudOpen} onToggle={() => { sfx('click'); setHudOpen((v) => !v) }} />
+      <FlyOverlay active={fly} />
+      <SplatStrip spots={spots} open={showSplats && !splat} onPick={(sp) => { sound.current.unlock(); playSfx('whoosh', 0.6); setFly(false); setSplat(sp) }} onClose={() => setShowSplats(false)} />
+      <SplatView spot={splat} viewer={viewer && !viewer.isDestroyed() ? viewer : null} onClose={() => { sfx('click'); setSplat(null) }} />
+      <footer className="hint">Drag to orbit · scroll to zoom · click a pin for its numbers · <kbd>F</kbd> fly · <kbd>M</kbd> sound</footer>
     </div>
   )
 }

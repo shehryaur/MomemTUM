@@ -1,8 +1,13 @@
 import * as Cesium from 'cesium'
 
-// No Cesium ion. With VITE_ARCGIS_KEY: Esri satellite basemap + Esri world terrain.
+// No Cesium ion token by default. VITE_CESIUM_ION_TOKEN only enables the drone Gaussian splats (and,
+// if ever wanted, Google photoreal tiles); without it the twin still opens and plays.
+const ION_TOKEN = import.meta.env.VITE_CESIUM_ION_TOKEN
+Cesium.Ion.defaultAccessToken = ION_TOKEN || undefined
+export const HAS_ION_TOKEN = !!ION_TOKEN
+
+// With VITE_ARCGIS_KEY: Esri satellite basemap + Esri world terrain.
 // Without it: Esri's public World Imagery tiles on the ellipsoid, so the twin always opens.
-Cesium.Ion.defaultAccessToken = undefined
 const ARCGIS_KEY = import.meta.env.VITE_ARCGIS_KEY
 
 export const PUBLIC_IMAGERY = 'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
