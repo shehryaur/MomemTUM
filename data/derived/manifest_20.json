@@ -1,0 +1,29 @@
+{
+ "grid_call_id": "098cd9df0c2cdf13",
+ "boundary_ref": "b608a41a0eabef52",
+ "kinds": {
+  "source": {
+   "geometry": "data/derived/tiles_20.json",
+   "save_shapes": [
+    "e2d2f9677d36516d",
+    "bbcee3528955017e",
+    "f93d30f5ce3d5de4"
+   ],
+   "read_sites": [
+    "90f20c44343dc677",
+    "bb87ca13ba66593b",
+    "0629aa4aa6753154",
+    "55ac92677cbc1106",
+    "ee00c85e1c3e56a1",
+    "6c32c23d65b06e17",
+    "d9191d7572c58e32",
+    "6df423482f027302",
+    "b9233c79c9c1c827",
+    "1a674e06fd9d488e",
+    "ab56096e5d40bd1e",
+    "4c90f35af2b873e3",
+    "55de88448e5a7408"
+   ]
+  }
+ }
+}
