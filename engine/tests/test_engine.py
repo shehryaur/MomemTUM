@@ -276,3 +276,27 @@ def test_rooftop_solar_uses_built_area_of_kept_and_new_homes(tiles):
     assert "s1" not in tiles_with and "s2" in tiles_with
     s2 = next(a for a in out if a["tile"] == "s2")
     assert abs(s2["mw"] - 10_000 * 0.5 * 0.2 / 1000) < 1e-9
+
+
+def test_liquefaction_destination_is_unsafe_and_locked(tiles):
+    for x in tiles["tiles"]:
+        if x["id"] == "d1":
+            x["liquefaction"] = {"residents": 0, "zone_share": 0.6}
+    plan = solve_greedy(strategy(), tiles)
+    assert all(p["tile"] != "d1" for p in plan["placed"])
+    check(plan, tiles)
+    plan["placed"].append({"tile": "d1", "residents": 0, "built_m2": 0})
+    with pytest.raises(LockViolation):
+        check(plan, tiles)
+
+
+def test_placed_built_m2_uses_footprint_per_resident(tiles):
+    from engine import BUILT_M2_PER_RESIDENT
+    plan = solve_greedy(strategy(), tiles)
+    for p in plan["placed"]:
+        assert p["built_m2"] == round(p["residents"] * BUILT_M2_PER_RESIDENT, 2)
+
+
+def test_brief_uses_quake_text_from_inputs():
+    text = build_brief(1, "planner", {"quake": "scored through liquefaction: 0 residents today"}, None, [], {})
+    assert "scored through liquefaction: 0 residents today" in text and "whole city" not in text

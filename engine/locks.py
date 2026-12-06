@@ -72,6 +72,9 @@ def check(plan: dict[str, Any], tiles_doc: dict[str, Any]) -> None:
             share = t.get("in_zone", {}).get(h, {}).get("zone_share", 0.0)
             if share and share > 0:
                 raise LockViolation(f"new homes on {p['tile']} sit inside {h} (zone_share {share})")
+        liq = (t.get("liquefaction") or {}).get("zone_share", 0) or 0
+        if liq > 0:
+            raise LockViolation(f"new homes on {p['tile']} sit inside liquefaction (zone_share {liq}); quake is scored through it")
         if p["residents"] < 0 or int(p["residents"]) != p["residents"]:
             raise LockViolation(f"placed residents on {p['tile']} must be a whole number ≥ 0")
 

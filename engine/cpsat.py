@@ -16,7 +16,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from engine import MOVABLE_HAZARDS
+from engine import BUILT_M2_PER_RESIDENT, MOVABLE_HAZARDS
 from engine.io import haversine_km
 from engine.solver import _exposure, _safe, val
 
@@ -100,7 +100,9 @@ def solve_cpsat(strategy: dict[str, Any], tiles_doc: dict[str, Any], seed: int |
         "solver": {"name": "cpsat", "seed": seed, "time_limit_s": time_limit_s,
                    "status": solver.StatusName(status)},
         "vacated": vacated,
-        "placed": [{"tile": t, "residents": n, "built_m2": 0} for t, n in sorted(placed_n.items())],
+        "placed": [{"tile": t, "residents": n,
+                    "built_m2": round(n * float(strategy.get("built_m2_per_resident") or BUILT_M2_PER_RESIDENT), 2)}
+                   for t, n in sorted(placed_n.items())],
         "flows": flows, "land_use": [], "assets": [],
     }
     if strategy.get("rewild_vacated"):
