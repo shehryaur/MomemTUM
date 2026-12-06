@@ -1,0 +1,54 @@
+{
+ "accuracy": 0.869,
+ "classes": {
+  "building": {
+   "f1": 0.514,
+   "iou": 0.346,
+   "pixels_labelled": 148244,
+   "precision": 0.388,
+   "recall": 0.759
+  },
+  "green": {
+   "f1": 0.953,
+   "iou": 0.91,
+   "pixels_labelled": 2582907,
+   "precision": 0.981,
+   "recall": 0.927
+  },
+  "other": {
+   "f1": 0.52,
+   "iou": 0.352,
+   "pixels_labelled": 380287,
+   "precision": 0.52,
+   "recall": 0.52
+  }
+ },
+ "evaluation": "out-of-fold, 4 folds of 2 km spatial blocks; every prediction is from a model that never saw that block's labels",
+ "finds": {
+  "building": 974,
+  "park": 59,
+  "site": 190
+ },
+ "finds_by_hazard": {
+  "flood_coast": 31,
+  "flood_river": 12,
+  "landslide": 398,
+  "wildfire": 782
+ },
+ "fold_accuracy": [
+  0.901,
+  0.841,
+  0.877,
+  0.859
+ ],
+ "input": "Sentinel-2 L2A true colour only (S2C_19HBD_20260502, find_scenes 0e0b075afe2c3603)",
+ "labels": {
+  "building": "Overture footprints cover >= 30 % of the pixel (7524f3d5d05c0fcc)",
+  "green": "tree + shrub + grass >= 60 % from 100 m land cover (098cd9df0c2cdf13), no building; coarse"
+ },
+ "model": "baseline",
+ "picked": 10,
+ "pixel_m": 10,
+ "pixels": 3111438,
+ "site_rule": "building probability >= 0.6 in 2026 and <= 0.2 in the 2019 scene (S2B_19HBD_20191220, find_scenes d27175b1b24068e4), bands matched"
+}
