@@ -5,5 +5,15 @@
   "3.7": "computed: engine/metrics.py (run by scoring/score.py) biomass loss 31,716 t / 860,091 t today = 3.687% (runs/final/adopted_scoreboard.json; today from 533b3725f338e2f4)",
   "2309.03409": "not a data claim: arXiv paper id (OPRO) in docs/LEARNING-LOOP.md",
   "2303.11366": "not a data claim: arXiv paper id (Reflexion) in docs/LEARNING-LOOP.md",
-  "21.364": "not a data claim: Chilean law number (Ley 21.364) in docs/PERSONAS.md"
+  "21.364": "not a data claim: Chilean law number (Ley 21.364) in docs/PERSONAS.md",
+  "5,000": "assumption: per-step rehousing budget in docs/SIM-STEPS.md (240-800 homes/year x 3.3 people/home), a cap not a quota",
+  "196.67": "computed: mayors/sim.py LAND_HA_PER_STEP = 3,540 receipted safe ha / 18 steps (docs/SIM-STEPS.md)",
+  "2,900": "not a data claim: external source quoted in docs/SIM-STEPS.md (MINVU 2014 fire page: 2,900+ homes destroyed), not PangeAI data",
+  "8,000": "not a data claim: external source quoted in docs/SIM-STEPS.md (Christchurch red zone: 8,000+ properties bought out), not PangeAI data",
+  "790": "computed: mayors/sim.py PEOPLE_PER_STEP assumption from 240 homes/year x 3.3 people/home (docs/SIM-STEPS.md)",
+  "2,640": "computed: mayors/sim.py PEOPLE_PER_STEP assumption from 800 homes/year x 3.3 people/home (docs/SIM-STEPS.md)",
+  "10,600": "computed: mayors/sim.py PEOPLE_PER_STEP assumption from 800 homes/year x 3.3 people/home x 4 years (docs/SIM-STEPS.md)",
+  "1,250": "computed: mayors/sim.py PEOPLE_PER_STEP / 4 years (docs/SIM-STEPS.md)",
+  "90,000": "computed: mayors/sim.py PEOPLE_PER_STEP x 18 steps (docs/SIM-STEPS.md)",
+  "3,528": "computed: mayors/sim.py LAND_HA_PER_STEP x 18 steps (docs/SIM-STEPS.md)"
 }
