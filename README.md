@@ -4,6 +4,13 @@
 
 **Live twin:** https://momentum-valparaiso-twin.vercel.app · **Plan in PangeAI:** save_shapes ref `bd55b2ca53a2f0f0` · **Film:** `demo/film/pangetir_film_v3.mp4` · **Hand-in index:** [Hand-in](#hand-in)
 
+<p align="center">
+  <a href="https://momentum-valparaiso-twin.vercel.app"><img alt="Live 3D twin" src="https://img.shields.io/badge/Live_3D_twin-open-5fd3a0?style=for-the-badge"></a>
+  <a href="demo/slides/Pangetir-slides.pdf"><img alt="Slides" src="https://img.shields.io/badge/Slides-PDF-e8c36a?style=for-the-badge"></a>
+  <a href="demo/film/pangetir_film_v3.mp4"><img alt="Film" src="https://img.shields.io/badge/Film-57_s-e86a5f?style=for-the-badge"></a>
+  <img alt="PangeAI plan ref" src="https://img.shields.io/badge/PangeAI_plan-bd55b2ca53a2f0f0-1f3530?style=for-the-badge">
+</p>
+
 > [!TIP]
 > **Best way to see it: run the twin on your own machine.** The Gaussian-splat drone views (**Drone 3D**) stream heavy 3D data. They load faster and play smoother locally than on the public Vercel link.
 >
@@ -15,6 +22,20 @@
 
 <p align="center"><img src="docs/img/hero-earths-turn.jpg" alt="Earth's turn: the worst-case wildfire sweeps the twin" width="100%"></p>
 <p align="center"><sub><b>Earth's turn.</b> One button plays every worst case on the city: here, the wildfire. Effects are drawn on PangeAI's hazard zones.</sub></p>
+
+## At a glance
+
+| | Today | Our plan |
+|---|---:|---:|
+| People in the **wildfire** zone | 193,447 | **9,091** (−95%) |
+| People in the **landslide** zone | 140,661 | **25,295** (−82%) |
+| People in the **coastal flood** zone | 316 | **162** (−49%) |
+| People in the **river flood** zone | 102 | **48** (−53%) |
+| People moved / people housed | | **192,089** moved · **all 264,210** housed |
+| Clean power | | **229.6 MW** (166.0 MW rooftop solar + 63.7 MW wind), storage 106.9 MW / 427.7 MWh |
+| Residents within 500 m of a shelter · 600 m of a tram stop | | **89.0%** · **100%** |
+
+The **hybrid council** wins **6 of 8** cells of the judges' Hazard-proof rubric (4 hazards × people and buildings); next best, the Planner, wins 2. Every number comes from a PangeAI call (`data/ledger/`, `data/raw/replies/`) or a committed script step on one; anything else is labelled *assumption*. Full tables: [Results](#results).
 
 ### What you'll see
 
@@ -186,7 +207,7 @@ python3 twin/scripts/build_layers.py && cd twin && npm install && npm run dev
 | `mayors/` | persona prompts, strategy parser, infrastructure menu, recorded replies |
 | `runs/final*` | history: the earlier shared-city council run (plans, scoreboards, events, bulletins, playbook), plus `adopted_*.json`, `adoption.json` and `plan_city.geojson` |
 | `twin/` | the CesiumJS 3D twin |
-| `demo/` | demo script and film capture script (film not yet recorded) |
+| `demo/` | the film (`demo/film/`), the slides (`demo/slides/`), demo script and film capture script |
 | `docs/` | PLAN, PERSONAS, LEARNING-LOOP, UTOPIA, DATA-LIMITS, TWIN-DATA |
 
 ## Tool-call log

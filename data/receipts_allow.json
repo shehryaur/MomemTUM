@@ -22,5 +22,6 @@
  "10,000": "not a data claim: square metres in a hectare (area_ha x 10,000), a unit conversion in docs/SIM-STEPS.md",
  "1080": "not a data claim: CameraHud compass tick span (three turns of ticks), a layout number",
  "6000": "not a data claim: TwinMap loading veil cap, 6,000 ms",
- "100000": "not a data claim: SplatGallery byte-size threshold for detecting a missing splat page (100 kB)"
+ "100000": "not a data claim: SplatGallery byte-size threshold for detecting a missing splat page (100 kB)",
+ "89.0": "computed: scripts/readme_results.py from runs/final/adopted_scoreboard.json (percent of residents within 500 m of a shelter)"
 }
