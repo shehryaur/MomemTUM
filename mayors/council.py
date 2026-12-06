@@ -1,4 +1,7 @@
-"""A5 council: 5 phases x 4 mayors x seeds, Delphi bulletins, hybrid by the PLAN §7 ethics rule.
+"""A5 council: 5 phases x 4 mayors x seeds, Delphi bulletins, §7 winner each phase.
+
+"hybrid" in file names is the §7 winner each phase: one mayor's cumulative plan, picked by the
+PLAN §7 rule; it is not a merge of plans.
 
 Phase k: each mayor sees its brief (plus, from phase 2, the code-written bulletin, its own
 scoreboard and its own lessons) and replies via `claude -p` (recorded; --replay reads the
@@ -23,12 +26,15 @@ from engine import MOVABLE_HAZARDS
 from engine.brief import build_brief
 from engine.bulletin import bulletin
 from engine.io import read_json, write_json
+from engine.measures import covered_residents, place_measures
+from engine.power import power_summary
 from engine.run_phase import run as run_phase
 from mayors import loop
 from mayors.power import power_up
-from mayors.strategy import MAYORS, StrategyError, _json_object
+from mayors.strategy import INFRA, MAYORS, StrategyError, _json_object
 from scoring.score import load_tiles, score, today_from_check_city
 
+LABEL = "§7 winner each phase"  # one mayor's plan adopted per phase, not a merge
 BAND = 0.01  # PLAN §7 step 3: near-ties within 1% of the best cut
 REFLECT = Path(__file__).resolve().parent / "prompts/reflect.md"
 
@@ -175,12 +181,22 @@ def run_seed(run_id: str, seed: int, replay: bool, model: str, solver: str,
         a = pick["adopted"]
         hybrid = plans[a]
         hboard = {**boards[a], "mayor": "hybrid", "adopted_from": a, "lenses": cands[a]}
+        hboard["label"] = LABEL
         if k == phases:
             hybrid = json.loads(json.dumps(hybrid))
             hboard.update(power_up(hybrid, tiles_doc, root))
+            st = decided[a][0]
+            walk = st["assets"]["shelter_max_walk_m"]
+            hybrid["measures"] = place_measures(hybrid, tiles_doc, INFRA, st["measures"],
+                                                shelter_walk_m=walk)
+            hboard["covered_residents"] = covered_residents(hybrid, tiles_doc, INFRA,
+                                                            hybrid["measures"],
+                                                            shelter_walk_m=walk)
+        else:
+            hboard.update(power_summary(hybrid, tiles_doc))
         write_json(out / f"p{k}_hybrid_plan.json", hybrid)
         write_json(out / f"p{k}_hybrid_scoreboard.json", hboard)
-        write_json(out / f"p{k}_hybrid_ethics.json", {"candidates": cands, **pick})
+        write_json(out / f"p{k}_hybrid_ethics.json", {"label": LABEL, "candidates": cands, **pick})
         places = {t: (tiles[t].get("neighbourhood") or {}).get("name") or t
                   for t in hybrid["vacated"]}
         last_bulletin = bulletin(k, {**hboard, "plan": hybrid, "sources": hybrid["sources"]},
