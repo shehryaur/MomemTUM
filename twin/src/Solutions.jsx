@@ -13,7 +13,12 @@ export default function Solutions({ hazard, utopia = true }) {
         <span>{utopia ? 'green = in the plan' : 'switch to Utopia to see the plan'}</span>
       </div>
       {list.map((s) => (
-        <article key={s.name} className={`sol-card${s.inPlan && !utopia ? ' sol-off' : ''}`} title={s.source}>
+        <article
+          key={s.name}
+          className={`sol-card${s.inPlan && !utopia ? ' sol-off' : ''}${utopia ? ' sol-click' : ''}`}
+          title={s.source}
+          onClick={() => utopia && window.__twin?.focusFix?.(s.name)}
+        >
           <div className="sol-top">
             <span className="sol-name">{s.name}</span>
             <span className="sol-tag" title={WHEN[s.when].hint}>{WHEN[s.when].label}</span>

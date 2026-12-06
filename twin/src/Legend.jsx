@@ -20,7 +20,7 @@ export function Legend({ dotResidents }) {
           <li><i className="lg-sw" style={{ background: css(NEW_HOMES) }} /><span>new homes</span></li>
           <li>
             <i className="lg-dot" style={{ background: DOT_COLORS.calm }} /><i className="lg-dot" style={{ background: DOT_COLORS.moved }} />
-            <span>each figure ≈ {dotResidents ?? '–'} residents each <small>(a picture, not a count)</small></span>
+            <span>figures ≈ {dotResidents ?? '–'} residents each <small>(a picture, not a count)</small></span>
           </li>
           <li><i className="lg-fx" /><span>effects are drawn on PangeAI hazard zones <small>(illustrative)</small></span></li>
         </ul>

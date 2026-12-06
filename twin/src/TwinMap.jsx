@@ -13,6 +13,9 @@ import { addPeople } from './map/people'
 import { addEarthFx, EARTH_STAGE_HOLD_MS, HIT_COLOR } from './map/earth'
 import { addCitySplats } from './map/splats3d'
 import { EARTH_FX_MS } from './map/story'
+import { addFixModels } from './map/fixes3d'
+import { SOLUTIONS } from './hazardFixes.js'
+import { fixSites } from './fixSites.js'
 
 const MOVED = Cesium.Color.fromCssColorString('#4ade80')
 const MOVABLE = ['flood_coast', 'flood_river', 'landslide', 'wildfire']
@@ -191,6 +194,8 @@ export default function TwinMap({
       picked: () => s.picked,
       earthFx: () => (s.fx ??= addEarthFx(viewer, data)), // test hook: __twin.earthFx().play('wildfire')
       citySplats: () => (s.citySplats ??= addCitySplats(viewer)), // test hook: __twin.citySplats().show('shot12')
+      focusFix: (name) => s.fixes?.focus(name),
+      get fixes() { return s.fixes ?? null },
     }
 
     cb.current.onViewer?.(viewer)
@@ -244,6 +249,14 @@ export default function TwinMap({
     scene.requestRender()
     return () => { cancelled = true }
   }, [data, shownKey, ready, utopia]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // 3D "How we fight it" pieces: only in Utopia, for the picked hazard, never during Earth's turn. Never moves the camera on its own.
+  useEffect(() => {
+    const s = st.current
+    if (!ready || !utopia || earthTurn || !hazard || !SOLUTIONS[hazard] || !s.viewer || s.viewer.isDestroyed()) return undefined
+    s.fixes = addFixModels(s.viewer, { hazard, fixes: SOLUTIONS[hazard], sites: fixSites(hazard, data) })
+    return () => { s.fixes?.destroy(); s.fixes = null }
+  }, [hazard, utopia, ready, data, earthTurn]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // A hazard chosen in the UI wins over any override.
   useEffect(() => {

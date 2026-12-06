@@ -13,3 +13,4 @@
 .sol-chip.plan { color: var(--good); border-color: var(--good); }
 .sol-chip.idea { color: var(--amber); border-color: var(--amber); border-style: dashed; }
 .sol-mayor { color: var(--text); }
+.sol-card.sol-click { cursor: pointer; }
