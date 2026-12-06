@@ -16,7 +16,7 @@ CHANGED
 
 SCORES
   engineer   cut 137,154 · moved 87,938
-  gardener   cut 159,887 · moved 82,430
+  gardener   cut 159,874 · moved 82,430
   neighbour  cut 168,889 · moved 87,938
   planner    cut 168,889 · moved 87,938
 

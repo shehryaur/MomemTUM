@@ -5,7 +5,7 @@ CITY DID
   moved out of Andorra, Bosque Inglés, Cerro La Cruz +22  (gardener)
   moved out of Almendral, Alto del Puerto, Barrio O'Higgins +29  (planner)
   rewilded 82 tiles
-  built 75 shelter
+  built 72 shelter
 
 CHANGED
   Landslide     140,661 → 34,106  (-106,555)
@@ -18,11 +18,11 @@ CHANGED
 SCORES
   engineer   cut 236,397 · moved 131,907
   gardener   cut 236,279 · moved 131,907
-  neighbour  cut 234,110 · moved 130,387
-  planner    cut 215,304 · moved 131,907
+  neighbour  cut 236,397 · moved 131,907
+  planner    cut 215,303 · moved 131,907
 
 LEARNED
-  engineer   My cut trailed mayors who weighted landslide and wildfire equally, so my uneven weights cost landslide reach; Land was underused, so lower density on new land costs no moves; Brief lists neighbourhood names, not tile ids, so protect_in_place and reserved_green stay empty
-  gardener   Moving the full relocation cap with the floor on cuts landslide and wildfire together on the dual-hazard cerros; Holding back on moves and reach left exposure that the other mayors removed, so high density must not limit who can move; The brief names neighbourhoods, not tile ids, so protect-in-place and reserve lists stay empty and measures carry in-place protection
-  neighbour  Dual-hazard hillside tiles still dominate exposure, so the floor will again drive who moves; Land use came close to the budget last phase, so low density needs the full land cap to keep communities whole; Warning, drills and shelters close to home decide who is safe on the day for the people who stay
-  planner    Dual-hazard cerros dominate what is left, so the floor still drives reach; Dense infill held the full move on well under the land budget, so open even less land; No tile ids in the brief means protection must come from measures switched on citywide
+  engineer   Equal weights on landslide and wildfire reached more dual-hazard tiles than my skewed weights did, at the same move count; Flood exposure is now tiny, so flood protection should come from measures, not from relocation; With no tile ids in the brief, protection in place must come from measures switched on citywide
+  gardener   Mayors who used the full relocation cap with a wider distance cap reached more dual-hazard tiles than my tighter caps did; Landslide and wildfire still overlap on the same cerros, so one move cuts both and the floor must stay on; The brief names neighbourhoods but gives no tile ids, so protect-in-place and reserved-green lists stay empty until the brief lists ids
+  neighbour  The floor drives relocation, so our values show in how and where we move people; Spare land budget lets whole communities move together at lower density; Warning, drills and nearby shelters decide who is safe on the day, even though they do not change exposure scores
+  planner    Equal hazard weights again matched every other mayor's reach, so the floor, not the weights, drives the totals; Dense infill held the whole move on well under the land budget, so less new land can be opened; Wildfire and landslide still overlap on the same cerros, so in-place measures must cover both, sudden and warned

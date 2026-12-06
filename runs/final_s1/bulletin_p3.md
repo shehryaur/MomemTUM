@@ -19,7 +19,7 @@ SCORES
   engineer   cut 236,397 · moved 131,907
   gardener   cut 236,397 · moved 131,907
   neighbour  cut 215,273 · moved 131,907
-  planner    cut 236,201 · moved 131,858
+  planner    cut 236,051 · moved 131,858
 
 LEARNED
   engineer   Equal top weights on landslide and wildfire matched the best cut per person moved, so the overlap targeting works; The remaining risk sits on the same cerros carrying both hazards, so the full relocation budget should go there first; A compact density cap used less land than opened, so land can be held back for green and future phases
