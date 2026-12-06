@@ -26,51 +26,52 @@ Four AI mayors, each grounded in a large, well-known governance framework, redes
 ## Results
 
 <!-- results:start -->
-Adopted plan: **planner**'s phase-5 plan (`runs/final/adopted_plan.json`). Regenerate with `uv run --with shapely --with numpy python scripts/readme_results.py`.
+Adopted plan: the **hybrid** world's step-18 plan from the step simulation (`runs/final/adopted_plan.json`, from `runs/sim` step 18). Regenerate with `uv run --with shapely --with numpy python scripts/readme_results.py`.
 
 **People in the worst-case zone** (people)
 
-| Hazard | Today | Plan, repo count | Change | Plan, area-share count | Change |
-|---|---|---|---|---|---|
-| Landslide | 140,661 | 10,260 | -93% | 10,313 | -93% |
-| Wildfire | 193,447 | 3,468 | -98% | 3,333 | -98% |
-| River flood | 102 | 0 | -100% | 0 | -100% |
-| Coastal flood | 316 | 122 | -61% | 119 | -62% |
+| Hazard | Today | Plan, repo count | Change | Today, area share | Plan, area share | Change |
+|---|---|---|---|---|---|---|
+| Landslide | 140,661 | 25,295 | -82% | 142,118 | 26,493 | -81% |
+| Wildfire | 193,447 | 9,091 | -95% | 191,875 | 9,567 | -95% |
+| River flood | 102 | 48 | -53% | 369 | 153 | -58% |
+| Coastal flood | 316 | 162 | -49% | 305 | 158 | -48% |
 
 **Building footprint in the worst-case zone** (m2)
 
-| Hazard | Today | Plan, repo count | Change | Plan, area-share count | Change |
-|---|---|---|---|---|---|
-| Landslide | 5,643,432 | 402,544 | -93% | 409,209 | -93% |
-| Wildfire | 9,976,801 | 113,303 | -99% | 119,812 | -99% |
-| River flood | 10,094 | 14 | -100% | 28 | -100% |
-| Coastal flood | 33,527 | 10,853 | -68% | 10,832 | -68% |
+| Hazard | Today | Plan, repo count | Change | Today, area share | Plan, area share | Change |
+|---|---|---|---|---|---|---|
+| Landslide | 5,643,432 | 853,713 | -85% | 5,746,910 | 870,308 | -85% |
+| Wildfire | 9,976,801 | 264,154 | -97% | 9,779,148 | 274,086 | -97% |
+| River flood | 10,094 | 3,787 | -62% | 24,926 | 9,107 | -63% |
+| Coastal flood | 33,527 | 15,574 | -54% | 33,508 | 15,553 | -54% |
 
 Earthquake (scored through liquefaction): 0 people in liquefaction zones today, 0 in the plan (nothing to cut, kept at 0). Heat is city-wide, so moving people does not change it.
 
-*Repo count* adds the `read_sites` zone totals of each tile (`scoring/score.py`). *Area-share count* is the organisers' described method (our implementation): each saved shape's residents (or footprint) times the share of the shape inside the zone (floods from `flood.geojson`). For landslide and wildfire there are no zone polygons in the repo, so each tile's zone share is spread evenly over its shapes: that is **our assumption**, not the organisers' exact method. They differ because the shapes are cut from tiles and clipped to the boundary, so area shares are not exactly the zone populations.
+*Repo count* adds the `read_sites` zone totals of each tile (`scoring/score.py`). *Area-share count* is the organisers' described method (our implementation): each saved shape's residents (or footprint) times the share of the shape inside the zone (floods from `flood.geojson`). For landslide and wildfire there are no zone polygons in the repo, so each tile's zone share is spread evenly over its shapes: that is **our assumption**, not the organisers' exact method. They differ because the shapes are cut from tiles and clipped to the boundary, so area shares are not exactly the zone populations: the area-share columns compare like with like (today's shapes against the plan's), not against the repo count.
 
 **Adoption** (`scoring/adopt.py`, `runs/final/adoption.json`): brief Hazard-proof rubric: gate fewer people and buildings than today in each of landslide, wildfire, river flood and coastal flood; then most hazard x (people, buildings) cells won; then least biomass lost.
 
-| Candidate (phase 5) | Passes gate | Cells won of 8 | Biomass lost (t) |
+| Candidate (step-18 world) | Passes gate | Cells won of 8 | Biomass lost (t) |
 |---|---|---|---|
-| planner (adopted) | yes | 6 | 31,716 |
-| engineer | yes | 2 | 31,805 |
-| gardener | yes | 2 | 29,275 |
-| neighbour | yes | 0 | 28,077 |
+| hybrid (adopted) | yes | 6 | 7,708 |
+| planner | yes | 2 | 7,179 |
+| gardener | yes | 1 | 7,589 |
+| engineer | yes | 0 | 7,219 |
+| neighbour | yes | 0 | 6,147 |
 
-**People moved: 219,321**, all rehoused inside the city on safe land (64 destination tiles, 192 tiles vacated). Why whole tiles: a tile is vacated entirely or not at all. In the vacated tiles, between 7,597 and 13,753 of the 219,321 people (3.5% to 6.3%) lived outside all four zones; the range exists because tiles report zone totals, not per person, and zones can overlap.
+**People moved: 192,089**, all rehoused inside the city on safe land (67 destination tiles, 189 tiles vacated). Why whole tiles: a tile is vacated entirely or not at all. In the vacated tiles, between 829 and 2,454 of the 192,089 people (0.4% to 1.3%) lived outside all four zones; the range exists because tiles report zone totals, not per person, and zones can overlap.
 
 **Sustainable and power**
 
-- Biomass: 860,091 t today, 828,375 t in the plan: **31,716 t lost** (3.7%), the second-highest loss of the four candidates (engineer 31,805 t, gardener 29,275 t, neighbour 28,077 t). No growth is claimed.
-- Green land: 26,967 ha today, 29,731 ha after: 907 ha lost under homes, 3,670 ha gained by counting rewilded vacated hillsides as green (**assumption**).
-- Clean power sized for the hottest year: demand 130.4 MW average, 170.6 MW peak; design capacity 491.1 MW (426.4 MW rooftop solar, 64.7 MW wind, 105.9 MW / 423.5 MWh storage).
-- **Local clean share: 77.2%** of demand. Reaching 100% depends on buying 271,607 MWh/yr of Chile's curtailed solar and wind (4.8% of 5,642 GWh curtailed in 2024, Ember) (**assumption**), on a wind capacity factor of 0.36 (IRENA 2023, **assumption**) and rooftop ratios from `data/derived/power_inputs.json` (**assumptions**).
-- Shelters within 500 m of 96.5% of residents; tram stops within 600 m of 100%. The plan lists 351 assets; the receipt count in the scoreboard (315) excludes the 36 tram stops, which are added after the receipts are counted.
-- Whole-city export: 104 shapes, 264,210 residents (`runs/final/plan_city.geojson`); 229 empty pieces (no people, no buildings) left out (0.36 people and 68 m2 of buildings in total; their few people are added to the new-home shapes by the rounding, never to a zone).
+- Biomass: 860,091 t today, 852,383 t in the plan: **7,708 t lost** (0.9%), the highest loss of the 5 candidates (engineer 7,219 t, gardener 7,589 t, neighbour 6,147 t, planner 7,179 t). No growth is claimed.
+- Green land: 26,967 ha today, 30,158 ha after: 226 ha lost under homes, 3,416 ha gained by counting rewilded vacated hillsides as green (**assumption**).
+- Clean power sized for the hottest year: demand 130.4 MW average, 170.6 MW peak; design capacity 229.6 MW (166.0 MW rooftop solar, 63.7 MW wind, 106.9 MW / 427.7 MWh storage).
+- **Local clean share: 40.1%** of demand. Reaching 100% depends on buying 715,634 MWh/yr of Chile's curtailed solar and wind (12.7% of 5,642 GWh curtailed in 2024, Ember) (**assumption**), on a wind capacity factor of 0.36 (IRENA 2023, **assumption**) and rooftop ratios from `data/derived/power_inputs.json` (**assumptions**).
+- Shelters within 500 m of 89.0% of residents; tram stops within 600 m of 100%. The plan lists 320 assets, 39 of them tram stops (added last, so not in the asset receipts).
+- Whole-city export: 113 shapes, 264,210 residents (`runs/final/plan_city.geojson`); 228 empty pieces (no people, no buildings) left out (0.0 people and 2 m2 of buildings in total; their few people are added to the new-home shapes by the rounding, never to a zone).
 
-**Council history** (the recorded hybrid run; phases 1 to 4 built the adopted plan, phase 5 is superseded by the adoption above):
+**Council history** (the earlier shared-city council run, kept as history; it is not the adopted plan):
 
 | Phase | Council winner | Moved (cumulative) | Landslide | Wildfire |
 |---|---|---|---|---|
@@ -78,7 +79,7 @@ Earthquake (scored through liquefaction): 0 people in liquefaction zones today, 
 | 2 | planner | 87,938 | 58,306 | 106,937 |
 | 3 | engineer | 131,907 | 34,106 | 63,725 |
 | 4 | gardener | 175,876 | 15,446 | 39,411 |
-| 5 | engineer (not adopted: the rubric picked planner) | 219,845 | 13,697 | 3,697 |
+| 5 | engineer | 219,845 | 13,697 | 3,697 |
 <!-- results:end -->
 
 ### Sustainable and assumptions

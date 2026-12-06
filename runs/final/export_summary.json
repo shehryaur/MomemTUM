@@ -2,30 +2,48 @@
  "computed_by": "scoring/export_plan.py on check_city 533b3725f338e2f4, flood zones 2888399a123baed0 and tiles.json",
  "area_share_counts": {
   "landslide": {
-   "people": 10313.413227741343,
-   "buildings_m2": 409209.3127440745
+   "people": 26492.90328787867,
+   "buildings_m2": 870307.5175950857
   },
   "wildfire": {
-   "people": 3332.8746931064225,
-   "buildings_m2": 119812.03245114532
+   "people": 9567.190193107153,
+   "buildings_m2": 274085.65395127155
   },
   "flood_river": {
-   "people": 0.0,
-   "buildings_m2": 28.23057041894444
+   "people": 153.4708089004011,
+   "buildings_m2": 9106.687796499496
   },
   "flood_coast": {
-   "people": 119.0044756648918,
-   "buildings_m2": 10831.516311216123
+   "people": 158.0007146773955,
+   "buildings_m2": 15553.411117580321
+  }
+ },
+ "area_share_today": {
+  "landslide": {
+   "people": 142117.96006547724,
+   "buildings_m2": 5746909.904709885
+  },
+  "wildfire": {
+   "people": 191874.83754032457,
+   "buildings_m2": 9779147.595307596
+  },
+  "flood_river": {
+   "people": 369.1313301428194,
+   "buildings_m2": 24926.010220297107
+  },
+  "flood_coast": {
+   "people": 305.0336674442107,
+   "buildings_m2": 33508.25259968071
   }
  },
  "moved_not_in_zone": {
-  "vacated_residents": 219320,
-  "outside_all_zones_min": 7597,
-  "outside_all_zones_max": 13753
+  "vacated_residents": 192088,
+  "outside_all_zones_min": 829,
+  "outside_all_zones_max": 2454
  },
  "left_out": {
-  "left_out_pieces": 229,
-  "left_out_residents": 0.36,
-  "left_out_built_m2": 68
+  "left_out_pieces": 228,
+  "left_out_residents": 0.0,
+  "left_out_built_m2": 2
  }
 }

@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scoring import export_plan  # noqa: E402
 
+EMPTY_PLAN = {"phase": 1, "mayor": "none", "vacated": [], "placed": [], "flows": []}
 HAZ = [("landslide", "Landslide"), ("wildfire", "Wildfire"), ("flood_river", "River flood"),
        ("flood_coast", "Coastal flood")]
 
@@ -36,17 +37,21 @@ def build() -> str:
     b, plan, adoption, summary = load("adopted_scoreboard.json"), load("adopted_plan.json"), load("adoption.json"), load("summary.json")
     fc = export_plan.build()
     share = export_plan.area_share_counts(fc)
-    out = [f"Adopted plan: **{adoption['adopted']}**'s phase-5 plan (`runs/final/adopted_plan.json`). "
+    share_today = export_plan.area_share_counts(export_plan.build(plan=EMPTY_PLAN))
+    out = [f"Adopted plan: the **{adoption['adopted']}** world's step-18 plan from the step simulation "
+           f"(`runs/final/adopted_plan.json`, from `runs/sim` step {adoption['step']}). "
            "Regenerate with `uv run --with shapely --with numpy python scripts/readme_results.py`.", ""]
 
     for title, key, share_key, today_key, unit in (
             ("People in the worst-case zone", "after", "people", "today", "people"),
             ("Building footprint in the worst-case zone", "after_built", "buildings_m2", "today_built", "m2")):
         out += [f"**{title}** ({unit})", "",
-                "| Hazard | Today | Plan, repo count | Change | Plan, area-share count | Change |", "|---|---|---|---|---|---|"]
+                "| Hazard | Today | Plan, repo count | Change | Today, area share | Plan, area share | Change |",
+                "|---|---|---|---|---|---|---|"]
         for h, label in HAZ:
             t, a, s = b[today_key][h], b[key][h], share[h][share_key]
-            out.append(f"| {label} | {fmt(t)} | {fmt(a)} | {pct(a, t)} | {fmt(s)} | {pct(s, t)} |")
+            st = share_today[h][share_key]
+            out.append(f"| {label} | {fmt(t)} | {fmt(a)} | {pct(a, t)} | {fmt(st)} | {fmt(s)} | {pct(s, st)} |")
         out.append("")
     out += ["Earthquake (scored through liquefaction): "
             f"{fmt(b['today']['liquefaction'])} people in liquefaction zones today, {fmt(b['after']['liquefaction'])} in the plan "
@@ -56,11 +61,12 @@ def build() -> str:
             "zone (floods from `flood.geojson`). For landslide and wildfire there are no zone polygons in the repo, so each tile's "
             "zone share is spread evenly over its shapes: that is **our assumption**, not the organisers' exact method. "
             "They differ because the shapes are cut from tiles and clipped to the boundary, so area shares are not "
-            "exactly the zone populations.", ""]
+            "exactly the zone populations: the area-share columns compare like with like (today's shapes against the plan's), "
+            "not against the repo count.", ""]
 
     won, gate = adoption["cells_won"], adoption["gate"]
     out += ["**Adoption** (`scoring/adopt.py`, `runs/final/adoption.json`): " + adoption["rule"] + ".", "",
-            f"| Candidate (phase 5) | Passes gate | Cells won of {len(adoption['cells'][adoption['adopted']])} | Biomass lost (t) |", "|---|---|---|---|"]
+            f"| Candidate (step-18 world) | Passes gate | Cells won of {len(adoption['cells'][adoption['adopted']])} | Biomass lost (t) |", "|---|---|---|---|"]
     for m in sorted(won, key=lambda m: (-won[m], m)):
         out.append(f"| {m}{' (adopted)' if m == adoption['adopted'] else ''} | {'yes' if gate[m] else 'no'} | {won[m]} | {fmt(adoption['biomass_lost_t'][m])} |")
 
@@ -76,11 +82,11 @@ def build() -> str:
     cs = b["contracted_clean_mwh_per_year"]
     lost = sorted(adoption["biomass_lost_t"].values(), reverse=True)
     rank = lost.index(bio["lost"])
-    ordinal = ["highest", "second-highest", "third-highest", "lowest"][rank]
+    ordinal = ["highest", "second-highest", "third-highest", "fourth-highest", "lowest"][rank]
     others = ", ".join(f"{m} {fmt(v)} t" for m, v in adoption["biomass_lost_t"].items() if m != adoption["adopted"])
     out += ["**Sustainable and power**", "",
             f"- Biomass: {fmt(bio['today'])} t today, {fmt(bio['after'])} t in the plan: **{fmt(bio['lost'])} t lost** "
-            f"({bio['lost'] / bio['today']:.1%}), the {ordinal} loss of the four candidates ({others}). No growth is claimed.",
+            f"({bio['lost'] / bio['today']:.1%}), the {ordinal} loss of the {len(lost)} candidates ({others}). No growth is claimed.",
             f"- Green land: {fmt(g['today'])} ha today, {fmt(g['after'])} ha after: {fmt(g['lost_under_homes'])} ha lost under homes, "
             f"{fmt(g['gained_by_rewilding'])} ha gained by counting rewilded vacated hillsides as green (**assumption**).",
             f"- Clean power sized for the hottest year: demand {p['demand_mw']['value']} MW average, {p['peak_demand_mw']['value']} MW peak; "
@@ -91,19 +97,18 @@ def build() -> str:
             f"{fmt(cs['citation']['value_mwh'] / 1000)} GWh curtailed in {cs['citation']['year']}, Ember) (**assumption**), on a wind capacity "
             "factor of 0.36 (IRENA 2023, **assumption**) and rooftop ratios from `data/derived/power_inputs.json` (**assumptions**).",
             f"- Shelters within 500 m of {p['shelter_coverage']['value']:.1%} of residents; tram stops within 600 m of {p['transit_coverage']['value']:.0%}. "
-            f"The plan lists {len(plan['assets'])} assets; the receipt count in the scoreboard ({b['asset_receipts']['assets']}) excludes the "
-            f"{sum(1 for a in plan['assets'] if a['type'] == 'tram_stop')} tram stops, which are added after the receipts are counted.",
+            f"The plan lists {len(plan['assets'])} assets, {sum(1 for a in plan['assets'] if a['type'] == 'tram_stop')} "
+            "of them tram stops (added last, so not in the asset receipts).",
             f"- Whole-city export: {len(fc['features'])} shapes, {fmt(sum(f['properties']['residents'] for f in fc['features']))} residents "
             f"(`runs/final/plan_city.geojson`); {fc['meta']['left_out_pieces']} empty pieces (no people, no buildings) left out "
             f"({fc['meta']['left_out_residents']} people and {fmt(fc['meta']['left_out_built_m2'])} m2 of buildings in total; "
             "their few people are added to the new-home shapes by the rounding, never to a zone).", ""]
 
     phases = summary["phases"]
-    out += ["**Council history** (the recorded hybrid run; phases 1 to 4 built the adopted plan, phase 5 is superseded by the adoption above):", "",
+    out += ["**Council history** (the earlier shared-city council run, kept as history; it is not the adopted plan):", "",
             "| Phase | Council winner | Moved (cumulative) | Landslide | Wildfire |", "|---|---|---|---|---|"]
     for i, ph in enumerate(phases, 1):
-        note = "" if i < len(phases) else " (not adopted: the rubric picked " + adoption["adopted"] + ")"
-        out.append(f"| {i} | {ph.get('adopted', '-')}{note} | {fmt(ph.get('lenses', {}).get('moved', '-'))} | "
+        out.append(f"| {i} | {ph.get('adopted', '-')} | {fmt(ph.get('lenses', {}).get('moved', '-'))} | "
                    f"{fmt(ph['after'].get('landslide'))} | {fmt(ph['after'].get('wildfire'))} |")
     return "\n".join(out)
 

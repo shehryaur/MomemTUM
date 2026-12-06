@@ -18,6 +18,7 @@ from scoring import export_plan
 from scoring.score import load_tiles, score, today_from_check_city
 
 ROOT = Path(__file__).resolve().parents[2]
+EMPTY_PLAN = {"phase": 1, "mayor": "none", "vacated": [], "placed": [], "flows": []}
 
 
 @pytest.fixture(scope="module")
@@ -46,11 +47,13 @@ def test_repo_counts_below_today(board):
         assert board["after_built"][h] < board["today_built"][h], h
 
 
-def test_area_share_counts_below_today(fc, board):
+def test_area_share_counts_below_today(fc):
+    """Same method on both sides: today's shapes (the empty plan) and the adopted plan's."""
     counts = export_plan.area_share_counts(fc)
+    today = export_plan.area_share_counts(export_plan.build(plan=EMPTY_PLAN))
     for h in MOVABLE_HAZARDS:
-        assert counts[h]["people"] < board["today"][h], h
-        assert counts[h]["buildings_m2"] < board["today_built"][h], h
+        assert counts[h]["people"] < today[h]["people"], h
+        assert counts[h]["buildings_m2"] < today[h]["buildings_m2"], h
 
 
 def test_everyone_housed_in_plan_and_export(plan, fc):
