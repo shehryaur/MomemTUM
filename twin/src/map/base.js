@@ -100,7 +100,7 @@ export function renderUntilReady(scene, isReady) {
         return resolve(true)
       }
       scene.requestRender()
-      setTimeout(tick, 120)
+      requestAnimationFrame(tick)
     }
     tick()
   })
