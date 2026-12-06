@@ -130,7 +130,8 @@ const SCENES = [
   ] },
 ]
 
-const CUT = (today, after) => (today?.landslide ?? 0) + (today?.wildfire ?? 0) - ((after?.landslide ?? 0) + (after?.wildfire ?? 0))
+const HZ4 = ['landslide', 'wildfire', 'flood_river', 'flood_coast']
+const CUT = (today, after) => HZ4.reduce((n, h) => n + (today?.[h] ?? 0) - (after?.[h] ?? today?.[h] ?? 0), 0)
 
 function FrontierPanel({ runData, phases, today, current, mayor }) {
   const W = 262
@@ -143,9 +144,9 @@ function FrontierPanel({ runData, phases, today, current, mayor }) {
       if (sb) pts.push({ k, m, moved: sb.people_moved ?? 0, cut: CUT(today, sb.after) })
     }
   }
-  const extra = (runData?.frontier?.points ?? runData?.frontier ?? []).filter?.((p) => p && p.moved !== undefined) ?? []
+  const extra = (runData?.frontier?.archive ?? []).map((p) => ({ moved: p.people_moved, cut: p.cut }))
   const maxX = Math.max(1, ...pts.map((p) => p.moved), ...extra.map((p) => p.moved))
-  const maxY = Math.max(1, (today?.landslide ?? 0) + (today?.wildfire ?? 0))
+  const maxY = Math.max(1, HZ4.reduce((n, h) => n + (today?.[h] ?? 0), 0))
   const x = (v) => pad + (v / maxX) * (W - pad - 8)
   const y = (v) => 8 + (1 - v / maxY) * (H - pad - 8)
   return (
@@ -165,7 +166,7 @@ function FrontierPanel({ runData, phases, today, current, mayor }) {
             fill={CURVE_COLORS[p.m]} opacity={p.k === current ? 1 : 0.45} stroke={p.m === mayor && p.k === current ? '#fff' : 'none'} />
         ))}
       </svg>
-      <p className="card-foot">Each dot: a mayor's plan in one phase (landslide + wildfire people out of harm's way vs people moved). Bright = this phase.{extra.length ? ' Grey: solver sweep (frontier.json).' : ''} The binding limit at phase 5 is the mayors' distance cap (runs/final/p5_binding.json).</p>
+      <p className="card-foot">Each dot: a mayor's plan in one phase: people out of harm's way (landslide, wildfire, river and coastal flood) vs people moved. Bright = this phase.{extra.length ? ' Grey: best plan per cell of people moved × land used across all runs and seeds (runs/final/frontier.json).' : ''} The binding limit at phase 5 is the mayors' distance cap (runs/final/p5_binding.json).</p>
     </>
   )
 }
@@ -258,7 +259,7 @@ export default function App() {
       setEarthTurn(false)
       setScene(null)
       setFireKey(0)
-    }, sc.steps.length * 3500 + 4000)
+    }, sc.steps.length * 3500 + 4 * 1000)
   }, [])
 
   const earth = useCallback(() => {
@@ -403,7 +404,7 @@ export default function App() {
 
         {phases.length > 1 && (
           <>
-            <h3>Learning curve · landslide + wildfire</h3>
+            <h3>Learning curve · landslide + wildfire in harm's way</h3>
             <Curve runData={data.runs[run]} phases={phases} today={today?.today} current={phase} />
           </>
         )}
