@@ -2,6 +2,8 @@
 
 *Build Hard or Die Trying: Utopia vs the Earth* (PangeAI · TUM.ai MomenTUM, San Francisco).
 
+**Live twin:** https://momentum-valparaiso-twin.vercel.app · **Plan in PangeAI:** save_shapes ref `bd55b2ca53a2f0f0` · **Hand-in index:** [Hand-in](#hand-in)
+
 Four AI mayors, each grounded in a large, well-known governance framework, redesign **Valparaíso, Chile** to survive every worst-case hazard in PangeAI's data. Every plan is scored on **real PangeAI numbers**: people and buildings left in harm's way. Each mayor plays alone in its **own sandbox** on a copy of the city, step by step; a fifth world, the **hybrid (§7 council)**, adopts one proposal per step by the §7 rule. **One step is one four-year Chilean mayoral term** (2026–2098, 18 steps; the evidence for the step is in `docs/SIM-STEPS.md`). At the final step the judges' Hazard-proof rubric picks the **Utopia** among the four sandboxes and the hybrid; that plan feeds the export, the results below and the twin. A deterministic solver places every move. The result is shown in a **3D twin** where you can press **"Earth's turn"**.
 
 **The Utopia** is chosen at the final step by the judges' own rubric (`scoring/adopt.py`): a plan must have fewer people and fewer buildings in harm's way than today in each of landslide, wildfire, river flood and coastal flood (heat and earthquake shaking cover the whole city and are not gated); then the plan that wins the most cells (4 hazards x people, buildings) is adopted, and ties go to the least biomass lost. The adoption table below shows how many of the 8 cells each candidate won. The older five-phase shared-city council run (`runs/final/p1`–`p5`) is kept as **history: the earlier shared-city council run**; it is no longer the plan.
@@ -152,9 +154,9 @@ Every PangeAI call is logged with tool, full arguments, call_id and data version
 | Data | `data/derived/` (tiles, flood zones, buildings, power inputs), raw replies in `data/raw/replies/` |
 | City boundary | `data/boundary/valparaiso_mainland.geojson` (source polygon; the headline numbers use its simplified copy, 1.6 km² symmetric difference, see the file's note); PangeAI refs `b608a41a0eabef52` (save_shapes call `2440026fe10d2f34`, in `data/ledger/calls_valparaiso_utopia.jsonl`) and `ba7f5325a0e5a217` (call `33d1a4d60c565feb`, in `data/ledger/calls.jsonl`) |
 | Tool-call log | `data/ledger/*.jsonl` and `data/raw/replies/` |
-| Twin | `cd twin && npm install && npm run dev` (runs without a key on keyless imagery, with no terrain; an ArcGIS key adds terrain and Esri imagery); the public link is **to do (Ali)** |
+| Twin | `cd twin && npm install && npm run dev` (runs without a key on keyless imagery, with no terrain; an ArcGIS key adds terrain and Esri imagery); public link: **https://momentum-valparaiso-twin.vercel.app** |
 | Film (1 min) | **to do (Ali)**: record it and add the zipped MP4 to the repo |
-| Plan shapes | `runs/final/plan_city.geojson` (whole city: `residents`, `built_m2` = footprint, `floors`); floor space = footprint × floors; save_shapes ref: pending upload |
+| Plan shapes | `runs/final/plan_city.geojson` (whole city: `residents`, `built_m2` = footprint, `floors`); floor space = footprint × floors; PangeAI save_shapes ref **`bd55b2ca53a2f0f0`** (113 shapes from commit 9dc7a13; calls in `data/ledger/calls_valparaiso_utopia.jsonl`; the earlier ref `aac3a1aaf6c6dc96` is the superseded old plan, kept as history) |
 | Team | MomenTUM (placeholder: Ali to confirm the team and organisation name) |
 
 ## Honest limits
