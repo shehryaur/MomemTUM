@@ -100,6 +100,15 @@ export default function TwinMap({
       }
       if (!alive) return
       setBased(true)
+      // lift the veil once the map under the camera is in (at most 4 s); buildings stream in behind it
+      ;(async () => {
+        const t0 = performance.now()
+        while (alive && !scene.globe.tilesLoaded && performance.now() - t0 < 4000) {
+          scene.requestRender()
+          await wait(150)
+        }
+        if (alive) setSettled(true)
+      })()
       let ground = null
       if (terrain) {
         try {
