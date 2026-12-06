@@ -4,7 +4,7 @@ CITY DID
   moved out of Almendral, Alto del Puerto, Andorra +82  (engineer)
   moved out of Barrio O'Higgins, Cerro Bellavista, Cerro La Cruz +5  (gardener)
   rewilded 160 tiles
-  built 68 rooftop_solar, 111 shelter, 107 wind
+  built 68 rooftop_solar, 111 shelter, 1 storage, 107 wind
 
 CHANGED
   Landslide     140,661 → 36,839  (-103,822)

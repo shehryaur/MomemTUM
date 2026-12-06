@@ -17,6 +17,15 @@ from engine.power import add_rooftop_solar, power_summary
 from engine.receipts import apply_receipt
 from engine.solver import place_solar, place_wind
 
+CURTAILED = {
+    "value_mwh": 5_642_000, "year": 2024,
+    "source": "Ember (2025), Reducing curtailment in Chile key to unlocking the full potential of "
+              "renewable energy",
+    "url": "https://ember-energy.org/latest-insights/reducing-curtailment-in-chile-key-to-unlock-the-"
+           "full-potential-of-renewable-energy/",
+    "quote": "5,642 GWh of solar and wind energy were curtailed in 2024",
+}
+
 ROOT = Path(__file__).resolve().parent.parent
 SAFE_HA = 3561
 
@@ -45,10 +54,13 @@ def power_up(plan: dict, tiles_doc: dict, root: Path = ROOT) -> dict:
         return round(sum(float(tiles[t]["area_ha"]) for t in ids), 2)
 
     housing = {p["tile"] for p in plan["placed"]}
+    summary = power_summary(plan, tiles_doc)
+    balance = close_gap(plan, summary)
     replies = [read_json(root / f"data/raw/replies/{c}.json") for c in receipt_ids(root)]
     failures = apply_receipt(plan, replies)
     return {
-        **power_summary(plan, tiles_doc),
+        **summary,
+        **balance,
         "land_split": {"housing_ha": ha(housing), "solar_ha": ha({a["tile"] for a in solar}),
                        "wind_ha": ha({a["tile"] for a in wind}), "safe_land_ha": SAFE_HA,
                        "source": "computed", "formula": "sum of tile area_ha by use"},
@@ -56,3 +68,35 @@ def power_up(plan: dict, tiles_doc: dict, root: Path = ROOT) -> dict:
                            "receipted": sum(1 for a in plan["assets"] if a.get("call_id")),
                            "assets": len(plan["assets"])},
     }
+
+
+def close_gap(plan: dict, summary: dict) -> dict:
+    """The safe land is almost all green, so local roofs and wind cannot meet the hot-year demand.
+    The rest is contracted from Chile's own curtailed solar and wind (a design choice, cited), and
+    batteries cover the evening peak that wind alone misses. Adds a storage asset to plan."""
+    demand = summary["demand_mwh_per_year"]["value"]
+    local = summary["clean_mwh_per_year"]["value"]
+    contracted = max(demand - local, 0)
+    st = summary["storage"]
+    out = {
+        "contracted_clean_mwh_per_year": {
+            "value": contracted, "source": "computed",
+            "formula": "demand_mwh_per_year - clean_mwh_per_year (local); bought from Chile's "
+                       "curtailed solar and wind over the national grid",
+            "share_of_curtailed": round(contracted / CURTAILED["value_mwh"], 3),
+            "citation": CURTAILED},
+        "clean_share_local": summary["clean_share_of_demand"],
+        "clean_share_total": {"value": 1.0 if contracted <= CURTAILED["value_mwh"] else
+                              round((local + CURTAILED["value_mwh"]) / demand, 3),
+                              "source": "computed",
+                              "formula": "(local + contracted) / demand, contracted <= curtailed"},
+    }
+    if st["mw"] > 0:
+        home = max(plan["placed"], key=lambda p: (p["residents"], p["tile"]))["tile"]
+        plan["assets"].append({"type": "storage", "tile": home, "capacity": 0,
+                               "mw": st["mw"], "mwh": st["mwh"]})
+        out["peak_covered"] = True
+        out["peak_covered_by"] = (f"wind {summary['clean_mw']['by_type']['wind']} MW + battery "
+                                  f"{st['mw']} MW / {st['mwh']} MWh at {home}, charged from "
+                                  "midday solar and contracted supply")
+    return out

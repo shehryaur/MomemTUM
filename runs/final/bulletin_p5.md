@@ -3,7 +3,7 @@ PHASE 5
 CITY DID
   moved out of Alto del Puerto, Andorra, Barrio O'Higgins +97  (gardener)
   rewilded 172 tiles
-  built 56 rooftop_solar, 104 shelter, 114 wind
+  built 56 rooftop_solar, 104 shelter, 1 storage, 114 wind
 
 CHANGED
   Landslide     140,661 → 56,973  (-83,688)
