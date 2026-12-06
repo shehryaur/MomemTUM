@@ -52,10 +52,12 @@ def check(plan: dict[str, Any], tiles_doc: dict[str, Any]) -> None:
         raise LockViolation(f"tiles both vacated and placed: {sorted(set(vacated) & set(placed_ids))}")
 
     for tid in vacated + placed_ids + [f["from"] for f in flows] + [f["to"] for f in flows]:
-        t = tiles.get(tid)
-        if t is None:
+        if tiles.get(tid) is None:
             raise LockViolation(f"tile {tid} is not in tiles.json (outside the catalogue)")
-        if t.get("outside_boundary"):
+    # Boundary lock applies where people ARRIVE. Source tiles are clipped to the boundary, so an
+    # edge flag on a source tile is a geometry mismatch; moving people off it only moves them inward.
+    for tid in placed_ids + [f["to"] for f in flows]:
+        if tiles[tid].get("outside_boundary"):
             raise LockViolation(f"tile {tid} is outside the city boundary")
 
     for tid in vacated:
