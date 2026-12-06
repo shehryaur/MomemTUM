@@ -290,11 +290,15 @@ def test_liquefaction_destination_is_unsafe_and_locked(tiles):
         check(plan, tiles)
 
 
-def test_placed_built_m2_uses_footprint_per_resident(tiles):
-    from engine import BUILT_M2_PER_RESIDENT
+def test_placed_built_m2_is_the_shared_footprint(tiles):
+    from engine.limits import coverage_cap, floor_m2_per_resident, new_home_footprint
     plan = solve_greedy(strategy(), tiles)
+    by_id = {t["id"]: t for t in tiles["tiles"]}
     for p in plan["placed"]:
-        assert p["built_m2"] == round(p["residents"] * BUILT_M2_PER_RESIDENT, 2)
+        want = new_home_footprint(p["residents"], by_id[p["tile"]], coverage_cap(tiles),
+                                  floor_m2_per_resident()["value"])
+        assert p["built_m2"] == want["built_m2"]
+        assert want["floors"] >= 4
 
 
 def test_brief_uses_quake_text_from_inputs():

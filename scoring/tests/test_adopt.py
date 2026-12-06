@@ -15,9 +15,37 @@ def built():
     return adopt.build()
 
 
-def test_rebuilt_engineer_matches_recorded_council_winner(built):
-    recorded = json.loads((ROOT / "runs/final/p5_hybrid_scoreboard.json").read_text())
-    assert built["adoption"]["boards"]["engineer"]["after"] == recorded["after"]
+def test_adoption_comes_from_sim_step_18(built):
+    a = built["adoption"]
+    assert a["source"] == "runs/sim step 18" and a["step"] == 18
+    assert a["winner"] == a["adopted"]
+    assert a["winner"] in ("engineer", "gardener", "neighbour", "planner", "hybrid")
+    assert a["winner_kind"] == ("hybrid" if a["winner"] == "hybrid" else "sandbox")
+
+
+def test_pick_uses_the_full_tuple():
+    """Gate, then cells won, then biomass lost, then name: each tie-break is exercised."""
+    def board(after, built_m2, lost):
+        return {"today": {h: 100 for h in adopt.MOVABLE_HAZARDS},
+                "today_built": {h: 100 for h in adopt.MOVABLE_HAZARDS},
+                "after": {h: after for h in adopt.MOVABLE_HAZARDS},
+                "after_built": {h: built_m2 for h in adopt.MOVABLE_HAZARDS},
+                "biomass_t": {"lost": lost}}
+
+    # same cells, less biomass wins
+    p = adopt.pick({"a": board(90, 90, 10), "b": board(90, 90, 5)})
+    assert p["adopted"] == "b"
+    # same cells and biomass: the name breaks the tie
+    p = adopt.pick({"c": board(90, 90, 5), "b": board(90, 90, 5)})
+    assert p["adopted"] == "b"
+    # more cells won beats less biomass
+    p = adopt.pick({"a": board(90, 90, 0), "b": board(80, 80, 50)})
+    assert p["adopted"] == "b" and p["cells_won"]["b"] == 8
+    # a candidate that fails the gate is never adopted, even with the best cells
+    bad = board(110, 90, 0)
+    assert adopt.pick({"a": board(90, 90, 10), "bad": bad})["adopted"] == "a"
+    with pytest.raises(ValueError, match="hazard gate"):
+        adopt.pick({"bad": bad})
 
 
 def test_adopted_plan_passes_the_gate_and_wins_most_cells(built):

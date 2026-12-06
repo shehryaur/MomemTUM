@@ -29,8 +29,8 @@ def test_meta_and_horizon(doc: dict) -> None:
     meta = doc["meta"]
     assert meta["step_years"] == sim.STEP_YEARS == 4
     assert meta["start_year"] == sim.START_YEAR
-    assert sim.MAX_STEPS == 18  # the design horizon; a run may record fewer steps
-    assert meta["max_steps"] == len(doc["worlds"]["hybrid"]) <= sim.MAX_STEPS
+    assert sim.MAX_STEPS == 18
+    assert meta["max_steps"] == len(doc["worlds"]["hybrid"]) == sim.MAX_STEPS
     assert [s["year"] for s in doc["worlds"]["hybrid"]] == [sim.year(k)
                                                             for k in range(1, meta["max_steps"] + 1)]
     assert meta["seeds"] == [0]
@@ -41,11 +41,20 @@ def test_meta_and_horizon(doc: dict) -> None:
 
 
 def test_budgets_are_cited() -> None:
-    for name, b in sim.BUDGETS.items():
-        assert b["source"].startswith(("assumption:", "computed:")), name
-        assert b["kind"] in ("assumption", "computed")
-    assert sim.BUDGETS["people_per_step"]["value"] == sim.PEOPLE_PER_STEP
-    assert sim.BUDGETS["land_ha_per_step"]["value"] == sim.LAND_HA_PER_STEP
+    from engine.limits import land_per_step
+    tiles_doc = json.loads((ROOT / "data/derived/tiles.json").read_text())
+    land = land_per_step(tiles_doc, sim.MAX_STEPS)
+    budgets = sim.budgets(land)
+    assert budgets["people_per_step"] == {
+        "value": None, "kind": "none",
+        "source": "no cap: the brief removes money and committees (FINAL-BRIEF); density and free land pace the moves"}
+    b = budgets["land_ha_per_step"]
+    assert b["source"] == land["source"] and b["kind"] == "assumption"
+    assert b["value"] == round(land["value"], 2)
+    dest = [t for t in tiles_doc["tiles"] if t["kind"] == "destination" and not t.get("outside_boundary")]
+    free = sum(t["area_ha"] for t in dest) - sum(
+        (t["built_m2"]["value"] if isinstance(t["built_m2"], dict) else t["built_m2"]) for t in dest) / 10_000
+    assert b["value"] == pytest.approx(free / sim.MAX_STEPS, abs=0.01)
 
 
 def test_locks_hold_every_step(doc: dict) -> None:
@@ -76,13 +85,17 @@ def test_cumulative_and_monotone(doc: dict) -> None:
 
 
 def test_caps_respected(doc: dict) -> None:
+    from engine.limits import land_per_step
+    land = round(land_per_step(json.loads((ROOT / "data/derived/tiles.json").read_text()),
+                               sim.MAX_STEPS)["value"], 2)
     for world, steps in doc["worlds"].items():
         for s in steps:
             p = s["policy"]["params"]
             if not p:
                 continue
-            assert p["relocation_cap"] <= sim.PEOPLE_PER_STEP, (world, s["step"])
-            assert p["land_cap_ha"] <= sim.LAND_HA_PER_STEP, (world, s["step"])
+            assert "relocation_cap" not in p, (world, s["step"])  # no people cap, anywhere
+            assert p["people_cap"] == "none", (world, s["step"])
+            assert p["land_cap_ha"] <= land, (world, s["step"])
 
 
 def test_every_number_has_a_receipt(doc: dict) -> None:

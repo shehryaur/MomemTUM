@@ -141,12 +141,12 @@
   "caption": "Bonus model: Sentinel-2 RGB only (2026 scene) → buildings and parks in worst-case zones"
  },
  "projects": {
-  "count": 880,
+  "count": 876,
   "plan": "runs/final/adopted_plan.json"
  },
  "adoption": {
-  "adopted": "planner",
-  "people_moved": 219321
+  "adopted": "hybrid",
+  "people_moved": 192089
  },
  "sim": {
   "present": true,
@@ -157,13 +157,13 @@
    "neighbour",
    "planner"
   ],
-  "steps": 15,
-  "bytes": 855938
+  "steps": 18,
+  "bytes": 1241694
  },
  "plan": {
-  "vacated": 192,
-  "placed": 64,
-  "flows": 243
+  "vacated": 189,
+  "placed": 67,
+  "flows": 244
  },
  "boundary": {
   "source": "OSM relation 110808, islands dropped"

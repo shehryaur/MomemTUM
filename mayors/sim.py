@@ -4,7 +4,8 @@ One step is one four-year mayoral term (docs/SIM-STEPS.md): the hazard layers ar
 changes only who and what stands in them.  Each step:
 
 - every sandbox mayor proposes alone on its own city copy, bound by its persona, with a per-step
-  rehousing and safe-land budget; only its own brief, results and lessons reach it;
+  safe-land budget (there is no people cap: money and committees are removed); only its own brief,
+  results and lessons reach it;
 - the four mayors also propose on the hybrid's state, and the hybrid adopts one proposal by the
   §7 rule (mayors/council.py hybrid_pick);
 - the scoring/adopt.py rubric ranks the sandboxes' states (winner_by_step).
@@ -25,9 +26,9 @@ from typing import Any
 
 from engine import MOVABLE_HAZARDS
 from engine.brief import build_brief
-from engine.io import dumps, read_json, sha256, write_json
+from engine.io import read_json, write_json
+from engine.limits import densest_tile, floor_m2_per_resident, highest_coverage_tile, land_per_step
 from engine.measures import place_measures
-from engine.metrics import plan_metrics
 from engine.power import power_summary
 from engine.run_phase import run as run_phase
 from engine.solver import place_transit
@@ -50,12 +51,12 @@ CHECK_CITY = "data/raw/replies/533b3725f338e2f4.json"
 START_YEAR = 2026
 STEP_YEARS = 4
 MAX_STEPS = 18
-PEOPLE_PER_STEP = 5_000
-LAND_HA_PER_STEP = 196
-STEP_DEFINITION = (
-    "one four-year mayoral term: a delivery period in which the mayor rehouses up to "
-    f"{PEOPLE_PER_STEP:,} people and opens up to {LAND_HA_PER_STEP} ha of safe land; hazard layers stay fixed"
-)
+
+
+def step_definition(land_ha: float) -> str:
+    return ("one four-year mayoral term: a delivery period in which the mayor opens up to "
+            f"{land_ha:g} ha of safe land; there is no cap on how many people are rehoused "
+            "(money and committees are removed); hazard layers stay fixed")
 STEP_SOURCES = [
     {"claim": "Chilean mayors serve four-year terms; a term is the decision unit",
      "source": "Elections in Chile (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Elections_in_Chile"},
@@ -71,18 +72,21 @@ STEP_SOURCES = [
     {"claim": "Dynamic adaptive policy pathways (Haasnoot et al. 2013)",
      "source": "Global Environmental Change 23(2)", "url": "https://doi.org/10.1016/j.gloenvcha.2012.12.006"},
 ]
-BUDGETS = {
-    "people_per_step": {
-        "value": PEOPLE_PER_STEP,
-        "source": "assumption: 240-800 homes/year x 3.3 people/home = 3,200-10,600 per four-year term; lower-middle chosen",
-        "kind": "assumption",
-    },
-    "land_ha_per_step": {
-        "value": LAND_HA_PER_STEP,
-        "source": "computed: 3,540 safe ha / 18 steps = 196.67, floored",
-        "kind": "computed",
-    },
-}
+def budgets(land: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "people_per_step": {
+            "value": None,
+            "source": "no cap: the brief removes money and committees (FINAL-BRIEF); density and free land pace the moves",
+            "kind": "none",
+        },
+        "land_ha_per_step": {
+            "value": round(land["value"], 2),
+            "source": land["source"],
+            "kind": "assumption",
+        },
+    }
+
+
 SOLVER = "cpsat"
 
 
@@ -126,15 +130,15 @@ def no_moves_reason(tiles_doc: dict[str, Any], plan: dict[str, Any]) -> str:
     return "no exposed residents left"
 
 
-def step_head(step: int, hybrid: bool) -> str:
+def step_head(step: int, hybrid: bool, land_ha: float) -> str:
     where = ("the hybrid world: all four mayors propose on the same city each step and the best "
              "proposal by the rule in §7 is adopted" if hybrid else
              "a sandbox world where you are the only mayor: no other mayor sees or changes this city")
     return (
         f"This is {where}. One step is one four-year mayoral term (step {step} of {MAX_STEPS}, "
         f"{year(step) - STEP_YEARS}-{year(step)}). Hazard layers are fixed; a step changes only who and what stands in "
-        f"them. Your step budget is at most {PEOPLE_PER_STEP:,} people rehoused and "
-        f"{LAND_HA_PER_STEP} ha of safe land opened; caps are limits, not quotas."
+        f"them. Your step budget is at most {land_ha:g} ha of safe land opened; there is no cap on "
+        f"people rehoused. Caps are limits, not quotas."
     )
 
 
@@ -153,24 +157,29 @@ def own_lessons(steps: list[dict[str, Any]]) -> list[str]:
 
 
 def step_brief(step: int, mayor: str, inputs: dict[str, Any], board: dict[str, Any],
-               lessons: list[str], hybrid: bool) -> str:
-    text = build_brief(step, mayor, inputs, board, lessons, {
-        "relocation_cap": PEOPLE_PER_STEP, "land_cap_ha": LAND_HA_PER_STEP})
+               lessons: list[str], hybrid: bool, land_ha: float, density_max: float) -> str:
+    text = build_brief(step, mayor, inputs, board, lessons, {"land_cap_ha": land_ha})
     text = text.replace(f"# Phase {step} brief", f"# Step {step} brief")
     text = text.replace("## This phase's budget", "## This step's budget")
-    return step_head(step, hybrid) + "\n\n" + text
+    limits = (f"\n\n## City limits (computed from receipts, not chosen)\n"
+              f"- density cap: {density_max:.2f} people/ha (the densest tile today); a higher request is clamped\n"
+              f"- no cap on people moved: the brief removes money and committees\n")
+    return step_head(step, hybrid, land_ha) + "\n\n" + text + limits
 
 
 def policy_record(strategy: dict[str, Any]) -> dict[str, Any]:
     params = {k: strategy[k] for k in (
-        "weights", "relocation_cap", "distance_cap_km", "density_cap", "land_cap_ha", "floor",
+        "weights", "distance_cap_km", "density_cap", "land_cap_ha", "floor",
         "protect_in_place", "reserved_green", "rewild_vacated", "measures", "assets") if k in strategy}
-    for k in ("escalation", "experiment"):
+    for k in ("escalation", "experiment", "density_clamp"):
         if k in strategy:
             params[k] = strategy[k]
+    params["people_cap"] = "none"
     s = strategy
-    summary = (f"{s['mayor']}: cap {s['relocation_cap']:,} people, {s['density_cap']:g}/ha, "
+    summary = (f"{s['mayor']}: no people cap, {s['density_cap']:g}/ha, "
                f"{s['distance_cap_km']:g} km, floor {'on' if s['floor'] else 'off'}")
+    if s.get("density_clamp"):
+        summary += f" (density clamped from {s['density_clamp']['from']:g})"
     return {"summary": summary, "params": params, "ideas": s["ideas"]}
 
 
@@ -286,20 +295,27 @@ def check_step(plan: dict[str, Any], board: dict[str, Any], today_residents: int
 
 def propose(step: int, world: str, mayor: str, inputs: dict[str, Any], board: dict[str, Any],
             lessons: list[str], hybrid: bool, seed: int, replies: Path, replay: bool,
-            model: str, tile_ids: set[str]) -> tuple[dict[str, Any], dict[str, Any], int]:
-    brief = step_brief(step, mayor, inputs, board, lessons, hybrid)
+            model: str, tile_ids: set[str], land_ha: float, density_max: float) -> tuple[dict[str, Any], dict[str, Any], int]:
+    brief = step_brief(step, mayor, inputs, board, lessons, hybrid, land_ha, density_max)
     path = replies / f"step{step:02d}_{world}_{mayor}.json"
-    budget = {"relocation_cap": PEOPLE_PER_STEP, "land_cap_ha": LAND_HA_PER_STEP}
+    # parse still validates the field against a maximum, but no people cap is enforced: the value
+    # is dropped before solving, so the brief's "no cap" is what the plan follows.
+    budget = {"relocation_cap": int(_v(inputs["city"]["residents"])), "land_cap_ha": land_ha}
     # An existing record is replayed, so an interrupted run resumes without paying for calls again.
     try:
         strategy, llm = loop.decide(mayor, step, seed, budget, brief, tile_ids, path, model,
-                                    replay or path.exists())
+                                    replay or path.exists(), common="common_sim.md")
     except StrategyError:
         if replay or not path.exists():
             raise
         # A recorded reply that never parsed (a failed attempt): keep it, ask again.
         path.replace(path.with_name(path.stem + ".failed.json"))
-        strategy, llm = loop.decide(mayor, step, seed, budget, brief, tile_ids, path, model, False)
+        strategy, llm = loop.decide(mayor, step, seed, budget, brief, tile_ids, path, model, False,
+                                    common="common_sim.md")
+    if strategy["density_cap"] > density_max:
+        strategy = {**strategy, "density_clamp": {"from": strategy["density_cap"], "to": density_max},
+                    "density_cap": density_max}
+    strategy = {**strategy, "relocation_cap": None}
     return strategy, llm, len(read_json(path)["attempts"])
 
 
@@ -383,6 +399,7 @@ def finish_world(name: str, st: dict[str, Any], tiles_doc: dict[str, Any], tiles
         extra = {"finish_error": f"{type(e).__name__}: {e}"}
     path = out / "final" / f"{name}_plan.json"
     write_json(path, plan)
+    write_json(out / "final" / f"{name}_strategy.json", st["last"] or {})
     board = scored(tiles, plan, today)
     return {"plan": rel(path), "after": board["after"], "people_moved": board["people_moved"],
             "safe_ha_used": board["safe_ha_used"], "clean_mw": extra.get("clean_mw"),
@@ -400,6 +417,10 @@ def run(run_id: str = "sim", seed: int = 0, replay: bool = False, model: str = l
     stamp = recorded_at(out, replay)
     inputs = read_json(BRIEF_INPUTS)
     tiles_doc = read_json(TILES)
+    # always the horizon: a shortened run (--steps, replay slices) must see the same brief
+    land = land_per_step(tiles_doc, MAX_STEPS)
+    land_ha = round(land["value"], 2)
+    density_max = densest_tile(tiles_doc)["people_per_ha"]
     tiles = load_tiles(str(TILES))
     today = today_from_check_city(str(ROOT / CHECK_CITY))
     today_residents = int(_v(inputs["city"]["residents"]))
@@ -419,7 +440,8 @@ def run(run_id: str = "sim", seed: int = 0, replay: bool = False, model: str = l
             st = hy if world == "hybrid" else sand[m]
             try:
                 s, llm, n = propose(k, world, m, inputs, st["board"], own_lessons(st["steps"]),
-                                   world == "hybrid", seed, replies, replay, model, tile_ids)
+                                   world == "hybrid", seed, replies, replay, model, tile_ids,
+                                   land_ha, density_max)
                 return job, s, llm, n, None
             except StrategyError as e:  # recorded, not fatal: this mayor makes no move this step
                 return job, None, None, 0, str(e)
@@ -504,7 +526,10 @@ def run(run_id: str = "sim", seed: int = 0, replay: bool = False, model: str = l
         "run_id": run_id, "recorded_at": stamp,
         "model": sorted(models)[0] if len(models) == 1 else (", ".join(sorted(models)) or model),
         "seeds": [seed], "start_year": START_YEAR, "step_years": STEP_YEARS, "max_steps": steps,
-        "step_definition": STEP_DEFINITION, "step_sources": STEP_SOURCES, "budgets": BUDGETS,
+        "step_definition": step_definition(land_ha), "step_sources": STEP_SOURCES,
+        "budgets": budgets(land),
+        "limits": {"density": densest_tile(tiles_doc), "coverage": highest_coverage_tile(tiles_doc),
+                   "floor_m2_per_resident": floor_m2_per_resident(), "land": land},
         "replay_note": ("--replay reproduces run.json byte for byte: same replies, fixed CP-SAT seed, "
                         "no clock or randomness in the result"),
     }

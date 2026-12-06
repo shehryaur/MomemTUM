@@ -27,10 +27,10 @@ class StrategyError(ValueError):
     """The mayor's reply is not a valid strategy; ask again."""
 
 
-def system_prompt(mayor: str) -> str:
+def system_prompt(mayor: str, common: str = "common.md") -> str:
     if mayor not in MAYORS:
         raise StrategyError(f"unknown mayor {mayor}")
-    return (PROMPTS / "common.md").read_text() + "\n" + (PROMPTS / f"{mayor}.md").read_text()
+    return (PROMPTS / common).read_text() + "\n" + (PROMPTS / f"{mayor}.md").read_text()
 
 
 def _json_object(text: str) -> dict:
@@ -45,7 +45,11 @@ def _json_object(text: str) -> dict:
 
 def parse(text: str, *, mayor: str, phase: int, seed: int, budget: dict,
           tile_ids: set[str]) -> dict:
-    """budget: {"relocation_cap": n, "land_cap_ha": n} for this phase."""
+    """budget: {"relocation_cap": n, "land_cap_ha": n} for this phase.
+
+    relocation_cap is optional in the reply: when it is absent the whole budget is available.
+    The step simulation passes no people cap to the brief and drops the value before solving.
+    """
     raw = _json_object(text)
     raw = raw.get("strategy", raw)
     extra = set(raw) - ALLOWED
@@ -58,10 +62,12 @@ def parse(text: str, *, mayor: str, phase: int, seed: int, budget: dict,
     for k, (lo, hi) in RANGES.items():
         if not isinstance(raw.get(k), (int, float)) or not lo <= raw[k] <= hi:
             raise StrategyError(f"{k} must be {lo}-{hi}")
-    for k in ("relocation_cap", "land_cap_ha"):
-        v = raw.get(k)
-        if not isinstance(v, (int, float)) or not 0 <= v <= budget[k]:
-            raise StrategyError(f"{k} must be 0-{budget[k]} this phase")
+    relocation = raw.get("relocation_cap", budget.get("relocation_cap", 0))
+    if not isinstance(relocation, (int, float)) or not 0 <= relocation <= budget.get("relocation_cap", 0):
+        raise StrategyError(f"relocation_cap must be 0-{budget.get('relocation_cap', 0)} this phase")
+    land = raw.get("land_cap_ha")
+    if not isinstance(land, (int, float)) or not 0 <= land <= budget["land_cap_ha"]:
+        raise StrategyError(f"land_cap_ha must be 0-{budget['land_cap_ha']} this phase")
     for k in ("protect_in_place", "reserved_green"):
         bad = set(raw.get(k, [])) - tile_ids
         if bad:
@@ -103,7 +109,7 @@ def parse(text: str, *, mayor: str, phase: int, seed: int, budget: dict,
     return {
         "phase": phase, "mayor": mayor, "seed": seed,
         "weights": {h: float(w[h]) for h in HAZARDS},
-        "relocation_cap": int(raw["relocation_cap"]),
+        "relocation_cap": int(relocation),
         "distance_cap_km": float(raw["distance_cap_km"]),
         "density_cap": float(raw["density_cap"]),
         "land_cap_ha": float(raw["land_cap_ha"]),

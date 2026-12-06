@@ -8,11 +8,12 @@ Greedy rule:
    Priority = weighted exposure  Σ_h w_h · in_zone[h].residents  (ties: more hazards, then id).
 2. Destinations = destination tiles not in reserved_green, zone_share 0 for every movable hazard.
    Capacity = floor(density_cap · area_ha).
-3. Take sources in priority order while the relocation cap allows the whole tile
-   (a tile is vacated whole or not at all). Fill its people into the nearest destinations
+3. Take sources in priority order while the relocation cap (if one is given) allows the whole
+   tile (a tile is vacated whole or not at all). Fill its people into the nearest destinations
    with spare capacity within distance_cap_km, opening new destinations only while the
-   land cap (Σ area_ha of opened destinations) allows. If a tile can't be fully housed,
-   skip it (never a partial move).
+   land cap (Σ unbuilt area of opened destinations) allows. If a tile can't be fully housed,
+   skip it (never a partial move). Spare capacity counts the residents already on a
+   destination tile, and new-home built_m2 is the shared footprint (engine/limits.py).
 4. Optional: rewild vacated tiles (land_use), place shelters and solar (assets).
 """
 from __future__ import annotations
@@ -20,8 +21,9 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from engine import BUILT_M2_PER_RESIDENT, MOVABLE_HAZARDS
+from engine import MOVABLE_HAZARDS
 from engine.io import haversine_km
+from engine.limits import coverage_cap, floor_m2_per_resident, new_home_footprint
 
 
 def val(field: Any) -> Any:
@@ -54,7 +56,8 @@ def solve_greedy(strategy: dict[str, Any], tiles_doc: dict[str, Any], seed: int 
     reserved = set(strategy.get("reserved_green", []))
     density_cap = float(strategy.get("density_cap") or 0)
     distance_cap = float(strategy.get("distance_cap_km") or math.inf) or math.inf
-    relocation_cap = int(strategy.get("relocation_cap") or 0)
+    cap = strategy.get("relocation_cap")
+    relocation_cap = int(cap) if cap is not None else math.inf  # None: no people cap
     land_cap = float(strategy.get("land_cap_ha") or 0)
 
     sources = [
@@ -66,7 +69,15 @@ def solve_greedy(strategy: dict[str, Any], tiles_doc: dict[str, Any], seed: int 
 
     dests = [t for t in tiles.values() if t["kind"] == "destination" and t["id"] not in reserved and _safe(t)]
     dests.sort(key=lambda t: t["id"])
-    capacity = {t["id"]: int(math.floor(density_cap * float(t.get("area_ha", 0)))) for t in dests}
+    cover_cap = coverage_cap(tiles_doc)
+    per = floor_m2_per_resident()["value"]
+    capacity = {}
+    for t in dests:
+        area = float(t.get("area_ha", 0))
+        spare = int(math.floor(density_cap * area)) - round(float(val(t.get("residents")) or 0))
+        room = cover_cap * area * 10_000 - float(val(t.get("built_m2")) or 0)
+        # coverage does not bound people: enough storeys always fit in any positive room
+        capacity[t["id"]] = max(0, spare) if room > 0 else 0
     used: dict[str, int] = {}
     opened_ha = 0.0
     moved_total = 0
@@ -96,11 +107,12 @@ def solve_greedy(strategy: dict[str, Any], tiles_doc: dict[str, Any], seed: int 
             if spare <= 0:
                 continue
             is_new = did not in used and did not in tentative_used
-            if is_new and opened_ha + extra_ha + float(d.get("area_ha", 0)) > land_cap:
+            free_ha = float(d.get("area_ha", 0)) - float(val(d.get("built_m2")) or 0) / 10_000
+            if is_new and opened_ha + extra_ha + free_ha > land_cap:
                 continue
             take = min(spare, left)
             if is_new:
-                extra_ha += float(d.get("area_ha", 0))
+                extra_ha += free_ha
             tentative_used[did] = tentative_used.get(did, 0) + take
             km = haversine_km(sc, val(d["centroid"])) if sc else 0.0
             tentative.append((did, take, km))
@@ -115,9 +127,10 @@ def solve_greedy(strategy: dict[str, Any], tiles_doc: dict[str, Any], seed: int 
         for did, take, km in tentative:
             flows.append({"from": s["id"], "to": did, "people": take, "km": km})
 
-    per = float(strategy.get("built_m2_per_resident") or BUILT_M2_PER_RESIDENT)
+    by_id = {t["id"]: t for t in dests}
     placed = [
-        {"tile": did, "residents": n, "built_m2": round(n * per, 2)}
+        {"tile": did, "residents": n,
+         "built_m2": new_home_footprint(n, by_id[did], cover_cap, per)["built_m2"]}
         for did, n in sorted(used.items())
     ]
     plan: dict[str, Any] = {

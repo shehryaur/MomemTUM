@@ -18,9 +18,10 @@ So the export has to make that area-share count equal the real in-zone count:
   no buildings is an emptied area and is left out (reported in meta.left_out_*); a piece with
   buildings or people stays.
 - Kept shapes carry floors = today's mean storeys (2 dp); new homes carry their computed floors.
-- New homes: floor space per resident = today's footprint per resident (47.17 m2) x today's
-  mean storeys (GHSL building height mean / 3 m). Floors = at least 4, more where needed to
-  keep footprint at or under half of the free land. footprint = floor space / floors.
+- New homes: floor space per resident = today's built_m2 / residents (check_city
+  533b3725f338e2f4), the same shared function as the scoreboard and metrics. Floors = at least 4,
+  more where needed to keep the tile's built share at or under the largest share observed today.
+  footprint = floor space / floors.
 
     uv run --with shapely python -m scoring.export_plan
     # writes runs/final/plan_city.geojson and export_summary.json
@@ -36,7 +37,7 @@ from pathlib import Path
 from shapely.geometry import Polygon, mapping, shape
 from shapely.ops import unary_union
 
-from engine import BUILT_M2_PER_RESIDENT
+from engine.limits import MIN_FLOORS, coverage_cap, floor_m2_per_resident, new_home_footprint
 
 ROOT = Path(__file__).resolve().parent.parent
 PLAN = ROOT / "runs/final/adopted_plan.json"
@@ -45,12 +46,12 @@ SUMMARY = ROOT / "runs/final/export_summary.json"
 BOUNDARY = ROOT / "data/boundary/valparaiso_mainland.geojson"
 TODAY_RESIDENTS = 264210  # check_city 533b3725f338e2f4
 STOREY_M = 3.0
-MIN_FLOORS = 4
-MAX_COVER = 0.5
+MAX_COVER = coverage_cap(json.loads((ROOT / "data/derived/tiles.json").read_text()))
 SIMPLIFY_DEG = 0.00005  # about 5 m
 MIN_RESIDENTS = 0.5  # under half a person rounds to nobody
 MIN_BUILT_M2 = 1.0  # under 1 m2 of buildings is nothing
 MIN_SHAPE_DEG2 = 1e-8  # about 100 m2: smaller leftovers are slivers
+EMPTY_PLAN = {"phase": 1, "mayor": "none", "vacated": [], "placed": [], "flows": []}  # today's city
 
 
 def storeys_today() -> float:
@@ -117,16 +118,19 @@ def _non_overlapping(rows: list, boundary) -> tuple[list, list]:
     return out, left_out
 
 
-def build() -> dict:
+def build(plan: dict | None = None) -> dict:
+    """The exported shape set. plan defaults to the adopted plan on disk; pass one (an empty
+    plan is today's city) to count any plan with the same method."""
     tiles = json.loads((ROOT / "data/derived/tiles.json").read_text())["tiles"]
     by_id = {t["id"]: t for t in tiles}
-    plan = json.loads(PLAN.read_text())
+    if plan is None:
+        plan = json.loads(PLAN.read_text())
     vacated = set(plan["vacated"])
     boundary = unary_union([shape(f["geometry"]) for f in json.loads(BOUNDARY.read_text())["features"]]).buffer(0)
     coast = unary_union(_zones("flood_coast")).buffer(0)
     flood = unary_union(_zones("flood_coast") + _zones("flood_river")).buffer(0)
     storeys = storeys_today()
-    per_res_floor = BUILT_M2_PER_RESIDENT * storeys
+    per_res_floor = floor_m2_per_resident()["value"]
 
     placed = {p["tile"]: p for p in plan["placed"]}
     dest_geoms = {tid: shape(by_id[tid]["geometry"]).buffer(0).intersection(boundary) for tid in placed}
@@ -165,14 +169,12 @@ def build() -> dict:
                               for s in tiles if s["kind"] == "source")
         today_res = 0.0 if src_vacated else float(d["residents"])
         today_built = 0.0 if src_vacated else float(d["built_m2"])
-        floor_space = p["residents"] * per_res_floor
-        free = d["area_ha"] * 10_000 - today_built
-        floors = max(MIN_FLOORS, math.ceil(floor_space / (MAX_COVER * free))) if free > 0 else MIN_FLOORS
-        footprint = floor_space / floors
+        shaped = new_home_footprint(p["residents"], d, MAX_COVER, per_res_floor)
+        floor_space, floors, footprint = shaped["floor_space_m2"], shaped["floors"], shaped["built_m2"]
         rows.append((tid, g, today_res + p["residents"], today_built + footprint,
                      {"source_tile": tid, "receipt": d["call_id"], "new_homes": True,
                       "residents_placed": p["residents"], "floors": floors,
-                      "floor_space_m2": round(floor_space), "new_footprint_m2": round(footprint)}))
+                      "floor_space_m2": round(floor_space, 2), "new_footprint_m2": round(footprint, 2)}))
 
     rows, left_out = _non_overlapping(rows, boundary)
     residents = _house(rows)
@@ -239,6 +241,8 @@ def summary(fc: dict) -> dict:
     m = fc["meta"]
     return {"computed_by": "scoring/export_plan.py on check_city 533b3725f338e2f4, flood zones 2888399a123baed0 and tiles.json",
             "area_share_counts": area_share_counts(fc),
+            # today's shapes counted the same way, so a change compares like with like
+            "area_share_today": area_share_counts(build(plan=EMPTY_PLAN)),
             "moved_not_in_zone": moved_not_in_zone(json.loads(PLAN.read_text())),
             "left_out": {k: m[k] for k in ("left_out_pieces", "left_out_residents", "left_out_built_m2")}}
 

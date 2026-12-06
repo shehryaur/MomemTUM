@@ -71,9 +71,14 @@ def retry_prompt(brief: str, text: str, err: str) -> str:
 
 
 def decide(mayor: str, phase: int, seed: int, budget: dict, brief: str, tile_ids: set[str],
-           reply_path: Path, model: str, replay: bool) -> tuple[dict, dict]:
-    """Returns (strategy, llm) where llm goes into events.jsonl."""
-    system = system_prompt(mayor)
+           reply_path: Path, model: str, replay: bool,
+           common: str = "common.md") -> tuple[dict, dict]:
+    """Returns (strategy, llm) where llm goes into events.jsonl.
+
+    common: which shared prompt file to use. The step simulation uses common_sim.md, which
+    drops the people cap; the council keeps common.md so its recorded runs replay unchanged.
+    """
+    system = system_prompt(mayor, common)
     if replay:
         rec = read_json(reply_path)
         if rec["prompt_hash"] != _hash(system, brief, rec["model"]):

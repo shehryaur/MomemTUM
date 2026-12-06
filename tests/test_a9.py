@@ -163,8 +163,15 @@ def test_frozen_rerun_is_byte_identical(tmp_path, solver):
 
 
 @pytest.mark.parametrize("solver", ["greedy", "cpsat"])
-def test_rerun_matches_committed_smoke_plan(tmp_path, solver):
-    plan = run_phase.run(str(TILES_PATH), str(STRATEGY), str(tmp_path), solver=solver)
-    committed = _plan(solver)
-    assert plan["vacated"] == committed["vacated"]
-    assert plan["placed"] == committed["placed"]
+def test_rerun_is_deterministic_and_legal(tmp_path, solver):
+    """The committed smoke plan predates the density/coverage/footprint rules (FIX-SPEC 5a-5d),
+    so it is history; the same strategy must now rerun identically and pass every lock."""
+    first = run_phase.run(str(TILES_PATH), str(STRATEGY), str(tmp_path / "a"), solver=solver)
+    second = run_phase.run(str(TILES_PATH), str(STRATEGY), str(tmp_path / "b"), solver=solver)
+    assert first == second
+    check(first, TILES_DOC)
+    from engine.limits import coverage_cap, floor_m2_per_resident, new_home_footprint
+    for p in first["placed"]:
+        want = new_home_footprint(p["residents"], TILES[p["tile"]], coverage_cap(TILES_DOC),
+                                  floor_m2_per_resident()["value"])
+        assert p["built_m2"] == want["built_m2"]

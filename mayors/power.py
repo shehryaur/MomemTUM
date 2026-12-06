@@ -52,7 +52,6 @@ def power_up(plan: dict, tiles_doc: dict, root: Path = ROOT) -> dict:
     def ha(ids: set[str]) -> float:
         return round(sum(float(tiles[t]["area_ha"]) for t in ids), 2)
 
-    housing = {p["tile"] for p in plan["placed"]}
     summary = power_summary(plan, tiles_doc)
     balance = close_gap(plan, summary)
     replies = [read_json(root / f"data/raw/replies/{c}.json") for c in receipt_ids(root)]
@@ -61,15 +60,29 @@ def power_up(plan: dict, tiles_doc: dict, root: Path = ROOT) -> dict:
     return {
         **summary,
         **balance,
-        "land_split": {"housing_ha": ha(housing), "solar_ha": ha({a["tile"] for a in solar}),
-                       "wind_ha": ha({a["tile"] for a in wind}), "safe_land_ha": safe_ha,
-                       "source": "computed", "formula": "sum of tile area_ha by use"},
+        "land_split": land_split(plan, tiles_doc, solar=solar, wind=wind),
         "asset_receipts": {"read_sites": receipt_ids(root), "failures": failures,
                            "receipted": sum(1 for a in plan["assets"] if a.get("call_id")),
                            "assets": len(plan["assets"]),
                            "assets_scope": "assets placed up to power_up; tram stops are added "
                                            "afterwards by scoring/adopt.py and are not counted here"},
     }
+
+
+def land_split(plan: dict, tiles_doc: dict, solar: list | None = None, wind: list | None = None) -> dict:
+    """Hectares by use, from tile areas: housing (placed tiles), solar and wind (asset tiles),
+    against the receipted safe land. solar/wind default to the plan's solar/wind assets."""
+    tiles = {t["id"]: t for t in tiles_doc["tiles"]}
+
+    def ha(ids: set[str]) -> float:
+        return round(sum(float(tiles[t]["area_ha"]) for t in ids), 2)
+
+    solar = solar if solar is not None else [a for a in plan.get("assets", []) if a["type"] == "solar"]
+    wind = wind if wind is not None else [a for a in plan.get("assets", []) if a["type"] == "wind"]
+    safe_ha = read_json(ROOT / "data/derived/brief_inputs.json")["city"]["safe_land_ha"]["value"]
+    return {"housing_ha": ha({p["tile"] for p in plan["placed"]}), "solar_ha": ha({a["tile"] for a in solar}),
+            "wind_ha": ha({a["tile"] for a in wind}), "safe_land_ha": safe_ha,
+            "source": "computed", "formula": "sum of tile area_ha by use"}
 
 
 def close_gap(plan: dict, summary: dict) -> dict:
