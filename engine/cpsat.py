@@ -27,7 +27,7 @@ def solve_cpsat(strategy: dict[str, Any], tiles_doc: dict[str, Any], seed: int |
 
     seed = seed if seed is not None else int(strategy.get("seed", 0))
     time_limit_s = time_limit_s if time_limit_s is not None else float(strategy.get("time_limit_s", 20))
-    tiles = {t["id"]: t for t in tiles_doc["tiles"] if not t.get("outside_boundary")}
+    tiles = {t["id"]: t for t in tiles_doc["tiles"] if t["kind"] == "source" or not t.get("outside_boundary")}
     weights = {h: float(strategy.get("weights", {}).get(h, 1.0)) for h in MOVABLE_HAZARDS}
     protect = set(strategy.get("protect_in_place", []))
     reserved = set(strategy.get("reserved_green", []))

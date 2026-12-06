@@ -47,7 +47,7 @@ def _safe(tile: dict[str, Any]) -> bool:
 
 
 def solve_greedy(strategy: dict[str, Any], tiles_doc: dict[str, Any], seed: int | None = None) -> dict[str, Any]:
-    tiles = {t["id"]: t for t in tiles_doc["tiles"] if not t.get("outside_boundary")}
+    tiles = {t["id"]: t for t in tiles_doc["tiles"] if t["kind"] == "source" or not t.get("outside_boundary")}
     weights = {h: float(strategy.get("weights", {}).get(h, 1.0)) for h in MOVABLE_HAZARDS}
     protect = set(strategy.get("protect_in_place", []))
     reserved = set(strategy.get("reserved_green", []))
@@ -136,7 +136,7 @@ def solve_greedy(strategy: dict[str, Any], tiles_doc: dict[str, Any], seed: int 
 def place_shelters(plan: dict[str, Any], tiles_doc: dict[str, Any], max_walk_m: float = 500.0) -> list[dict[str, Any]]:
     """Greedy set cover: shelters on safe destination tiles until every populated tile after the move
     has a shelter within max_walk_m (straight-line, 'computed'). Deterministic by id."""
-    tiles = {t["id"]: t for t in tiles_doc["tiles"] if not t.get("outside_boundary")}
+    tiles = {t["id"]: t for t in tiles_doc["tiles"] if t["kind"] == "source" or not t.get("outside_boundary")}
     vacated = set(plan.get("vacated", []))
     placed = {p["tile"]: p["residents"] for p in plan.get("placed", [])}
     populated = {
@@ -169,7 +169,7 @@ def place_shelters(plan: dict[str, Any], tiles_doc: dict[str, Any], max_walk_m: 
 def place_solar(plan: dict[str, Any], tiles_doc: dict[str, Any], target_mw: float, mw_per_ha: float) -> list[dict[str, Any]]:
     """Solar on safe, unused, non-green destination tiles with the best solar_pvout until target_mw.
     mw_per_ha is a cited design density; MW is 'computed' (design capacity), yield uses solar_pvout."""
-    tiles = {t["id"]: t for t in tiles_doc["tiles"] if not t.get("outside_boundary")}
+    tiles = {t["id"]: t for t in tiles_doc["tiles"] if t["kind"] == "source" or not t.get("outside_boundary")}
     used = {p["tile"] for p in plan.get("placed", [])}
     used |= {a["tile"] for a in plan.get("assets", [])}
     cands = [
