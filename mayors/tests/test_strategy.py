@@ -87,3 +87,10 @@ def test_two_digit_rule_ids_count():
 def test_prompt_lists_every_measure():
     s = system_prompt("planner")
     assert all(m in s for m in INFRA["measures"])
+
+
+def test_shelters_alone_are_not_coverage():
+    only = ["shelters_and_routes", "landslide_monitoring", "fire_detection", "flood_warning",
+            "cool_city", "seismic_retrofit"]
+    with pytest.raises(StrategyError, match="physical measure"):
+        _p({**GOOD, "measures": only})

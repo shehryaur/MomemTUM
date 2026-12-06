@@ -79,6 +79,12 @@ def parse(text: str, *, mayor: str, phase: int, seed: int, budget: dict,
     if gaps:
         raise StrategyError("measures leave hazards uncovered: "
                             + ", ".join(f"{h} ({c})" for h, c in gaps))
+    physical = {h for m in measures if m != "shelters_and_routes"
+                for h in INFRA["measures"][m]["hazards"] if "sudden" in INFRA["measures"][m]["cases"]}
+    hollow = sorted(set(INFRA["hazards"]) - physical)
+    if hollow:
+        raise StrategyError("no physical measure for a sudden " + ", ".join(hollow)
+                            + " (shelters alone do not count)")
     assets = raw.get("assets", {})
     if set(assets) != ASSET_KEYS:
         raise StrategyError(f"assets must have exactly {sorted(ASSET_KEYS)}")
