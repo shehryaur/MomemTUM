@@ -12,7 +12,7 @@ async function get(name, optional = false) {
 const getOptional = (name) => get(name, true)
 
 export async function loadTwinData() {
-  const [boundary, tiles, flood, runs, buildings, finds, projects, adoption, plan] = await Promise.all([
+  const [boundary, tiles, flood, runs, buildings, finds, projects, adoption, plan, phases, people] = await Promise.all([
     get('boundary.json'),
     get('tiles.json'),
     get('flood.json'),
@@ -22,6 +22,8 @@ export async function loadTwinData() {
     getOptional('projects.json'),
     getOptional('adoption.json'),
     getOptional('plan.json'),
+    getOptional('phases.json'),
+    getOptional('people.json'),
   ])
   const tileById = Object.fromEntries(tiles.tiles.map((t) => [t.id, t]))
   for (const t of tiles.tiles) {
@@ -36,7 +38,7 @@ export async function loadTwinData() {
   }
   const projectList = projects?.projects ?? []
   const projectById = Object.fromEntries(projectList.map((p) => [p.id, p]))
-  return { boundary, tiles: tiles.tiles, tileById, flood, runs, buildings, finds, projects: projectList, projectById, adoption, plan }
+  return { boundary, tiles: tiles.tiles, tileById, flood, runs, buildings, finds, projects: projectList, projectById, adoption, plan, phases, people }
 }
 
 // The adopted plan's map view (vacated tiles and flows) from the council run.

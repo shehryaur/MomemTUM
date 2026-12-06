@@ -1,0 +1,112 @@
+{
+ "spots": [
+  {
+   "id": "shot19",
+   "title": "Cemetery hill from above",
+   "lat": -33.044,
+   "lon": -71.6222,
+   "psnr": 34.19,
+   "psnr_source": "computed: splat/train_modal.py evaluate (ns-eval PSNR of renders vs the drone frames)",
+   "location_source": "assumption: placed by hand from landmarks seen in the drone video (the walled cemeteries on Cerro Panteón)"
+  },
+  {
+   "id": "shot12",
+   "title": "Port cranes",
+   "lat": -33.0335,
+   "lon": -71.629,
+   "psnr": 33.24,
+   "psnr_source": "computed: splat/train_modal.py evaluate (ns-eval PSNR of renders vs the drone frames)",
+   "location_source": "assumption: placed by hand from landmarks seen in the drone footage; not georeferenced"
+  },
+  {
+   "id": "shot10",
+   "title": "Hillside church",
+   "lat": -33.042,
+   "lon": -71.6265,
+   "psnr": 33.47,
+   "psnr_source": "computed: splat/train_modal.py evaluate (ns-eval PSNR of renders vs the drone frames)",
+   "location_source": "assumption: placed by hand on the hills above the centre; the exact spot is not matched"
+  },
+  {
+   "id": "shot18",
+   "title": "Hilltop cemetery",
+   "lat": -33.0453,
+   "lon": -71.623,
+   "psnr": 34.07,
+   "psnr_source": "computed: splat/train_modal.py evaluate (ns-eval PSNR of renders vs the drone frames)",
+   "location_source": "assumption: placed by hand from landmarks seen in the drone footage; not georeferenced"
+  },
+  {
+   "id": "shot14",
+   "title": "Downtown avenue",
+   "lat": -33.044,
+   "lon": -71.618,
+   "psnr": 31.64,
+   "psnr_source": "computed: splat/train_modal.py evaluate (ns-eval PSNR of renders vs the drone frames)",
+   "location_source": "assumption: placed by hand on the hills above the centre; the exact spot is not matched"
+  },
+  {
+   "id": "shot07",
+   "title": "Winding hill streets",
+   "lat": -33.0418,
+   "lon": -71.629,
+   "psnr": 34.44,
+   "psnr_source": "computed: splat/train_modal.py evaluate (ns-eval PSNR of renders vs the drone frames)",
+   "location_source": "assumption: placed by hand on the hills above the centre; the exact spot is not matched"
+  },
+  {
+   "id": "shot21",
+   "title": "Steep hillside homes",
+   "lat": -33.047,
+   "lon": -71.625,
+   "psnr": 34.68,
+   "psnr_source": "computed: splat/train_modal.py evaluate (ns-eval PSNR of renders vs the drone frames)",
+   "location_source": "assumption: placed by hand on the hills above the centre; the exact spot is not matched"
+  },
+  {
+   "id": "shot08",
+   "title": "Hilltop houses",
+   "lat": -33.048,
+   "lon": -71.63,
+   "psnr": 34.06,
+   "psnr_source": "computed: splat/train_modal.py evaluate (ns-eval PSNR of renders vs the drone frames)",
+   "location_source": "assumption: placed by hand on the hills above the centre; the exact spot is not matched"
+  },
+  {
+   "id": "shot09",
+   "title": "Hill neighbourhood",
+   "lat": -33.05,
+   "lon": -71.615,
+   "psnr": 33.59,
+   "psnr_source": "computed: splat/train_modal.py evaluate (ns-eval PSNR of renders vs the drone frames)",
+   "location_source": "assumption: placed by hand on the hills above the centre; the exact spot is not matched"
+  },
+  {
+   "id": "shot02",
+   "title": "Rooftops up close",
+   "lat": -33.0405,
+   "lon": -71.625,
+   "psnr": 32.21,
+   "psnr_source": "computed: splat/train_modal.py evaluate (ns-eval PSNR of renders vs the drone frames)",
+   "location_source": "assumption: placed by hand on the hills above the centre; the exact spot is not matched"
+  },
+  {
+   "id": "shot06",
+   "title": "Plaza Sotomayor",
+   "lat": -33.039,
+   "lon": -71.6285,
+   "psnr": 33.12,
+   "location_source": "assumption: placed by hand from landmarks seen in the drone video (the Navy building and the Iquique heroes monument on Plaza Sotomayor)",
+   "psnr_source": "computed: splat/train_modal.py evaluate (ns-eval PSNR of renders vs the drone frames)"
+  },
+  {
+   "id": "shot13",
+   "title": "Packed hillside homes",
+   "lat": -33.0475,
+   "lon": -71.6205,
+   "psnr": 32.46,
+   "location_source": "assumption: placed by hand on the hills above the centre; the exact spot is not matched",
+   "psnr_source": "computed: splat/train_modal.py evaluate (ns-eval PSNR of renders vs the drone frames)"
+  }
+ ]
+}

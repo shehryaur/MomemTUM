@@ -2,12 +2,16 @@ import { useEffect, useRef, useState } from 'react'
 import * as Cesium from 'cesium'
 import 'cesium/Build/Cesium/Widgets/widgets.css'
 import { HAZARD_COLORS, fmt } from './theme'
-import { baseLayers, renderUntilReady } from './map/base'
-import { decodeBuildings, sampleGround, addBuildings, tintBuildings, hideBuildings } from './map/buildings'
+import { baseLayers, renderUntilReady, photorealTiles } from './map/base'
+import { decodeBuildings, sampleGround, addBuildings, tintBuildings, hideBuildings, LEVELS } from './map/buildings'
 import { zoneLayer, buildingLevels, zonePoints, tileMask, combineLevels } from './map/hazards'
 import { addNewHomes, tileGround } from './map/plan'
 import { addMarkers, addLandUse, FOREST, FOREST_PICKED } from './map/markers'
 import { HOME, flyHome, flyToPoints, flyControls, wait } from './map/camera'
+import { RESTORE_MS } from './map/story'
+import { addPeople } from './map/people'
+import { addEarthFx } from './map/earth'
+import { EARTH_FX_MS, EARTH_HOLD_MS } from './map/story'
 
 const MOVED = Cesium.Color.fromCssColorString('#4ade80')
 const MOVABLE = ['flood_coast', 'flood_river', 'landslide', 'wildfire']
@@ -19,7 +23,7 @@ const flowFrom = (f) => (Array.isArray(f) ? f[0] : f.from)
 // else none. One hazard at a time; 'all' = every movable worst case at once.
 export default function TwinMap({
   data, hazard, view, projects, earthTurn, onPick, onEarthTurnDone,
-  tourTick, fly = false, showFinds, showMoves = false, onViewer,
+  tourTick, fly = false, showFinds, showMoves = false, onViewer, photoreal = false, story = null, phasePlan = null,
 }) {
   const container = useRef(null)
   const st = useRef({})
@@ -39,7 +43,7 @@ export default function TwinMap({
 
   // Plan view (Utopia) vs today, from the adopted plan (layers/plan.json).
   const utopia = !!view
-  const plan = data.plan ?? null
+  const plan = phasePlan ?? data.plan ?? null
   const vacated = utopia ? plan?.vacated ?? [] : []
   const placed = utopia ? plan?.placed ?? [] : []
   const flows = utopia ? plan?.flows ?? [] : []
@@ -180,6 +184,7 @@ export default function TwinMap({
       tour: () => s.tour?.() ?? Promise.resolve(),
       hazard: (name) => setOverride(name ?? null),
       picked: () => s.picked,
+      earthFx: () => (s.fx ??= addEarthFx(viewer, data)), // test hook: __twin.earthFx().play('wildfire')
     }
 
     cb.current.onViewer?.(viewer)
@@ -312,6 +317,121 @@ export default function TwinMap({
     return () => { cancelled = true }
   }, [data, ready, vacKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // "How it's built" (BuildStory): show the twin one layer at a time; story = null hands everything back.
+  useEffect(() => {
+    const s = st.current
+    const scene = s.viewer?.scene
+    if (!ready || !s.bld || !scene) return undefined
+    const n = s.fp.rings.length
+    const none = new Uint8Array(n)
+    let cancelled = false
+    if (s.markers) s.markers.coll.show = !story || story === 'plan' || story === 'drone'
+    if (s.homes) s.homes.show = !story || story === 'plan' || story === 'drone'
+    s.people?.setVisible(!story || story === 'phases' || story === 'plan' || story === 'drone')
+    if (story) s.inStory = true
+    if (story === 'ground') {
+      setOverride(null)
+      s.bld.collection.show = false
+    } else if (story === 'buildings') {
+      setOverride(null)
+      tintBuildings(s.bld, none, none, [])
+      // radial reveal from the camera's target, in steps (per-instance show flags; the blocks are static batches)
+      const c = s.viewer.camera.pickEllipsoid(new Cesium.Cartesian2(scene.canvas.clientWidth / 2, scene.canvas.clientHeight / 2))
+      const cc = c ? Cesium.Cartographic.fromCartesian(c) : Cesium.Cartographic.fromDegrees(-71.62, -33.05)
+      const clon = Cesium.Math.toDegrees(cc.longitude)
+      const clat = Cesium.Math.toDegrees(cc.latitude)
+      const d = new Float32Array(n)
+      let max = 0
+      for (let i = 0; i < n; i++) {
+        d[i] = Math.hypot((s.fp.lon[i] - clon) * 0.84, s.fp.lat[i] - clat)
+        if (d[i] > max) max = d[i]
+      }
+      const mask = new Uint8Array(n).fill(1)
+      hideBuildings(s.bld, mask)
+      s.bld.collection.show = true
+      const STEPS = 18
+      ;(async () => {
+        for (let k = 1; k <= STEPS && !cancelled; k++) {
+          const r = max * (k / STEPS) ** 1.6
+          for (let i = 0; i < n; i++) mask[i] = d[i] > r ? 1 : 0
+          hideBuildings(s.bld, mask)
+          scene.requestRender()
+          await new Promise((res) => setTimeout(res, 260))
+        }
+      })()
+    } else if (story === 'heights') {
+      hideBuildings(s.bld, null)
+      s.bld.collection.show = true
+      const h = s.fp.h
+      let top = 0
+      for (let i = 0; i < n; i++) if (h[i] > top) top = h[i]
+      const levels = new Uint8Array(n)
+      for (let i = 0; i < n; i++) levels[i] = Math.max(1, Math.min(LEVELS, Math.round((Math.sqrt(h[i] / (top || 1))) * LEVELS)))
+      tintBuildings(s.bld, levels, none, ['#5eead4'])
+    } else if (story === 'hazards' || story === 'phases') {
+      tintBuildings(s.bld, none, none, [])
+      setOverride('all')
+    } else if (story === 'plan' || story === 'drone') {
+      setOverride(null)
+      hideBuildings(s.bld, vacKey ? s.vacMask : null)
+    } else if (s.inStory) {
+      s.inStory = false
+      s.bld.collection.show = !(photoreal && s.photo)
+      hideBuildings(s.bld, vacKey ? s.vacMask : null)
+      tintBuildings(s.bld, none, none, [])
+      setOverride(undefined)
+    }
+    scene.requestRender()
+    return () => { cancelled = true }
+  }, [story, ready]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Keep flights smooth: when frames get slow while the camera moves, render at a lower resolution;
+  // back to full resolution once the camera stops.
+  useEffect(() => {
+    const s = st.current
+    const viewer = s.viewer
+    if (!ready || !viewer) return undefined
+    const scene = viewer.scene
+    const times = []
+    let last = 0
+    let moving = false
+    let restore
+    const onRender = () => {
+      const t = performance.now()
+      if (moving && last) {
+        times.push(t - last)
+        if (times.length > 20) times.shift()
+        const avg = times.reduce((a, b) => a + b, 0) / times.length
+        if (times.length >= 20 && avg > 45 && viewer.resolutionScale > 0.6) {
+          viewer.resolutionScale = Math.max(0.6, viewer.resolutionScale - 0.15)
+          times.length = 0
+        }
+      }
+      last = t
+    }
+    const start = () => { moving = true; last = 0; times.length = 0; clearTimeout(restore) }
+    const end = () => {
+      moving = false
+      clearTimeout(restore)
+      restore = setTimeout(() => {
+        if (viewer.isDestroyed() || viewer.resolutionScale === 1) return
+        viewer.resolutionScale = 1
+        scene.requestRender()
+      }, RESTORE_MS)
+    }
+    scene.postRender.addEventListener(onRender)
+    viewer.camera.moveStart.addEventListener(start)
+    viewer.camera.moveEnd.addEventListener(end)
+    window.__twin && (window.__twin.resolution = () => viewer.resolutionScale)
+    return () => {
+      clearTimeout(restore)
+      if (viewer.isDestroyed()) return
+      scene.postRender.removeEventListener(onRender)
+      viewer.camera.moveStart.removeEventListener(start)
+      viewer.camera.moveEnd.removeEventListener(end)
+    }
+  }, [ready])
+
   // Plan view: new homes on the placed destination tiles.
   useEffect(() => {
     const s = st.current
@@ -364,7 +484,7 @@ export default function TwinMap({
         if (!live()) return
         await wait(1500)
         if (!live()) return
-        await flyToPoints(viewer, pts, { heading: heading + 70, pitch, duration: 8 })
+        await flyToPoints(viewer, pts, { heading: heading + 70, pitch, duration: 7 })
         if (!live()) return
         await wait(1500)
       }
@@ -399,20 +519,73 @@ export default function TwinMap({
     if (!earthTurn) return
     s.tourToken++
     const live = () => s.earthToken === token && !viewer.isDestroyed()
+    s.fx ??= addEarthFx(viewer, data)
+    s.fx.clear()
     ;(async () => {
       for (const h of MOVABLE) {
         if (!live()) return
         setOverride(h)
         await flyToPoints(viewer, zonePoints(h, data), { duration: 1.5 })
         if (!live()) return
-        await wait(900)
+        s.fx.play(h, { ms: EARTH_FX_MS })
+        await wait(EARTH_HOLD_MS)
       }
       if (!live()) return
       setOverride('all')
       await flyHome(viewer, 1.5)
+      if (!live()) return
+      s.fx.play('heat', { ms: EARTH_FX_MS })
+      await s.fx.play('quake', { ms: EARTH_FX_MS })
       if (live()) cb.current.onEarthTurnDone?.()
     })()
   }, [earthTurn, data])
+
+  // Earth's turn effects stay until the next hazard pick or the next Earth's turn.
+  useEffect(() => { if (hazard !== undefined) st.current.fx?.clear() }, [hazard])
+  useEffect(() => () => { st.current.fx?.destroy(); st.current.fx = null }, [data])
+
+  // Citizens: one glowing dot per ~50 residents (layers/people.json); they fly to their new homes phase by phase
+  // and pulse red while a hazard they still sit in is shown. Numbers in the UI come from the scoreboard, never from dots.
+  useEffect(() => {
+    const s = st.current
+    const scene = s.viewer?.scene
+    if (!ready || !scene || !data.people) return undefined
+    let cancelled = false
+    tileGround(s.terrain, data.tiles).then((ground) => {
+      if (cancelled || scene.isDestroyed()) return
+      s.people = addPeople(scene, data.people, data, ground)
+      s.people.setPhase(utopia ? plan : null, { animate: false })
+      s.people.setHazard(s.shownNow ?? null)
+    })
+    return () => { cancelled = true; s.people?.destroy(); s.people = null }
+  }, [data, ready]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => { st.current.people?.setPhase(utopia ? plan : null, { animate: true }) }, [vacKey, utopia, ready]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    const h = shownList.length > 1 ? 'all' : shownList[0] ?? null
+    st.current.shownNow = h
+    st.current.people?.setHazard(h)
+  }, [shownKey, ready]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Photoreal: Google 3D tiles replace our extruded buildings and the globe surface; zones and pins drape on top.
+  useEffect(() => {
+    const s = st.current
+    const scene = s.viewer?.scene
+    if (!scene || !ready) return
+    let cancelled = false
+    ;(async () => {
+      if (photoreal && !s.photo) s.photo = await photorealTiles(scene)
+      if (cancelled || scene.isDestroyed()) return
+      const on = photoreal && !!s.photo
+      if (s.photo) s.photo.show = on
+      scene.globe.show = !on
+      if (s.bld) s.bld.collection.show = !on
+      if (s.homes) s.homes.show = true
+      scene.requestRender()
+    })()
+    return () => { cancelled = true }
+  }, [photoreal, ready])
 
   // Fly mode (WASD, Q/E, drag to look).
   useEffect(() => {

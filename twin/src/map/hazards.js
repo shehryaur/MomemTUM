@@ -31,7 +31,7 @@ function ground(instances) {
   return new Cesium.GroundPrimitive({
     geometryInstances: instances,
     appearance: new Cesium.PerInstanceColorAppearance({ flat: true, translucent: true }),
-    classificationType: Cesium.ClassificationType.TERRAIN,
+    classificationType: Cesium.ClassificationType.BOTH, // drapes on terrain and on photoreal 3D tiles
     asynchronous: true,
   })
 }

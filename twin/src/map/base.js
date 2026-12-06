@@ -2,7 +2,22 @@ import * as Cesium from 'cesium'
 
 // No Cesium ion. With VITE_ARCGIS_KEY: Esri satellite basemap + Esri world terrain.
 // Without it: Esri's public World Imagery tiles on the ellipsoid, so the twin always opens.
-Cesium.Ion.defaultAccessToken = undefined
+const ION_TOKEN = import.meta.env.VITE_CESIUM_ION_TOKEN
+Cesium.Ion.defaultAccessToken = ION_TOKEN || undefined
+export const HAS_PHOTOREAL = !!ION_TOKEN
+
+// Google Photorealistic 3D Tiles through a free Cesium ion token (ion asset 2275207). Null without a token or on error.
+export async function photorealTiles(scene) {
+  if (!ION_TOKEN) return null
+  try {
+    const tiles = await Cesium.createGooglePhotorealistic3DTileset(undefined, { maximumScreenSpaceError: 24, preloadWhenHidden: true })
+    tiles.show = false
+    return scene.primitives.add(tiles)
+  } catch (e) {
+    console.warn('Photoreal tiles unavailable:', String(e?.message ?? e).split('?')[0])
+    return null
+  }
+}
 const ARCGIS_KEY = import.meta.env.VITE_ARCGIS_KEY
 
 export const PUBLIC_IMAGERY = 'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'

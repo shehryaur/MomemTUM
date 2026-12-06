@@ -52,6 +52,8 @@ const tileStatus = {}
 page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(redact(m.text()).slice(0, 300)) })
 page.on('pageerror', (e) => consoleErrors.push(`pageerror: ${redact(e.message).slice(0, 300)}`))
 page.on('request', (r) => { if (/[?&]token=/i.test(r.url())) tokenReqs.push(new URL(r.url()).host) })
+const missing = []
+page.on('response', (r) => { if (r.status() === 404) missing.push(redact(r.url())) })
 page.on('response', (r) => { const h = new URL(r.url()).host; if (/arcgis/.test(h)) tileStatus[`${h} ${r.status()}`] = (tileStatus[`${h} ${r.status()}`] ?? 0) + 1 })
 
 const shot = (name) => page.screenshot({ path: `${SHOTS}/e2e-${name}.png` })
@@ -117,6 +119,7 @@ const lookDown = (p, h) => page.evaluate(([x, y, z]) => {
 }, ecef(p.lon, p.lat, h))
 
 const projectsJson = await (await fetch(`${BASE}/layers/projects.json`)).json()
+const buildingsJson = await (await fetch(`${BASE}/layers/buildings.json`)).json()
 const adoptionJson = await (await fetch(`${BASE}/layers/adoption.json`)).json()
 const byId = Object.fromEntries(projectsJson.projects.map((p) => [p.id, p]))
 
@@ -313,7 +316,7 @@ await step('earth', async (ev) => {
   await sleep(1500)
   await shot('earth')
   ev('camera moved', Math.round(camDist(c0, c1)), 'm during sequence')
-  await page.locator('.earth-banner').waitFor({ state: 'hidden', timeout: 12000 })
+  await page.locator('.earth-banner').waitFor({ state: 'hidden', timeout: 90000 }) // 4 hazards x (fly + EARTH_FX_MS + EARTH_HOLD_MS) + finale, slow under headless GL
   ev('banner gone after sequence')
   await sleep(1500)
   if (camDist(c0, c1) < 50) throw new Error('camera never moved')
@@ -365,11 +368,75 @@ await step('sidebar', async (ev) => {
   await shot('sidebar')
 })
 
+// 9
+await step('story', async (ev) => {
+  await page.locator('[data-testid=story-btn]').click()
+  const story = page.locator('[data-testid=story]')
+  await story.waitFor({ state: 'visible', timeout: 5000 })
+  const seen = []
+  const t0 = Date.now()
+  while (Date.now() - t0 < 60000 && seen.length < 3) {
+    const id = await story.getAttribute('data-step').catch(() => null)
+    if (id && !seen.includes(id)) {
+      seen.push(id)
+      if (id === 'buildings') {
+        await sleep(3000)
+        const shown = await page.locator('[data-testid=story-count]').innerText()
+        ev('buildings counter reads', shown.split('\n')[0], 'of', buildingsJson.rings.length.toLocaleString('en-US'))
+        if (!shown.startsWith(buildingsJson.rings.length.toLocaleString('en-US'))) throw new Error('counter does not match buildings.json')
+      }
+      await shot(`story-${id}`)
+    }
+    await sleep(500)
+  }
+  ev('steps seen:', seen.join(' → '))
+  if (seen.slice(0, 3).join() !== 'ground,buildings,heights') throw new Error('story did not run ground → buildings → heights')
+  const panelHidden = await page.locator('.app').getAttribute('class')
+  if (!panelHidden.includes('storying')) throw new Error('side panel not hidden during the story')
+  await page.keyboard.press('Escape')
+  await story.waitFor({ state: 'detached', timeout: 3000 })
+  ev('Esc ended the story; app class:', (await page.locator('.app').getAttribute('class')).trim())
+  await sleep(3000)
+  ev('resolution scale after flights settle:', await page.evaluate(() => window.__twin.resolution?.()))
+})
+
+// 10
+await step('drone3d', async (ev) => {
+  const btn = page.locator('[data-testid=drone3d]')
+  if (!(await btn.count())) throw new Error('no Drone 3D button (twin/public/splats/index.json missing or empty?)')
+  const cards = page.locator('[data-testid=splat-strip] .splat-card')
+  // the story's end already opens the strip; only click when it is closed
+  if (!(await cards.first().isVisible().catch(() => false))) await btn.click()
+  await cards.first().waitFor({ state: 'visible', timeout: 3000 })
+  const n = await cards.count()
+  await page.waitForFunction(() => [...document.querySelectorAll('.splat-card img')].every((i) => i.complete), null, { timeout: 15000 }).catch(() => {})
+  const thumbs = await page.locator('.splat-card img').evaluateAll((els) => els.filter((i) => i.complete && i.naturalWidth > 0).length)
+  ev('places in strip:', n, 'thumbnails loaded:', thumbs)
+  if (thumbs < n) throw new Error(`${n - thumbs} thumbnails failed to load (run splat/sync_twin.sh)`)
+  await shot('drone3d-strip')
+  const c0 = await cam()
+  await cards.first().click()
+  const frame = page.locator('[data-testid=splat-view] iframe')
+  await frame.waitFor({ state: 'attached', timeout: 30000 })
+  ev('camera flew', Math.round(camDist(c0, await cam())), 'm before the splat opened')
+  const src = await frame.getAttribute('src')
+  const ok = await page.evaluate((u) => fetch(u).then((r) => r.ok && r.headers.get('content-type')?.includes('html')), src)
+  ev('viewer page', src, ok ? 'served' : 'NOT served')
+  if (!ok) throw new Error('splat viewer page not served')
+  ev('bar says:', await page.locator('.splat-bar').innerText())
+  await sleep(8000)
+  await shot('drone3d-view')
+  await page.keyboard.press('Escape')
+  await page.locator('[data-testid=splat-view]').waitFor({ state: 'detached', timeout: 3000 })
+  ev('Esc closed the view')
+})
+
 await shot('final')
 const fails = results.filter((r) => !r.pass)
 console.log('\nconsole errors:', consoleErrors.length)
 for (const e of consoleErrors.slice(0, 30)) console.log('  ', e)
 console.log('arcgis responses', tileStatus)
+if (missing.length) console.log('404s:', [...new Set(missing)].slice(0, 10))
 fs.writeFileSync(path.resolve(HERE, 'last-run.json'), JSON.stringify({ results, consoleErrors, tileStatus }, null, 1))
 await browser.close()
 const bad = fails.length || consoleErrors.length

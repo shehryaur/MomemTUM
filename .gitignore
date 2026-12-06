@@ -10,3 +10,7 @@ twin/.env.local
 twin/e2e/shots/
 twin/e2e/last-run.json
 demo/out/
+
+# Drone 3D splat pages: big, copied in by splat/sync_twin.sh
+twin/public/splats/*
+!twin/public/splats/index.json

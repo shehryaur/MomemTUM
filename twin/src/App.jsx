@@ -2,7 +2,13 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { loadTwinData, adoptedView } from './data'
 import TwinMap from './TwinMap'
 import CameraHud, { FlyOverlay } from './CameraHud'
+import { SplatStrip, SplatView, useSplats } from './SplatGallery.jsx'
+import { BuildStory } from './BuildStory.jsx'
+import { Timeline, phaseBoard, phaseProjects } from './Timeline.jsx'
+import CouncilPanel from './CouncilPanel.jsx'
+import { PHASE_HOLD_MS, STORY_HOLD_MS } from './map/story'
 import { createSound } from './sound'
+import { HAS_PHOTOREAL } from './map/base'
 import { hazardSfx, playSfx, preloadSfx, stopAllSfx } from './sfx'
 import { HAZARDS, HAZARD_COLORS, HAZARD_LABELS, fmt } from './theme'
 
@@ -223,6 +229,8 @@ function FindCard({ find, onClose }) {
 
 const Icon = {
   play: <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.8v10.4c0 .6.6.9 1.1.6l8.2-5.2a.7.7 0 0 0 0-1.2L5.1 2.2C4.6 1.9 4 2.2 4 2.8Z" /></svg>,
+  layers: <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true"><path d="M8 2 14.5 5.3 8 8.6 1.5 5.3z" /><path d="m1.5 8.2 6.5 3.3 6.5-3.3M1.5 11 8 14.3l6.5-3.3" /></svg>,
+  cube: <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true"><path d="M8 1.8 14 5v6L8 14.2 2 11V5z" /><path d="M2 5l6 3.2L14 5M8 8.2v6" /></svg>,
   fly: <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="1.5" y="4" width="9.5" height="8" rx="1.5" /><path d="m11 7 3.5-2v6L11 9" /></svg>,
   on: <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M2.5 6h2.5l3.5-3v10L5 10H2.5z" /><path d="M11 5.5a3.5 3.5 0 0 1 0 5M12.8 3.6a6 6 0 0 1 0 8.8" /></svg>,
   off: <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M2.5 6h2.5l3.5-3v10L5 10H2.5z" /><path d="m11 6 4 4m0-4-4 4" /></svg>,
@@ -244,7 +252,11 @@ function Hero({ board }) {
 export default function App() {
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
-  const [utopia, setUtopia] = useState(true)
+  const [phase, setPhase] = useState(5) // 0 = today … 5 = utopia (layers/phases.json)
+  const utopia = phase > 0
+  const setUtopia = (u) => setPhase(u ? 5 : 0)
+  const [council, setCouncil] = useState(false)
+  const [playing, setPlaying] = useState(false)
   const [hazard, setHazard] = useState(null)
   const [fly, setFly] = useState(false)
   const [tourTick, setTourTick] = useState(0)
@@ -253,6 +265,12 @@ export default function App() {
   const [showFinds, setShowFinds] = useState(false)
   const [picked, setPicked] = useState(null)
   const [viewer, setViewer] = useState(null)
+  const [photoreal, setPhotoreal] = useState(false)
+  const spots = useSplats()
+  const [showSplats, setShowSplats] = useState(false)
+  const [splat, setSplat] = useState(null)
+  const [storyRun, setStoryRun] = useState(false)
+  const [storyStep, setStoryStep] = useState(null)
   const sound = useRef(null)
   sound.current ??= createSound()
   const [muted, setMuted] = useState(() => sound.current.muted)
@@ -282,8 +300,11 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  const board = data?.adoption
+  const board = useMemo(() => phaseBoard(data?.adoption, data?.phases, phase, data?.runs), [data, phase])
+  const lastPhase = (data?.phases?.phases?.length ?? 6) - 1
+  const phasePlan = data?.phases?.phases?.[phase] ?? null
   const view = useMemo(() => (utopia && data ? adoptedView(data.runs, data.adoption) : null), [utopia, data])
+  const shownProjects = useMemo(() => (utopia && data ? phaseProjects(data.projects, data.phases, phase) : []), [utopia, data, phase])
 
   function toggleMute() {
     const e = sound.current
@@ -313,12 +334,46 @@ export default function App() {
     setUtopia(true)
     setTourTick((n) => n + 1)
   }
+  const startStory = () => {
+    if (storyRun) return
+    sound.current.unlock()
+    hazardSfx(null)
+    playSfx('whoosh', 0.6)
+    setHazard(null); setEarthTurn(0); setFly(false); setSplat(null); setShowSplats(false); setPicked(null)
+    setUtopia(true)
+    setStoryRun(true)
+  }
   const pickMode = (u) => {
-    if (u === utopia) return
+    if (u === utopia && phase === (u ? lastPhase : 0)) return
     if (u) { sound.current.unlock(); playSfx('chime', 0.6) } else sfx('click')
+    setPlaying(false)
     setUtopia(u)
   }
 
+  // Story step "25 years": walk the phases from today to utopia inside the step's hold.
+  useEffect(() => {
+    if (storyStep !== 'phases' || !data) return undefined
+    setPhase(0)
+    let k = 0
+    const t = setInterval(() => { k += 1; setPhase(Math.min(lastPhase, k)); if (k >= lastPhase) clearInterval(t) }, STORY_HOLD_MS / (lastPhase + 1))
+    return () => { clearInterval(t); setPhase(lastPhase) }
+  }, [storyStep, data]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Play: walk the phases from today to utopia, one hold each, then let the Earth hit the final city.
+  useEffect(() => {
+    if (!playing || !data) return undefined
+    if (phase >= lastPhase) { setPlaying(false); earth(); return undefined }
+    const t = setTimeout(() => { playSfx('chime', 0.4); setPhase((k) => Math.min(lastPhase, k + 1)) }, phase === 0 ? PHASE_HOLD_MS / 3 : PHASE_HOLD_MS)
+    return () => clearTimeout(t)
+  }, [playing, phase, data]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const pickPhase = (k) => {
+    if (k === phase) return
+    sound.current.unlock()
+    playSfx(k ? 'chime' : 'click', 0.5)
+    setPlaying(false)
+    setPhase(k)
+  }
   if (error) {
     return (
       <div className="boot boot-error">
@@ -339,20 +394,23 @@ export default function App() {
   const home = picked?.kind === 'home' ? data.plan?.placed.find((p) => p.tile === picked.id) : null
 
   return (
-    <div className={`app ${earthTurn ? 'earth' : ''}`}>
+    <div className={`app ${earthTurn ? 'earth' : ''} ${storyRun ? 'storying' : ''} ${council ? 'council-open' : ''}`}>
       <TwinMap
         data={data}
         hazard={earthTurn ? null : hazard}
         view={view}
-        projects={utopia ? data.projects : []}
+        projects={shownProjects}
+        phasePlan={phasePlan}
         earthTurn={earthTurn}
         onEarthTurnDone={() => setEarthTurn(0)}
         onViewer={setViewer}
+        photoreal={photoreal}
         showMoves={showMoves}
         onPick={setPicked}
         tourTick={tourTick}
         fly={fly}
         showFinds={showFinds}
+        story={storyStep}
       />
 
       <header className="topbar">
@@ -362,13 +420,16 @@ export default function App() {
         </div>
         <div className="seg" role="group" aria-label="View">
           <button className={!utopia ? 'on' : ''} aria-pressed={!utopia} onClick={() => pickMode(false)}>Today</button>
-          <button className={utopia ? 'on utopia' : 'utopia'} aria-pressed={utopia} onClick={() => pickMode(true)}>Utopia</button>
+          <button className={utopia ? 'on utopia' : 'utopia'} aria-pressed={utopia} onClick={() => pickMode(true)}>{phase > 0 && phase < lastPhase ? `Phase ${phase}` : 'Utopia'}</button>
         </div>
         <div className="actions">
           <button data-testid="tour" className="btn primary" onClick={tour}>{Icon.play}Tour</button>
+          <button data-testid="story-btn" className={`btn ${storyRun ? 'on' : ''}`} onClick={startStory} title="The twin built up layer by layer, with every source">{Icon.layers}How it's built</button>
+          {spots.length > 0 && <button data-testid="drone3d" className={`btn ${showSplats ? 'on' : ''}`} onClick={() => { sfx('click'); setShowSplats((v) => !v) }} title="Real places rebuilt in 3D from drone video">{Icon.cube}Drone 3D</button>}
           <button data-testid="fly" className={`btn ${fly ? 'on' : ''}`} onClick={() => { sfx('click'); setFly((v) => !v) }} title="WASD to fly, Q/E up/down">
             {Icon.fly}Fly{fly && <span className="hint-inline">WASD to fly, Q/E up/down</span>}
           </button>
+          {HAS_PHOTOREAL && <button data-testid="photoreal" className={`btn ${photoreal ? 'on' : ''}`} onClick={() => { sfx('click'); setPhotoreal((v) => !v) }} title="Google Photorealistic 3D Tiles (via Cesium ion)">Photoreal</button>}
           <button data-testid="sound" className="btn icon" onClick={toggleMute} title={muted ? 'Sound off (M)' : 'Sound on (M)'} aria-label={muted ? 'Turn sound on' : 'Turn sound off'}>{muted ? Icon.off : Icon.on}</button>
           <button className="btn earth-btn" onClick={earth}><span className="pip" />Earth's turn</button>
         </div>
@@ -394,7 +455,7 @@ export default function App() {
         {home && <HomeCard home={home} tile={data.tileById[home.tile]} onClose={() => setPicked(null)} />}
         {find && <FindCard find={find} onClose={() => setPicked(null)} />}
         {utopia && !hazard && <Hero board={board} />}
-        <h2>{hazard ? HAZARD_LABELS[hazard] : '4 movable hazards'} · {utopia ? 'today → utopia' : 'today'}</h2>
+        <h2>{hazard ? HAZARD_LABELS[hazard] : '4 movable hazards'} · {!utopia ? 'today' : phase < lastPhase ? `today → phase ${phase} (${phasePlan?.years ?? ''})` : 'today → utopia'}</h2>
         <Numbers board={board} hazard={hazard} utopia={utopia} />
         <WhyTable adoption={board} />
       </aside>
@@ -403,6 +464,14 @@ export default function App() {
       {earthTurn ? <div className="earth-banner">EARTH'S TURN</div> : null}
       <CameraHud viewer={viewer && !viewer.isDestroyed() ? viewer : null} boundary={data.boundary} fly={fly} />
       <FlyOverlay active={fly} />
+      <BuildStory run={storyRun} data={data} spots={spots} viewer={viewer && !viewer.isDestroyed() ? viewer : null}
+        onStep={(id) => { setStoryStep(id); if (id) sfx('click') }} onDone={() => { setStoryRun(false); if (spots.length) setShowSplats(true) }} />
+      <SplatStrip spots={spots} open={showSplats && !splat} onPick={(sp) => { sound.current.unlock(); playSfx('whoosh', 0.6); setFly(false); setSplat(sp) }} onClose={() => setShowSplats(false)} />
+      <SplatView spot={splat} viewer={viewer && !viewer.isDestroyed() ? viewer : null} onClose={() => { sfx('click'); setSplat(null) }} />
+      <Timeline phases={data.phases} phase={phase} onPhase={pickPhase} council={council} onCouncil={() => { sfx('click'); setCouncil((v) => !v) }}
+        playing={playing} onPlay={() => { sound.current.unlock(); if (!playing && phase >= lastPhase) setPhase(0); setPlaying((v) => !v) }} />
+      <CouncilPanel data={data} phases={data.phases} phase={phase} open={council && !storyRun} onClose={() => setCouncil(false)}
+        onAdopt={(k) => { pickPhase(k) }} />
       <footer className="hint">Drag to orbit · scroll to zoom · click a pin for its numbers · <kbd>F</kbd> fly · <kbd>M</kbd> sound</footer>
     </div>
   )

@@ -9,6 +9,7 @@ import cesium from 'vite-plugin-cesium'
 // so the static site runs without a CDN.
 export default defineConfig({
   plugins: [react(), cesium()],
+  envDir: process.env.TWIN_ENV_DIR || '.', // lets a worktree use the main checkout's .env.local without copying it
   server: {
     fs: { allow: ['..'] },
   },
