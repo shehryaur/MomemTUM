@@ -16,9 +16,9 @@ const flowTo = (f) => (Array.isArray(f) ? f[1] : f.to)
 const flowFrom = (f) => (Array.isArray(f) ? f[0] : f.from)
 
 // Hazard shown: tour / Earth's turn / __twin.hazard override, else the `hazard` prop,
-// else the first of `activeHazards`. One hazard at a time; 'all' = every movable worst case at once.
+// else none. One hazard at a time; 'all' = every movable worst case at once.
 export default function TwinMap({
-  data, activeHazards, hazard, view, projects, earthTurn, onPick, onEarthTurnDone,
+  data, hazard, view, projects, earthTurn, onPick, onEarthTurnDone,
   tourTick, fly = false, showFinds, showMoves = false,
 }) {
   const container = useRef(null)
@@ -29,7 +29,7 @@ export default function TwinMap({
   const [override, setOverride] = useState(undefined)
   const [picked, setPicked] = useState(null)
 
-  const fallback = hazard !== undefined ? hazard : ([...(activeHazards ?? [])][0] ?? null)
+  const fallback = hazard ?? null
   const shown = override !== undefined ? override : fallback
   const shownList = shown === 'all' ? MOVABLE : shown ? [shown] : []
   const shownKey = shownList.join(',')
@@ -312,7 +312,8 @@ export default function TwinMap({
     return () => { cancelled = true }
   }, [data, ready, placedKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Tour: overview, coast, quebradas, cerros fire belt, new homes, then the overview with every worst case on.
+  // Tour (about 3 minutes): overview, each worst case in its zone, the defences and new homes, each seen from
+  // two sides; then the overview with every worst case on, circled once.
   useEffect(() => {
     const s = st.current
     const viewer = s.viewer
@@ -322,25 +323,49 @@ export default function TwinMap({
       const live = () => s.tourToken === token && !viewer.isDestroyed()
       const homes = (placed.length ? placed.map((p) => p.tile) : flows.map(flowTo)).map((id) => data.tileById[id]?.centroid).filter(Boolean)
       const newHomes = homes.length ? homes : data.tiles.filter((t) => t.kind === 'destination').map((t) => t.centroid)
+      const of = (...types) => list.filter((p) => types.includes(p.type) && Number.isFinite(p.lon)).map((p) => [p.lon, p.lat])
       const stops = [
-        [null, () => flyHome(viewer, 2.5)],
-        ['flood_coast', () => flyToPoints(viewer, zonePoints('flood_coast', data), { heading: 300, pitch: -30 })],
-        ['flood_river', () => flyToPoints(viewer, zonePoints('flood_river', data), { heading: 40, pitch: -38 })],
-        ['wildfire', () => flyToPoints(viewer, zonePoints('wildfire', data), { heading: 10, pitch: -28 })],
-        [null, () => flyToPoints(viewer, newHomes, { heading: 200, pitch: -35 })],
+        ['flood_coast', zonePoints('flood_coast', data), 300, -30],
+        ['flood_river', zonePoints('flood_river', data), 40, -38],
+        ['landslide', zonePoints('landslide', data), 120, -34],
+        ['wildfire', zonePoints('wildfire', data), 10, -28],
+        ['liquefaction', zonePoints('liquefaction', data), 250, -40],
+        ['hot_days', newHomes, 160, -45],
+        [null, of('shelter', 'native_fire_belt', 'quebrada_drainage'), 70, -35],
+        [null, of('wind', 'solar', 'rooftop_solar'), 330, -32],
+        [null, newHomes, 200, -35],
       ]
-      for (const [h, go] of stops) {
+      setOverride(null)
+      await flyHome(viewer, 4)
+      if (!live()) return
+      await wait(4000)
+      for (const [h, pts, heading, pitch] of stops) {
         if (!live()) return
+        if (!pts.length) continue
         setOverride(h)
-        await go()
+        await flyToPoints(viewer, pts, { heading, pitch, duration: 6 })
+        if (!live()) return
+        await wait(1500)
+        if (!live()) return
+        await flyToPoints(viewer, pts, { heading: heading + 70, pitch, duration: 8 })
         if (!live()) return
         await wait(1500)
       }
       if (!live()) return
       setOverride('all')
-      await flyHome(viewer, 2.5)
+      await flyHome(viewer, 6)
+      for (const turn of [115, 205, 295, 385]) {
+        if (!live()) return
+        await new Promise((resolve) => viewer.camera.flyTo({
+          destination: HOME.destination,
+          orientation: { heading: Cesium.Math.toRadians(turn), pitch: HOME.orientation.pitch, roll: 0 },
+          duration: 7, complete: resolve, cancel: resolve,
+        }))
+      }
+      if (!live()) return
+      await flyHome(viewer, 3)
     }
-  }, [data, placedKey, view]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [data, placedKey, view, projKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!tourTick) return

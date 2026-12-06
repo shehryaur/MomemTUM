@@ -5,7 +5,8 @@ each mayor's cumulative phase-5 plan (phase-4 adopted plan + that mayor's phase-
 same merge the council uses), scores it against today, and adopts by the brief's Hazard-proof
 rule, hazard by hazard, people AND buildings:
 
-  1. gate: fewer people and fewer buildings than today in every movable hazard;
+  1. gate: fewer people and fewer buildings than today in each movable hazard (landslide, wildfire,
+     river flood, coastal flood);
   2. most of the 8 cells (4 hazards x people, buildings) won (lowest among the candidates);
   3. least biomass lost (Sustainable); 4. name.
 
@@ -35,7 +36,8 @@ ADOPTED_PLAN = RUN / "adopted_plan.json"
 ADOPTED_BOARD = RUN / "adopted_scoreboard.json"
 ADOPTION = RUN / "adoption.json"
 CHECK_CITY = ROOT / "data/raw/replies/533b3725f338e2f4.json"
-RULE = ("brief Hazard-proof rubric: gate fewer people and buildings than today in every hazard; "
+RULE = ("brief Hazard-proof rubric: gate fewer people and buildings than today in each of landslide, wildfire, "
+        "river flood and coastal flood; "
         "then most hazard x (people, buildings) cells won; then least biomass lost")
 
 

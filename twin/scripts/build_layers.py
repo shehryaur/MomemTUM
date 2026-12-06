@@ -296,6 +296,14 @@ def asset_numbers(a: dict, tile: dict, walk_m: dict) -> list:
     return []
 
 
+# Coastal worst case (storm tide + 2100 sea level) from the check_city reply; a defence is argued, not re-run.
+COAST_LEVEL_M = json.loads((ROOT / "data/raw/replies" / f"{CHECK_CITY}.json").read_text())["payload"]["coastal"]["level_m"]
+MEASURE_NOTE = {
+    "cool_city": " (assumption: placed on every populated kept tile; heat is city-wide, so no per-tile heat number places it)",
+    "living_shoreline": " (argued defence, not in the re-run)",
+}
+
+
 def measure_numbers(m: dict, tile: dict, hazards: list, walk_m: dict) -> list:
     out = item_number(m, "within_reach", f"Residents newly covered within {walk_m['shelter']:g} m", "people",
                       "engine/solver.py")
@@ -305,6 +313,9 @@ def measure_numbers(m: dict, tile: dict, hazards: list, walk_m: dict) -> list:
         out += tile_field(tile, "slope_mean_deg", "Mean slope", "deg")
     if m["type"] in ("native_fire_belt", "cool_city"):
         out += tile_field(tile, "green_ha", "Green area today", "ha")
+    if m["type"] == "living_shoreline":
+        out += [{"name": "Worst-case water level to hold out", "value": COAST_LEVEL_M, "unit": "m",
+                 "source": CHECK_CITY}]
     return out
 
 
@@ -332,7 +343,8 @@ def build_projects(meta: dict) -> None:
 
     for i, m in enumerate(plan["measures"]):
         spec = infra[m["type"]]
-        add("measure", m["type"], i, m["type"].replace("_", " ").capitalize(), spec["hazards"], m["tile"], spec["what"],
+        add("measure", m["type"], i, m["type"].replace("_", " ").capitalize(), spec["hazards"], m["tile"],
+            spec["what"] + MEASURE_NOTE.get(m["type"], ""),
             ", ".join(spec.get("rules", [])) or m.get("rule"), measure_numbers(m, tiles[m["tile"]], spec["hazards"], walk_m))
     for i, a in enumerate(plan["assets"]):
         add("asset", a["type"], i, ASSET_LABELS[a["type"]], [], a["tile"], ASSET_WHAT[a["type"]], None,

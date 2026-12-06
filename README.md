@@ -50,7 +50,7 @@ Earthquake (scored through liquefaction): 0 people in liquefaction zones today, 
 
 *Repo count* adds the `read_sites` zone totals of each tile (`scoring/score.py`). *Area-share count* is the organisers' described method (our implementation): each saved shape's residents (or footprint) times the share of the shape inside the zone (floods from `flood.geojson`). For landslide and wildfire there are no zone polygons in the repo, so each tile's zone share is spread evenly over its shapes: that is **our assumption**, not the organisers' exact method. They differ because the shapes are cut from tiles and clipped to the boundary, so area shares are not exactly the zone populations.
 
-**Adoption** (`scoring/adopt.py`, `runs/final/adoption.json`): brief Hazard-proof rubric: gate fewer people and buildings than today in every hazard; then most hazard x (people, buildings) cells won; then least biomass lost.
+**Adoption** (`scoring/adopt.py`, `runs/final/adoption.json`): brief Hazard-proof rubric: gate fewer people and buildings than today in each of landslide, wildfire, river flood and coastal flood; then most hazard x (people, buildings) cells won; then least biomass lost.
 
 | Candidate (phase 5) | Passes gate | Cells won of 8 | Biomass lost (t) |
 |---|---|---|---|

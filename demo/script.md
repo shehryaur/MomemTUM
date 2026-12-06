@@ -23,22 +23,21 @@ judges' rubric: fewer people and buildings in each of landslide, wildfire, river
 Power: 130.4 MW average demand, 491.1 MW clean design capacity, 77.2% of demand met locally; the rest
 depends on bought curtailed power (an assumption).[^6]
 
-## 1:55 to 2:20 - The frontier
-Click the frontier chart: people protected against people moved. The frontier chart is the council history.[^5]
+## 1:55 to 2:20 - Why this plan
+Open 'Why this plan': the table shows which mayor won each of the 8 cells.[^5]
 
 ## 2:20 to 2:40 - The ethics choice
 We never count a quake retrofit as fewer people exposed: moving people can't lower the earthquake.
 It's reported as a structural measure only (docs/PLAN.md, section 2).
 
 ## 2:40 to 3:00 - Earth's turn
-Press "Earth's turn": every worst case at once. Fire, landslides, the quake, floods at real depths
-(363 flood polygons).[^7] Counters show today against the adopted plan: landslide 140,661 to 10,260 people, wildfire 193,447 to 3,468.[^5]
+Press "Earth's turn": every worst case at once. Coast flood, river flood, landslide and wildfire each in its zone, then all four at once.[^7] The sidebar shows today against the adopted plan: landslide 140,661 to 10,260 people, wildfire 193,447 to 3,468.[^5]
 
 ## Rehearsal notes
-1. Timing: aim for 2:45 spoken; the twin's Earth's turn runs about 15 s, so start it at 2:40.
+1. Timing: aim for 2:45 spoken; the twin's Earth's turn runs about 12 s, so start it at 2:40.
    Rehearse twice with a stopwatch; cut the power line first if over time.
-2. Clicks: open twin at phase 1 → step the phase timeline 1 to 5 during 1:20 → open the frontier
-   chart at 1:55 → press Earth's turn at 2:40. Warm the tile cache before going on stage.
+2. Clicks: Utopia view -> Tour (3 min) or the four hazard chips -> click a project -> Earth's turn at 2:40.
+   Warm the tile cache before going on stage.
 
 [^1]: check_city `533b3725f338e2f4` (cross-check `aabada0aa4173e52`: 264,336).
 [^2]: check_city `533b3725f338e2f4`.
