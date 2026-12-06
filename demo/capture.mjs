@@ -1,4 +1,4 @@
-// One-minute capture of the twin. Start it keyless or keyed: cd twin && npm run dev (default :5173).
+// One-minute film of the twin: Today, Simulation (Run to step 18), Utopia, Earth's turn. Start it keyless or keyed: cd twin && npm run dev (default :5173).
 // Run from the repo root: node demo/capture.mjs   (env: TWIN_URL, OUT_DIR, PLAYWRIGHT_PATH)
 // Needs: playwright with chromium (PLAYWRIGHT_PATH or `npm i playwright`); ffmpeg + ffprobe; zip.
 // Output: $OUT_DIR/film.mp4 + film.zip (default demo/out). Exits non-zero if a control is missing or the film is off length.
@@ -24,21 +24,34 @@ const page = await ctx.newPage();
 await page.goto(URL);
 await page.waitForTimeout(8000); // warm tile cache
 
-// Shot list: 20 s overview; four hazard chips at 6 s each; Earth's turn 15 s (ends with all worst cases on).
+// Shot list: Today 8 s (landslide, wildfire chips); Simulation 4 mayor worlds + hybrid, Run to the last step (about 28 s);
+// Utopia 8 s (adopted plan); Earth's turn 14 s (ends with all worst cases on, hz-all lit).
 const missing = [];
 const shots = [];
 const click = async (name, locator) => {
-  if (await locator.count()) { await locator.first().click(); shots.push(name); }
-  else missing.push(name);
+  if (await locator.count()) { await locator.first().click(); shots.push(name); return true; }
+  missing.push(name); return false;
 };
 const shotStart = Date.now();
-await page.waitForTimeout(20000);
-for (const hz of ['flood_coast', 'flood_river', 'landslide', 'wildfire']) {
+for (const hz of ['landslide', 'wildfire']) {
   await click(hz, page.locator(`[data-testid=hz-${hz}]`));
-  await page.waitForTimeout(6000);
+  await page.waitForTimeout(4000);
 }
+if (await click('sim', page.locator('[data-testid=sim]'))) {
+  await page.waitForTimeout(2000);
+  if (await click('sim_run', page.locator('[data-testid=sim-run]'))) {
+    // Replay is one step per 1.5 s; wait for the counter to read "step N/N" (the last step).
+    const atLast = () => { const m = /step (\d+)\/(\d+)/.exec(document.querySelector('[data-testid=sim-step-counter]')?.textContent ?? ''); return !!m && +m[2] > 0 && m[1] === m[2]; };
+    try { await page.waitForFunction(atLast, null, { timeout: 60000 }); shots.push('sim_last_step'); }
+    catch { missing.push('sim last step (step-counter never reached N/N)'); }
+    await page.waitForTimeout(2000);
+  }
+}
+await click('utopia', page.getByRole('button', { name: /^utopia$/i }));
+await page.waitForTimeout(8000);
 await click('earths_turn', page.getByRole('button', { name: /earth/i }));
-await page.waitForTimeout(15000);
+await page.waitForTimeout(14000);
+if (!/\bon\b/.test((await page.locator('[data-testid=hz-all]').first().getAttribute('class')) ?? '')) missing.push('hz-all lit after Earth\'s turn');
 const shotEnd = Date.now();
 
 const video = page.video();
