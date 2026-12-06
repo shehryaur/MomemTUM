@@ -244,3 +244,22 @@ def test_edge_flagged_source_tiles_can_be_vacated_but_not_receive(tiles):
     plan = solve_greedy(strategy(), tiles)
     assert "s1" in plan["vacated"]
     check(plan, tiles)  # moving people inward never breaks the boundary lock
+
+
+def test_wind_picks_strongest_safe_tiles_until_target(tiles):
+    from engine.solver import place_wind
+    for x in tiles["tiles"]:
+        x["wind_power_100m"] = {"value": {"d1": 100.0, "d2": 300.0, "d3": 200.0}.get(x["id"], 50.0),
+                                "source": "local-grid", "call_id": "test"}
+    out = place_wind({"placed": [], "assets": []}, tiles, target_mw=3.0, mw_per_ha=0.2)
+    assert out[0]["tile"] == "d2" and abs(sum(a["mw"] for a in out) - 3.0) < 1e-9
+
+
+def test_transit_covers_everyone_after_move_and_coverage_share(tiles):
+    from engine.solver import coverage_share, place_transit, residents_after
+    plan = solve_greedy(strategy(), tiles)
+    stops = place_transit(plan, tiles, walk_m=20_000)
+    plan["assets"] = stops
+    assert stops and all(s["tile"] in residents_after(plan, tiles) for s in stops)
+    assert coverage_share(plan, tiles, "tram_stop", 20_000)["value"] == 1.0
+    assert all(v not in plan["vacated"] for v in [s["tile"] for s in stops])
