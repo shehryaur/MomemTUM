@@ -15,8 +15,7 @@ python3 twin/scripts/build_layers.py   # packs data/derived + runs/* into twin/p
 cd twin && npm install && npm run dev
 ```
 
-`npm run build` makes a static site in `twin/dist`. The GitHub Action `.github/workflows/pages.yml`
-publishes it on every push to `plan-final`.
+The twin runs locally (`npm run dev`, or `npm run build` for a static bundle in `twin/dist`).
 
-Imagery: Esri World Imagery + terrain when `VITE_ARCGIS_KEY` is set (repo secret `ARCGIS_KEY` for
-the published site); otherwise OpenStreetMap on a flat globe, so the twin always opens.
+Imagery: Esri World Imagery + terrain when `VITE_ARCGIS_KEY` is set (e.g. in `twin/.env.local`,
+which is not committed); otherwise OpenStreetMap on a flat globe, so the twin always opens.
