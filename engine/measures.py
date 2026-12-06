@@ -114,7 +114,7 @@ def covered_residents(plan: dict[str, Any], tiles_doc: dict[str, Any], infra: di
                 continue
             ac = val(tiles.get(a["tile"], {}).get("centroid"))
             if a["type"] == "shelters_and_routes":
-                reach, cap = shelter_walk_m / 1000.0, a.get("capacity", 0)
+                reach, cap = shelter_walk_m / 1000.0, a.get("capacity") or 0  # no cited capacity → covers nobody
             else:
                 reach, cap = float(constants.get(a["type"], {}).get("reach_km", 0.0)), None
             hits = []
@@ -132,5 +132,10 @@ def covered_residents(plan: dict[str, Any], tiles_doc: dict[str, Any], infra: di
                 used += r
                 covered_tiles.add(tid)
                 by_measure[a["type"]] = by_measure.get(a["type"], 0.0) + r
-        result[h] = {"value": sum(by_measure.values()), "source": "computed", "by_measure": by_measure}
+        result[h] = {
+            "value": sum(by_measure.values()), "source": "computed", "by_measure": by_measure,
+            "label": "within reach of a measure",
+            "caveat": "design assumption, not measured protection; without a cited reach a measure covers only "
+                      "its own tile, and shelters count only with a cited capacity",
+        }
     return result

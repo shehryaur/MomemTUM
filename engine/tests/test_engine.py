@@ -300,3 +300,19 @@ def test_placed_built_m2_uses_footprint_per_resident(tiles):
 def test_brief_uses_quake_text_from_inputs():
     text = build_brief(1, "planner", {"quake": "scored through liquefaction: 0 residents today"}, None, [], {})
     assert "scored through liquefaction: 0 residents today" in text and "whole city" not in text
+
+
+def test_metrics_green_biomass_and_coverage(tiles):
+    from engine.metrics import plan_metrics
+    from engine.solver import place_shelters, place_transit
+    for x in tiles["tiles"]:
+        x["biomass_t"] = {"value": 50.0, "source": "local-grid", "call_id": "t"}
+        if x["kind"] == "destination":
+            x["green_ha"]["value"] = 5.0
+    plan = solve_greedy(strategy(rewild_vacated=True), tiles)
+    plan["assets"] = place_shelters(plan, tiles, 20_000) + place_transit(plan, tiles, 20_000)
+    m = plan_metrics(plan, tiles, 1000.0, 9000.0, shelter_walk_m=20_000, transit_walk_m=20_000)
+    assert m["green_ha"]["lost_under_homes"] > 0 and m["green_ha"]["gained_by_rewilding"] > 0
+    assert m["biomass_t"]["after"] < 9000
+    assert m["shelter_coverage"]["value"] == 1.0 and m["transit_coverage"]["value"] == 1.0
+    assert all(s["capacity"] == 0 for s in plan["assets"] if s["type"] == "shelter")  # no cited capacity → not claimed
