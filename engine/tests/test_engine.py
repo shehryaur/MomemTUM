@@ -191,3 +191,47 @@ def test_run_phase_writes_plan_and_events(tiles, tmp_path):
     assert (tmp_path / "out" / "p1_planner_plan.json").exists()
     assert (tmp_path / "out" / "p1_planner_events.jsonl").read_text().count("\n") >= len(plan["vacated"])
     assert read_json(tmp_path / "out" / "p1_planner_plan.json")["vacated"] == plan["vacated"]
+
+
+INFRA_FIXTURE = {"measures": {
+    "slope_stabilisation": {"hazards": ["landslide"], "cases": ["sudden"], "place": "in-zone source tiles kept in place"},
+    "fire_detection": {"hazards": ["wildfire"], "cases": ["warned"], "place": "safe tiles with view of wildfire zones"},
+    "seismic_retrofit": {"hazards": ["quake_pga"], "cases": ["sudden"], "place": "all tiles with residents"},
+    "lifeline_redundancy": {"hazards": ["quake_pga", "wildfire"], "cases": ["sudden"], "place": "safe tiles"},
+    "shelters_and_routes": {"hazards": ["landslide", "wildfire"], "cases": ["warned", "sudden"],
+                            "place": "safe tiles within walking distance"},
+}}
+
+
+def test_measures_never_change_exposure_and_cover_only_kept_in_zone(tiles):
+    from engine.measures import covered_residents, place_measures
+    plan = solve_greedy(strategy(relocation_cap=1000), tiles)  # moves s1 only
+    before = dumps(tiles)
+    assets = place_measures(plan, tiles, INFRA_FIXTURE, ["slope_stabilisation", "seismic_retrofit", "lifeline_redundancy"])
+    assert dumps(tiles) == before  # tiles (receipts) untouched
+    cov = covered_residents(plan, tiles, INFRA_FIXTURE, assets)
+    # s1 was vacated, so only s3 (kept, landslide 100) can be covered for landslide
+    assert cov["landslide"]["value"] == 100 and cov["landslide"]["source"] == "computed"
+    # lifeline_redundancy is system-level: claims no per-tile coverage
+    assert "lifeline_redundancy" not in cov["wildfire"]["by_measure"]
+
+
+def test_shelter_capacity_limits_coverage(tiles):
+    from engine.measures import covered_residents, place_measures
+    plan = solve_greedy(strategy(relocation_cap=0), tiles)
+    assets = place_measures(plan, tiles, INFRA_FIXTURE, ["shelters_and_routes"], shelter_walk_m=20000)
+    for a in assets:
+        a["capacity"] = 600  # a cited capacity would go here
+    cov = covered_residents(plan, tiles, INFRA_FIXTURE, assets, shelter_walk_m=20000)
+    assert cov["wildfire"]["value"] <= 600 * len(assets)
+
+
+def test_real_infra_menu_has_a_rule_for_every_measure():
+    import json
+    from engine.measures import PLACE_RULES
+    p = Path(__file__).resolve().parents[2] / "mayors" / "infra.json"
+    if not p.exists():
+        pytest.skip("mayors/infra.json not merged yet (PR #3)")
+    infra = json.loads(p.read_text())
+    missing = [m for m, s in infra["measures"].items() if s["place"] not in PLACE_RULES]
+    assert not missing, missing
