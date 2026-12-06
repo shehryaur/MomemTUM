@@ -363,7 +363,7 @@ def val_centroid(tile: dict) -> list:
 
 
 POWER_KEYS = ("clean_mw", "clean_mwh_per_year", "clean_share_local", "clean_share_of_demand", "clean_share_total",
-              "demand_mw", "demand_mwh_per_year", "peak_demand_mw", "peak_covered", "peak_covered_by", "storage",
+              "demand_mw", "demand_mwh_per_year", "peak_demand_mw", "peak_covered", "peak_covered_by", "peak_covered_assumption", "storage",
               "cooling_mwh_per_year", "contracted_clean_mwh_per_year", "shelter_coverage", "transit_coverage")
 
 
@@ -376,11 +376,18 @@ def build_adoption(meta: dict) -> None:
     out.update({k: sb[k] for k in ("today", "today_built", "after", "after_built", "people_moved", "biomass_t", "green_ha")})
     out["today"] = {**out["today"], "liquefaction": round(liq["residents_in_zone"])}
     out["today_built"] = {**out["today_built"], "liquefaction": round(liq["built_m2_in_zone"])}
-    out["after_built"] = {**out["after_built"], "liquefaction": 0}
+    tiles = {t["id"]: t for t in load("data/derived/tiles.json")["tiles"]}
+    plan = load("runs/final/adopted_plan.json")
+    if any((tiles[p["tile"]].get("liquefaction") or {}).get("zone_share", 0) > 0 for p in plan["placed"]):
+        raise ValueError("a placed tile sits in the liquefaction zone")
+    # no home is placed in the zone (checked above) and moving people out can only lower the count,
+    # so buildings in the zone after cannot exceed today's
+    out["after_built"] = {**out["after_built"], "liquefaction": out["today_built"]["liquefaction"]}
     out["sources"] = {"today": CHECK_CITY, "today_built": CHECK_CITY, "after": "computed:scoring/adopt.py",
                       "after_built": "computed:scoring/adopt.py", "people_moved": "computed:scoring/adopt.py",
                       "power": "computed:mayors/power.py",
-                      "liquefaction_after": f"{CHECK_CITY} (0 in zone today); computed:scoring/score.py refuses homes in the zone"}
+                      "liquefaction_after": f"computed:twin/scripts/build_layers.py = today's {CHECK_CITY} count, an upper bound "
+                                          "because scoring/score.py refuses homes in the zone"}
     out["power"] = {k: sb[k] for k in POWER_KEYS if k in sb}
     (OUT / "adoption.json").write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     meta["adoption"] = {"adopted": adoption["adopted"], "people_moved": sb["people_moved"]}

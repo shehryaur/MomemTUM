@@ -14,7 +14,7 @@ Sources: cool-apron draft 1 → Fable research + fetching-agouti critique (Ali's
 
 ## 2. Three facts that shape everything
 1. **The earthquake can't be moved away from.** Its zone is the whole city and nobody may leave, so plan(quake) = today(quake). Retrofits are real policy but change no toolkit number: reported as a structural measure, never as reduced exposure. Say this on the first slide.
-2. **The hazard optimum is trivial; the trade-off is the story.** ≈219,848 people (local-grid step) live in landslide ∪ wildfire on 3,540 safe ha (≈62/ha). A pure "max cut" solver says "move 83% of the city". The centre of the pitch is the **frontier: exposure removed vs people moved** (and distance, land used).
+2. **The hazard optimum is trivial; the trade-off is the story.** ≈219,848 people (local-grid step) live in landslide ∪ wildfire on 3,540 safe ha (≈62/ha). A pure "max cut" would mean moving 83% of the city (219,848 of 264,210 residents, call_ids in PLAN §2). The centre of the pitch is the **frontier: exposure removed vs people moved** (and distance, land used).
 3. **Score plans as sums of receipted numbers** (tile catalogue, §3), so the local-vs-PangeAI gap is zero by construction.
 
 ## 3. Receipted tile catalogue (build first tonight)

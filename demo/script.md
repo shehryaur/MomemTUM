@@ -24,7 +24,7 @@ Power: 130.4 MW average demand, 491.1 MW clean design capacity, 77.2% of demand 
 depends on bought curtailed power (an assumption).[^6]
 
 ## 1:55 to 2:20 - Why this plan
-Open 'Why this plan': the table shows which mayor won each of the 8 cells.[^5]
+The sidebar's 'Why this plan' table shows which mayor won each of the 8 cells.[^5]
 
 ## 2:20 to 2:40 - The ethics choice
 We never count a quake retrofit as fewer people exposed: moving people can't lower the earthquake.
@@ -34,9 +34,9 @@ It's reported as a structural measure only (docs/PLAN.md, section 2).
 Press "Earth's turn": every worst case at once. Coast flood, river flood, landslide and wildfire each in its zone, then all four at once.[^7] The sidebar shows today against the adopted plan: landslide 140,661 to 10,260 people, wildfire 193,447 to 3,468.[^5]
 
 ## Rehearsal notes
-1. Timing: aim for 2:45 spoken; the twin's Earth's turn runs about 12 s, so start it at 2:40.
+1. Timing: aim for 2:45 spoken; the twin's Earth's turn runs about 11 s, so start it at 2:40.
    Rehearse twice with a stopwatch; cut the power line first if over time.
-2. Clicks: Utopia view -> Tour (3 min) or the four hazard chips -> click a project -> Earth's turn at 2:40.
+2. Clicks: Utopia view -> Tour (3 min) or the Coastal flood, River flood, Landslide and Wildfire chips (of six; the others are Liquefaction and Heat days) -> click a project -> Earth's turn at 2:40.
    Warm the tile cache before going on stage.
 
 [^1]: check_city `533b3725f338e2f4` (cross-check `aabada0aa4173e52`: 264,336).
@@ -44,5 +44,5 @@ Press "Earth's turn": every worst case at once. Coast flood, river flood, landsl
 [^3]: Local-grid script step: export_grid `098cd9df0c2cdf13` + land_budget.py.
 [^4]: Sum of the 179 receipted destination tiles, `data/derived/tiles.json`.
 [^5]: `runs/final/adopted_scoreboard.json` and `adoption.json`, computed by `scoring/adopt.py`.
-[^6]: `runs/final/adopted_scoreboard.json` (demand_mw, clean_mw, clean_share_local); assumptions in `data/derived/power_inputs.json`.
-[^7]: `data/derived/flood.geojson`.
+[^6]: `runs/final/adopted_scoreboard.json` (demand_mw, clean_mw, clean_share_local); the curtailed-power assumption is in `README.md:69`.
+[^7]: `data/derived/flood.geojson`, served to the twin as `twin/public/layers/flood.json` (built by `twin/scripts/build_layers.py`).
