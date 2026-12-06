@@ -31,7 +31,9 @@ def build_brief(phase: int, mayor: str, brief_inputs: dict[str, Any],
     src = (last_scoreboard or {}).get("after") or brief_inputs.get("exposure", {})
     for h, v in src.items():
         out.append(f"- {h}: {_fmt(v)}")
-    out.append("- quake: whole city (cannot be lowered by moving people)")
+    quake = brief_inputs.get("quake")
+    out.append(f"- quake: {quake}" if isinstance(quake, str) and quake else
+               "- quake: scored through liquefaction; keep new homes and assets out of liquefaction zones")
     out.append("")
     hoods = brief_inputs.get("neighbourhoods", [])
     if hoods:

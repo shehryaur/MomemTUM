@@ -20,7 +20,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from engine import MOVABLE_HAZARDS
+from engine import BUILT_M2_PER_RESIDENT, MOVABLE_HAZARDS
 from engine.io import haversine_km
 
 
@@ -43,7 +43,8 @@ def _hazard_count(tile: dict[str, Any]) -> int:
 
 def _safe(tile: dict[str, Any]) -> bool:
     z = tile.get("in_zone", {})
-    return all(not (z.get(h, {}).get("zone_share", 0.0) or 0) for h in MOVABLE_HAZARDS)
+    liq = (tile.get("liquefaction") or {}).get("zone_share", 0) or 0
+    return liq == 0 and all(not (z.get(h, {}).get("zone_share", 0.0) or 0) for h in MOVABLE_HAZARDS)
 
 
 def solve_greedy(strategy: dict[str, Any], tiles_doc: dict[str, Any], seed: int | None = None) -> dict[str, Any]:
@@ -114,8 +115,9 @@ def solve_greedy(strategy: dict[str, Any], tiles_doc: dict[str, Any], seed: int 
         for did, take, km in tentative:
             flows.append({"from": s["id"], "to": did, "people": take, "km": km})
 
+    per = float(strategy.get("built_m2_per_resident") or BUILT_M2_PER_RESIDENT)
     placed = [
-        {"tile": did, "residents": n, "built_m2": 0}
+        {"tile": did, "residents": n, "built_m2": round(n * per, 2)}
         for did, n in sorted(used.items())
     ]
     plan: dict[str, Any] = {
