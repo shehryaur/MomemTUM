@@ -179,3 +179,15 @@ def test_cpsat_deterministic(tiles):
     a = dumps(solve_cpsat(strategy(), tiles, time_limit_s=5))
     b = dumps(solve_cpsat(strategy(), copy.deepcopy(tiles), time_limit_s=5))
     assert a == b
+
+
+def test_run_phase_writes_plan_and_events(tiles, tmp_path):
+    from engine.io import write_json, read_json
+    from engine.run_phase import run
+    tp, sp = tmp_path / "tiles.json", tmp_path / "strategy.json"
+    write_json(tp, tiles)
+    write_json(sp, strategy(rewild_vacated=True, assets={"shelter_max_walk_m": 20000}))
+    plan = run(str(tp), str(sp), str(tmp_path / "out"), solver="greedy")
+    assert (tmp_path / "out" / "p1_planner_plan.json").exists()
+    assert (tmp_path / "out" / "p1_planner_events.jsonl").read_text().count("\n") >= len(plan["vacated"])
+    assert read_json(tmp_path / "out" / "p1_planner_plan.json")["vacated"] == plan["vacated"]
