@@ -1,0 +1,37 @@
+{
+ "buildings": {
+  "count": 117235,
+  "receipts": [
+   "7524f3d5d05c0fcc",
+   "b16d0be7390a5ecb"
+  ],
+  "caption": "Overture footprints; height = GHSL 100 m cell mean at the footprint (measured, not per building); 3 m minimum shown for cells reading 0"
+ },
+ "tiles": {
+  "count": 625,
+  "receipt": "per-tile read_sites call_id",
+  "boundary_ref": "b608a41a0eabef52"
+ },
+ "people": {
+  "dots": 5276,
+  "residents": 264208,
+  "dot_residents": 50,
+  "caption": "1 dot ≈ 50 residents of its tile (PangeAI 2025 population, tile receipt); dot position inside the tile is visual only"
+ },
+ "flood": {
+  "count": 363,
+  "receipts": [
+   "2888399a123baed0",
+   "533b3725f338e2f4"
+  ],
+  "caption": "Worst-case water surface: river 1-in-500 depth; coast 1-in-1000 storm tide on 2100 sea level (upper bound, no defences)"
+ },
+ "runs": {
+  "r1": [
+   "1"
+  ]
+ },
+ "boundary": {
+  "source": "OSM relation 110808, islands dropped"
+ }
+}

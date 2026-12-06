@@ -1,133 +1,188 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { loadTwinData } from './data'
+import { loadTwinData, todayFrom } from './data'
 import TwinMap from './TwinMap'
-import Controls from './Controls'
-import Details from './Details'
-import { HAZARD_ORDER, KIND_ORDER, fmt } from './theme'
+import { HAZARD_COLORS, HAZARD_LABELS, fmt } from './theme'
+
+const MOVABLE = ['landslide', 'wildfire', 'flood_river', 'flood_coast']
+const MAYORS = ['engineer', 'gardener', 'neighbour', 'planner']
+const MAYOR_LABEL = { engineer: 'Engineer', gardener: 'Gardener', neighbour: 'Neighbour', planner: 'Planner', hybrid: 'Hybrid', today: 'Today' }
+const MAYOR_ICON = { engineer: '🛠', gardener: '🌿', neighbour: '🤝', planner: '🏙', hybrid: '⭐', today: '📍' }
+
+function short(text, n = 110) {
+  if (!text) return ''
+  return text.length > n ? `${text.slice(0, n - 1)}…` : text
+}
 
 export default function App() {
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
-  const [activeHazards, setActiveHazards] = useState(
-    () => new Set(['landslide', 'wildfire']),
-  )
-  const [visibleKinds, setVisibleKinds] = useState(() => new Set(KIND_ORDER))
-  const [selectedId, setSelectedId] = useState(null)
+  const [run, setRun] = useState(null)
+  const [phase, setPhase] = useState('1')
+  const [mayor, setMayor] = useState('today')
+  const [hazards, setHazards] = useState(() => new Set(['landslide', 'wildfire']))
+  const [showBuildings, setShowBuildings] = useState(true)
+  const [earthTurn, setEarthTurn] = useState(false)
+  const [picked, setPicked] = useState(null)
 
   useEffect(() => {
     loadTwinData()
-      .then(setData)
+      .then((d) => {
+        setData(d)
+        setRun(Object.keys(d.runs)[0] ?? null)
+      })
       .catch((e) => setError(String(e)))
   }, [])
 
-  const selected = useMemo(
-    () => data?.blocks.features.find((f) => f.id === selectedId) ?? null,
-    [data, selectedId],
+  const phases = useMemo(
+    () => (data && run ? Object.keys(data.runs[run]).filter((k) => k !== 'bulletins').sort((a, b) => a - b) : []),
+    [data, run],
   )
+  const phaseData = data && run ? data.runs[run]?.[phase] ?? {} : {}
+  const today = useMemo(() => (data ? todayFrom(data.runs) : null), [data])
+  const view = mayor === 'today' ? null : phaseData[mayor]
+  const after = view?.scoreboard?.after ?? today?.today ?? {}
 
-  const stats = useMemo(() => {
-    if (!data) return null
-    let residents = 0
-    let built = 0
-    let homesInHazard = 0
-    for (const f of data.blocks.features) {
-      residents += f.properties.residents
-      built += f.properties.built_m2
-      if (
-        f.properties.kind === 'homes' &&
-        HAZARD_ORDER.some(
-          (h) =>
-            h !== 'quake_pga' &&
-            activeHazards.has(h) &&
-            f.properties.hazards[h],
-        )
-      ) {
-        homesInHazard += 1
-      }
-    }
-    return { residents, built, homesInHazard }
-  }, [data, activeHazards])
-
-  const toggleHazard = useCallback((h) => {
-    setActiveHazards((prev) => {
+  const toggle = useCallback((h) => {
+    setHazards((prev) => {
       const next = new Set(prev)
       next.has(h) ? next.delete(h) : next.add(h)
       return next
     })
   }, [])
 
-  const toggleKind = useCallback((k) => {
-    setVisibleKinds((prev) => {
-      const next = new Set(prev)
-      next.has(k) ? next.delete(k) : next.add(k)
-      return next
-    })
+  const earth = useCallback(() => {
+    setHazards(new Set(MOVABLE))
+    setEarthTurn(true)
+    setTimeout(() => setEarthTurn(false), 6000)
   }, [])
-
-  const select = useCallback((f) => setSelectedId(f.id), [])
-  const close = useCallback(() => setSelectedId(null), [])
 
   if (error) {
     return (
       <div className="boot boot-error">
-        <h1>MomenTUM twin</h1>
-        <p>Could not load twin data.</p>
+        <h1>Valparaíso twin</h1>
+        <p>Could not load the layers.</p>
         <pre>{error}</pre>
-        <p className="note">
-          Run <code>npm run data:synthetic</code> to generate the demo files.
-        </p>
+        <p className="note">Run <code>python3 twin/scripts/build_layers.py</code> first.</p>
       </div>
     )
+  }
+  if (!data) {
+    return <div className="boot"><h1>Valparaíso twin</h1><p>Loading 117,235 buildings…</p></div>
   }
 
-  if (!data) {
-    return (
-      <div className="boot">
-        <h1>MomenTUM twin</h1>
-        <p>Loading Valparaíso…</p>
-      </div>
-    )
-  }
+  const cards = MOVABLE.map((h) => {
+    const t = today?.today?.[h] ?? 0
+    const a = after[h] ?? t
+    return { h, t, a, pct: t ? a / t : 0 }
+  })
 
   return (
-    <div className="app">
+    <div className={`app ${earthTurn ? 'earth' : ''}`}>
       <TwinMap
         data={data}
-        activeHazards={activeHazards}
-        visibleKinds={visibleKinds}
-        selectedId={selectedId}
-        onSelect={select}
+        activeHazards={hazards}
+        view={view}
+        showBuildings={showBuildings}
+        earthTurn={earthTurn}
+        onPick={setPicked}
       />
 
-      <Controls
-        activeHazards={activeHazards}
-        onToggleHazard={toggleHazard}
-        visibleKinds={visibleKinds}
-        onToggleKind={toggleKind}
-        zones={data.zones}
-        today={data.today}
-      />
+      <header className="topbar panel">
+        <div className="brand">
+          <div className="brand-title">Valparaíso · Four Mayors vs the Earth</div>
+          <div className="brand-sub">{fmt(today?.today ? data.meta.people.residents : 0)} residents · real PangeAI data</div>
+        </div>
+        <div className="timeline">
+          {['2026–30', '2031–35', '2036–40', '2041–45', '2046–50'].map((label, i) => {
+            const k = String(i + 1)
+            const ready = phases.includes(k)
+            return (
+              <button key={k} disabled={!ready} className={`step ${phase === k ? 'on' : ''}`} onClick={() => setPhase(k)}>
+                <b>Phase {k}</b>
+                <span>{ready ? label : 'running…'}</span>
+              </button>
+            )
+          })}
+        </div>
+        <button className="earth-btn" onClick={earth}>🌋 Earth's turn</button>
+      </header>
 
-      <Details feature={selected} onClose={close} />
+      <aside className="rail panel">
+        {['today', ...MAYORS, ...(phaseData.hybrid ? ['hybrid'] : [])].map((m) => {
+          const sb = m === 'today' ? null : phaseData[m]?.scoreboard
+          return (
+            <button key={m} disabled={m !== 'today' && !sb} className={`mayor ${mayor === m ? 'on' : ''}`} onClick={() => setMayor(m)}>
+              <span className="icon">{MAYOR_ICON[m]}</span>
+              <span className="name">{MAYOR_LABEL[m]}</span>
+              {sb && <span className="moved">{fmt(sb.people_moved)} moved</span>}
+            </button>
+          )
+        })}
+        <div className="rail-sep" />
+        {MOVABLE.map((h) => (
+          <button key={h} className={`hz ${hazards.has(h) ? 'on' : ''}`} onClick={() => toggle(h)}>
+            <span className="dot" style={{ background: HAZARD_COLORS[h] }} />
+            {HAZARD_LABELS[h]}
+          </button>
+        ))}
+        <button className={`hz ${showBuildings ? 'on' : ''}`} onClick={() => setShowBuildings((v) => !v)}>
+          <span className="dot" style={{ background: '#e2e8f0' }} />Buildings
+        </button>
+      </aside>
 
-      <div className="stats">
-        <div>
-          <b>{fmt(stats.residents)}</b>
-          <span>residents placed</span>
+      <aside className="dash panel">
+        <h3>In harm's way</h3>
+        {cards.map(({ h, t, a, pct }) => (
+          <div key={h} className="card">
+            <div className="card-head">
+              <span className="dot" style={{ background: HAZARD_COLORS[h] }} />
+              <span>{HAZARD_LABELS[h]}</span>
+              <b className={a < t ? 'good' : ''}>{fmt(a)}</b>
+            </div>
+            <div className="bar"><div style={{ width: `${Math.min(100, pct * 100)}%`, background: HAZARD_COLORS[h] }} /></div>
+            <div className="card-foot">today {fmt(t)}{a < t ? ` · −${fmt(t - a)}` : ''}</div>
+          </div>
+        ))}
+        <div className="card quake">
+          <div className="card-head"><span className="dot" style={{ background: HAZARD_COLORS.quake_pga }} />
+            <span>Earthquake</span><b>whole city</b></div>
+          <div className="card-foot">can't be lowered by moving people · retrofits are a structural measure</div>
         </div>
-        <div>
-          <b>{fmt(stats.built)}</b>
-          <span>m² built</span>
-        </div>
-        <div>
-          <b>{data.blocks.features.length}</b>
-          <span>projects</span>
-        </div>
-        <div className={stats.homesInHazard ? 'warn' : 'ok'}>
-          <b>{stats.homesInHazard}</b>
-          <span>homes in active location hazard</span>
-        </div>
-      </div>
+
+        {view && (
+          <>
+            <h3>{MAYOR_ICON[mayor]} {MAYOR_LABEL[mayor]} · phase {phase}</h3>
+            <div className="council">
+              <div><span>moved</span><b>{fmt(view.scoreboard.people_moved)}</b></div>
+              <div><span>land used</span><b>{fmt(Math.round(view.scoreboard.safe_ha_used ?? 0))} ha</b></div>
+              <div><span>tiles emptied</span><b>{view.vacated.length}</b></div>
+              <div><span>locks</span><b className={view.scoreboard.locks_ok ? 'good' : 'bad'}>{view.scoreboard.locks_ok ? 'pass' : 'FAIL'}</b></div>
+            </div>
+            {view.ideas?.slice(0, 2).map((idea, i) => (
+              <p key={i} className="idea">“{short(idea.text)}”</p>
+            ))}
+          </>
+        )}
+
+        {picked && (
+          <div className="pick">
+            <div className="card-head"><b>{picked.neighbourhood || picked.id}</b>
+              <button className="x" onClick={() => setPicked(null)}>×</button></div>
+            <div className="card-foot">{fmt(picked.residents)} residents</div>
+            {MOVABLE.filter((h) => picked.in_zone?.[h]?.residents).map((h) => (
+              <div key={h} className="card-foot">{HAZARD_LABELS[h]}: {fmt(picked.in_zone[h].residents)} in zone</div>
+            ))}
+            <div className="receipt">receipt · read_sites {picked.call_id}</div>
+          </div>
+        )}
+      </aside>
+
+      <footer className="chronicler panel">
+        📜 {view
+          ? `Phase ${phase}: the ${MAYOR_LABEL[mayor]} moved ${fmt(view.scoreboard.people_moved)} people from ${view.vacated.length} tiles. Landslide ${fmt(today?.today?.landslide)} → ${fmt(after.landslide)}, wildfire ${fmt(today?.today?.wildfire)} → ${fmt(after.wildfire)}.`
+          : `Today: ${fmt(today?.today?.wildfire)} people in the wildfire zone, ${fmt(today?.today?.landslide)} in the landslide zone. Pick a mayor.`}
+        <span className="src">{data.meta.people.caption}</span>
+      </footer>
     </div>
   )
 }
