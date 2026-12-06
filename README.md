@@ -60,6 +60,8 @@ Earthquake (scored through liquefaction): 0 people in liquefaction zones today, 
 | engineer | yes | 0 | 7,219 |
 | neighbour | yes | 0 | 6,147 |
 
+People still in two or more movable-hazard zones (floor): 47,387.
+
 **People moved: 192,089**, all rehoused inside the city on safe land (67 destination tiles, 189 tiles vacated). Why whole tiles: a tile is vacated entirely or not at all. In the vacated tiles, between 829 and 2,454 of the 192,089 people (0.4% to 1.3%) lived outside all four zones; the range exists because tiles report zone totals, not per person, and zones can overlap.
 
 **Sustainable and power**
