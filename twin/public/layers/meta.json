@@ -27,6 +27,27 @@
   "caption": "Worst-case water surface: river 1-in-500 depth; coast 1-in-1000 storm tide on 2100 sea level (upper bound, no defences)"
  },
  "runs": {
+  "final": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5"
+  ],
+  "final_s1": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5"
+  ],
+  "final_s2": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5"
+  ],
   "r1": [
    "1"
   ]
