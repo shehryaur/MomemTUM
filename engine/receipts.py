@@ -19,6 +19,7 @@ from engine import MOVABLE_HAZARDS
 
 BOUNDARY_REF = "b608a41a0eabef52"
 TILES_PATH = "data/derived/tiles.json"
+ROOFTOP = {"rooftop_solar"}
 
 
 def asset_id(asset: dict[str, Any]) -> str:
@@ -29,6 +30,8 @@ def asset_features(plan: dict[str, Any], tiles_doc: dict[str, Any]) -> list[dict
     tiles = {t["id"]: t for t in tiles_doc["tiles"]}
     out, seen = [], set()
     for a in plan.get("assets", []):
+        if a["type"] in ROOFTOP:
+            continue
         fid = asset_id(a)
         if fid in seen:
             continue
@@ -49,6 +52,8 @@ def apply_receipt(plan: dict[str, Any], replies: dict[str, Any] | list[dict[str,
             sites[str(site["id"])] = (r["call_id"], site)
     failures = []
     for a in plan.get("assets", []):
+        if a["type"] in ROOFTOP:
+            continue  # on existing roofs of homes people keep; takes no land, so no zone receipt
         hit = sites.get(asset_id(a)) or sites.get(a["tile"])
         call_id, s = hit if hit else (None, None)
         if s is None:

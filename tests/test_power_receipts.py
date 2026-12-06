@@ -41,4 +41,18 @@ def test_demand_and_densities():
 def test_smoke_assets_receipted():
     for p in ("greedy", "cpsat"):
         plan = json.loads(Path(f"runs/smoke/p1_smoketest_{p}_plan.json").read_text())
-        assert plan["assets"] and all(a.get("call_id") for a in plan["assets"])
+        assert plan["assets"] and all(a.get("call_id") for a in plan["assets"] if a["type"] != "rooftop_solar")
+
+
+def test_power_summary_smoke():
+    from engine.power import power_summary
+    tiles = json.loads(Path("data/derived/tiles.json").read_text())
+    plan = json.loads(Path("runs/smoke/p1_smoketest_cpsat_plan.json").read_text())
+    s = power_summary(plan, tiles)
+    assert s["demand_mw"]["value"] == 130.4
+    assert s["demand_mwh_per_year"]["value"] > 130.4 * 8760
+    assert s["peak_demand_mw"]["value"] > s["demand_mwh_per_year"]["value"] / 8760
+    by = s["clean_mwh_per_year"]["by_type"]
+    assert s["clean_mwh_per_year"]["value"] == sum(by.values()) or abs(
+        s["clean_mwh_per_year"]["value"] - sum(by.values())) <= 2
+    assert s["peak_covered"] == (s["storage"]["mw"] == 0)

@@ -1352,6 +1352,1110 @@
    "tile": "D5-r195-c390",
    "type": "wind",
    "yield_call_id": "1e4073596ff3191e"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.002574,
+   "mwh_per_year": 4.43072916,
+   "pvout": 4.716,
+   "tile": "T10-r170-c260",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.031749575,
+   "mwh_per_year": 54.640224835625006,
+   "pvout": 4.715,
+   "tile": "T10-r180-c270",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.003292575,
+   "mwh_per_year": 5.66523747075,
+   "pvout": 4.714,
+   "tile": "T10-r200-c260",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 6.0775e-05,
+   "mwh_per_year": 0.10454788987500001,
+   "pvout": 4.713,
+   "tile": "T10-r200-c250",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.0017660500000000001,
+   "mwh_per_year": 3.0361048575000003,
+   "pvout": 4.71,
+   "tile": "T10-r170-c250",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.004429425000000001,
+   "mwh_per_year": 7.611612508500002,
+   "pvout": 4.708,
+   "tile": "T10-r190-c240",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.005294575,
+   "mwh_per_year": 9.0983035715,
+   "pvout": 4.708,
+   "tile": "T10-r190-c300",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.025489750000000002,
+   "mwh_per_year": 43.78348867750001,
+   "pvout": 4.706,
+   "tile": "T10-r190-c250",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.08563555000000002,
+   "mwh_per_year": 147.06407090375004,
+   "pvout": 4.705,
+   "tile": "T10-r180-c240",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.00149435,
+   "mwh_per_year": 2.56519373825,
+   "pvout": 4.703,
+   "tile": "T10-r180-c250",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 6.0775e-05,
+   "mwh_per_year": 0.10430387825,
+   "pvout": 4.702,
+   "tile": "T10-r200-c350",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 9.911129800000001,
+   "mwh_per_year": 17006.160734277,
+   "pvout": 4.701,
+   "tile": "T10-r120-c220",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 3.1404623250000006,
+   "mwh_per_year": 5387.463118537501,
+   "pvout": 4.7,
+   "tile": "T10-r140-c230",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.00045045,
+   "mwh_per_year": 0.77258256075,
+   "pvout": 4.699,
+   "tile": "T10-r170-c240",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 8.9375e-05,
+   "mwh_per_year": 0.15329019062500002,
+   "pvout": 4.699,
+   "tile": "T10-r200-c220",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.008497775,
+   "mwh_per_year": 14.574831324625002,
+   "pvout": 4.699,
+   "tile": "T10-r200-c340",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.022175725,
+   "mwh_per_year": 38.02626795825,
+   "pvout": 4.698,
+   "tile": "T10-r160-c240",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.4992273000000001,
+   "mwh_per_year": 855.8777792565003,
+   "pvout": 4.697,
+   "tile": "T10-r120-c240",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 9.666288775000002,
+   "mwh_per_year": 16564.87741649813,
+   "pvout": 4.695,
+   "tile": "T10-r120-c210",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.0354068,
+   "mwh_per_year": 60.649901026,
+   "pvout": 4.693,
+   "tile": "T10-r160-c230",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 6.219030675,
+   "mwh_per_year": 10650.5875533915,
+   "pvout": 4.692,
+   "tile": "T10-r130-c210",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 6.0775e-05,
+   "mwh_per_year": 0.104015500875,
+   "pvout": 4.689,
+   "tile": "T10-r120-c250",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 8.722907050000002,
+   "mwh_per_year": 14925.940711396,
+   "pvout": 4.688,
+   "tile": "T10-r120-c200",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.00011797500000000001,
+   "mwh_per_year": 0.201869382,
+   "pvout": 4.688,
+   "tile": "T10-r130-c250",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.0021843250000000004,
+   "mwh_per_year": 3.7376421940000006,
+   "pvout": 4.688,
+   "tile": "T10-r180-c220",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.026122525000000008,
+   "mwh_per_year": 44.66063609150002,
+   "pvout": 4.684,
+   "tile": "T10-r180-c340",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 3.5561597500000004,
+   "mwh_per_year": 6078.52607987625,
+   "pvout": 4.683,
+   "tile": "T10-r150-c210",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 2.3653058000000002,
+   "mwh_per_year": 4040.41536756,
+   "pvout": 4.68,
+   "tile": "T10-r110-c230",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 2.803811725,
+   "mwh_per_year": 4789.4711886449995,
+   "pvout": 4.68,
+   "tile": "T10-r130-c200",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.0857857,
+   "mwh_per_year": 146.5078209595,
+   "pvout": 4.679,
+   "tile": "T10-r110-c250",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 5.738758025000001,
+   "mwh_per_year": 9792.473224909376,
+   "pvout": 4.675,
+   "tile": "T10-r110-c220",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 4.135481350000001,
+   "mwh_per_year": 7055.172537913503,
+   "pvout": 4.674,
+   "tile": "T10-r120-c190",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 9.7122311,
+   "mwh_per_year": 16562.073450208,
+   "pvout": 4.672,
+   "tile": "T10-r110-c210",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.005509075000000001,
+   "mwh_per_year": 9.390493791250002,
+   "pvout": 4.67,
+   "tile": "T10-r120-c270",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.0028457,
+   "mwh_per_year": 4.846483213,
+   "pvout": 4.666,
+   "tile": "T10-r120-c290",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.4693438750000001,
+   "mwh_per_year": 799.1635495593752,
+   "pvout": 4.665,
+   "tile": "T10-r150-c200",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.015329600000000002,
+   "mwh_per_year": 26.096497856,
+   "pvout": 4.664,
+   "tile": "T10-r130-c190",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 7.997485925000001,
+   "mwh_per_year": 13611.681056920379,
+   "pvout": 4.663,
+   "tile": "T10-r110-c200",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.017932200000000002,
+   "mwh_per_year": 30.513969486000004,
+   "pvout": 4.662,
+   "tile": "T10-r140-c190",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 1.0754350750000001,
+   "mwh_per_year": 1822.5344444271252,
+   "pvout": 4.643,
+   "tile": "T10-r110-c190",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 3.447826525,
+   "mwh_per_year": 5832.946719331875,
+   "pvout": 4.635,
+   "tile": "T10-r090-c190",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 1.5522221000000003,
+   "mwh_per_year": 2622.6111768285004,
+   "pvout": 4.629,
+   "tile": "T10-r100-c210",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.0023344750000000004,
+   "mwh_per_year": 3.9425897761250006,
+   "pvout": 4.627,
+   "tile": "T10-r130-c180",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.34367905000000004,
+   "mwh_per_year": 580.2986391345,
+   "pvout": 4.626,
+   "tile": "T10-r090-c180",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.005265975000000001,
+   "mwh_per_year": 8.874247399875001,
+   "pvout": 4.617,
+   "tile": "T10-r170-c170",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 1.2029589,
+   "mwh_per_year": 2025.0369530820003,
+   "pvout": 4.612,
+   "tile": "T10-r080-c190",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.388245,
+   "mwh_per_year": 653.2804492500001,
+   "pvout": 4.61,
+   "tile": "T10-r100-c190",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.04555980000000001,
+   "mwh_per_year": 76.59468016200002,
+   "pvout": 4.606,
+   "tile": "T10-r080-c200",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.11806437500000001,
+   "mwh_per_year": 198.44555310937506,
+   "pvout": 4.605,
+   "tile": "T10-r070-c160",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 2.8674038250000002,
+   "mwh_per_year": 4811.231214986626,
+   "pvout": 4.597,
+   "tile": "T10-r050-c220",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.000143,
+   "mwh_per_year": 0.23983602499999998,
+   "pvout": 4.595,
+   "tile": "T10-r170-c160",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 6.015377225,
+   "mwh_per_year": 10086.64468465225,
+   "pvout": 4.594,
+   "tile": "T10-r050-c170",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 2.1215515750000002,
+   "mwh_per_year": 3556.6645301508756,
+   "pvout": 4.593,
+   "tile": "T10-r040-c220",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 3.0561531000000004,
+   "mwh_per_year": 5123.472583729501,
+   "pvout": 4.593,
+   "tile": "T10-r050-c210",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 7.662826600000001,
+   "mwh_per_year": 12843.510407728,
+   "pvout": 4.592,
+   "tile": "T10-r050-c150",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.405522975,
+   "mwh_per_year": 679.5409320521251,
+   "pvout": 4.591,
+   "tile": "T10-r090-c170",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 2.2785763,
+   "mwh_per_year": 3817.412804205,
+   "pvout": 4.59,
+   "tile": "T10-r060-c160",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.46427809999999997,
+   "mwh_per_year": 777.8283148349999,
+   "pvout": 4.59,
+   "tile": "T10-r060-c220",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 8.0533882,
+   "mwh_per_year": 13489.304434177002,
+   "pvout": 4.589,
+   "tile": "T10-r050-c160",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 11.854535550000003,
+   "mwh_per_year": 19851.842322741006,
+   "pvout": 4.588,
+   "tile": "T10-r040-c160",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 3.079286925,
+   "mwh_per_year": 5154.38759088825,
+   "pvout": 4.586,
+   "tile": "T10-r040-c210",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.023008700000000003,
+   "mwh_per_year": 38.51403284300001,
+   "pvout": 4.586,
+   "tile": "T10-r070-c150",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.11356702500000002,
+   "mwh_per_year": 190.015803549,
+   "pvout": 4.584,
+   "tile": "T10-r070-c200",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 6.877946075000001,
+   "mwh_per_year": 11505.393804529627,
+   "pvout": 4.583,
+   "tile": "T10-r040-c200",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 6.491173975000001,
+   "mwh_per_year": 10858.403369510126,
+   "pvout": 4.583,
+   "tile": "T10-r050-c200",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 2.2403524000000004,
+   "mwh_per_year": 3746.0148357060007,
+   "pvout": 4.581,
+   "tile": "T10-r030-c200",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 10.900696950000002,
+   "mwh_per_year": 18226.673845701753,
+   "pvout": 4.581,
+   "tile": "T10-r040-c150",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 2.72215515,
+   "mwh_per_year": 4550.626764255,
+   "pvout": 4.58,
+   "tile": "T10-r030-c160",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.00524095,
+   "mwh_per_year": 8.75555727475,
+   "pvout": 4.577,
+   "tile": "T10-r100-c180",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 8.0149212,
+   "mwh_per_year": 13386.841985088,
+   "pvout": 4.576,
+   "tile": "T10-r050-c180",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.038870975,
+   "mwh_per_year": 64.923857284,
+   "pvout": 4.576,
+   "tile": "T10-r100-c160",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 1.2141701000000003,
+   "mwh_per_year": 2026.1827794780004,
+   "pvout": 4.572,
+   "tile": "T10-r060-c200",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 9.32129055,
+   "mwh_per_year": 15548.3787019275,
+   "pvout": 4.57,
+   "tile": "T10-r040-c170",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 5.7321407,
+   "mwh_per_year": 9557.312831924,
+   "pvout": 4.568,
+   "tile": "T10-r040-c190",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.006349200000000001,
+   "mwh_per_year": 10.583830686000002,
+   "pvout": 4.567,
+   "tile": "T10-r080-c220",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 4.311610875,
+   "mwh_per_year": 7185.68756816625,
+   "pvout": 4.566,
+   "tile": "T10-r050-c140",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 2.684370975,
+   "mwh_per_year": 4473.74582322525,
+   "pvout": 4.566,
+   "tile": "T10-r060-c140",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.0013477750000000005,
+   "mwh_per_year": 2.246188337250001,
+   "pvout": 4.566,
+   "tile": "T10-r090-c160",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.001319175,
+   "mwh_per_year": 2.198042364375,
+   "pvout": 4.565,
+   "tile": "T10-r070-c220",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.10424700000000002,
+   "mwh_per_year": 173.66090742000003,
+   "pvout": 4.564,
+   "tile": "T10-r070-c140",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 3.40988505,
+   "mwh_per_year": 5679.14650134975,
+   "pvout": 4.563,
+   "tile": "T10-r030-c150",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 6.423531400000001,
+   "mwh_per_year": 10696.014840082002,
+   "pvout": 4.562,
+   "tile": "T10-r040-c180",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.0011976250000000001,
+   "mwh_per_year": 1.9942013162500003,
+   "pvout": 4.562,
+   "tile": "T10-r070-c210",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.32032715,
+   "mwh_per_year": 533.3863472795,
+   "pvout": 4.562,
+   "tile": "T10-r080-c150",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 6.25481285,
+   "mwh_per_year": 10405.944494159501,
+   "pvout": 4.558,
+   "tile": "T10-r030-c170",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.11610527500000001,
+   "mwh_per_year": 193.11848443387504,
+   "pvout": 4.557,
+   "tile": "T10-r100-c150",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 8.500967475000001,
+   "mwh_per_year": 14136.598852876501,
+   "pvout": 4.556,
+   "tile": "T10-r030-c180",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 7.559627075000001,
+   "mwh_per_year": 12568.446984218126,
+   "pvout": 4.555,
+   "tile": "T10-r030-c190",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 9.90853435,
+   "mwh_per_year": 16473.68149695125,
+   "pvout": 4.555,
+   "tile": "T10-r040-c140",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 4.1427672000000015,
+   "mwh_per_year": 6887.661177540002,
+   "pvout": 4.555,
+   "tile": "T10-r050-c130",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.09454087500000001,
+   "mwh_per_year": 157.077772995,
+   "pvout": 4.552,
+   "tile": "T10-r020-c170",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 2.8521064000000003,
+   "mwh_per_year": 4734.553666128,
+   "pvout": 4.548,
+   "tile": "T10-r060-c130",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.3575572000000001,
+   "mwh_per_year": 593.2910863880002,
+   "pvout": 4.546,
+   "tile": "T10-r080-c140",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 2.4801062000000007,
+   "mwh_per_year": 4112.499700309001,
+   "pvout": 4.543,
+   "tile": "T10-r020-c180",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.00731445,
+   "mwh_per_year": 12.118105320749999,
+   "pvout": 4.539,
+   "tile": "T10-r020-c150",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 4.25837555,
+   "mwh_per_year": 7044.119667299001,
+   "pvout": 4.532,
+   "tile": "T10-r020-c190",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 9.857948100000002,
+   "mwh_per_year": 16263.642775380002,
+   "pvout": 4.52,
+   "tile": "T10-r030-c140",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 11.275171050000003,
+   "mwh_per_year": 18568.853698824,
+   "pvout": 4.512,
+   "tile": "T10-r020-c130",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.4422167750000001,
+   "mwh_per_year": 728.1165532891252,
+   "pvout": 4.511,
+   "tile": "T10-r060-c120",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 2.825769375,
+   "mwh_per_year": 4651.64025665625,
+   "pvout": 4.51,
+   "tile": "T10-r050-c120",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 7.844822700000001,
+   "mwh_per_year": 12908.028167034001,
+   "pvout": 4.508,
+   "tile": "T10-r010-c130",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 8.907444975,
+   "mwh_per_year": 14656.488110764501,
+   "pvout": 4.508,
+   "tile": "T10-r030-c130",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.29726482500000007,
+   "mwh_per_year": 488.79998336812514,
+   "pvout": 4.505,
+   "tile": "T10-r080-c120",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 1.5702579750000003,
+   "mwh_per_year": 2580.8681564201256,
+   "pvout": 4.503,
+   "tile": "T10-r010-c140",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.006470750000000001,
+   "mwh_per_year": 10.6329305225,
+   "pvout": 4.502,
+   "tile": "T10-r090-c130",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 6.451434275000001,
+   "mwh_per_year": 10598.835570197878,
+   "pvout": 4.501,
+   "tile": "T10-r030-c120",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 1.6839680000000004,
+   "mwh_per_year": 2765.9174400000006,
+   "pvout": 4.5,
+   "tile": "T10-r010-c120",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 8.766089475000001,
+   "mwh_per_year": 14398.301962687501,
+   "pvout": 4.5,
+   "tile": "T10-r020-c120",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 8.0976753,
+   "mwh_per_year": 13291.564725796501,
+   "pvout": 4.497,
+   "tile": "T10-r020-c140",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 3.7631629750000006,
+   "mwh_per_year": 6174.127414008126,
+   "pvout": 4.495,
+   "tile": "T10-r120-c100",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.001126125,
+   "mwh_per_year": 1.84226167125,
+   "pvout": 4.482,
+   "tile": "T10-r010-c110",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.03146,
+   "mwh_per_year": 51.4204262,
+   "pvout": 4.478,
+   "tile": "T10-r150-c100",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 1.7696214250000002,
+   "mwh_per_year": 2889.163571419125,
+   "pvout": 4.473,
+   "tile": "T10-r120-c090",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 1.9847792250000005,
+   "mwh_per_year": 3239.7154333830013,
+   "pvout": 4.472,
+   "tile": "T10-r020-c110",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 1.7485718250000002,
+   "mwh_per_year": 2854.158818511001,
+   "pvout": 4.472,
+   "tile": "T10-r110-c090",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.03307232500000001,
+   "mwh_per_year": 53.93500905650001,
+   "pvout": 4.468,
+   "tile": "T10-r070-c110",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 1.6923084750000004,
+   "mwh_per_year": 2754.2912738591253,
+   "pvout": 4.459,
+   "tile": "T10-r030-c110",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 1.6465127250000002,
+   "mwh_per_year": 2679.1561107382504,
+   "pvout": 4.458,
+   "tile": "T10-r130-c090",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.288248675,
+   "mwh_per_year": 468.924385733375,
+   "pvout": 4.457,
+   "tile": "T10-r080-c110",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 1.2835966000000003,
+   "mwh_per_year": 2086.7558285860005,
+   "pvout": 4.454,
+   "tile": "T10-r100-c090",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.052691925000000014,
+   "mwh_per_year": 85.66178939175002,
+   "pvout": 4.454,
+   "tile": "T10-r130-c160",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 6.0775e-05,
+   "mwh_per_year": 0.09875815949999998,
+   "pvout": 4.452,
+   "tile": "T10-r120-c160",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.13243945000000001,
+   "mwh_per_year": 214.77639386775002,
+   "pvout": 4.443,
+   "tile": "T10-r050-c110",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.6942900250000001,
+   "mwh_per_year": 1125.9266620923752,
+   "pvout": 4.443,
+   "tile": "T10-r100-c080",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.07586150000000001,
+   "mwh_per_year": 122.47042629250002,
+   "pvout": 4.423,
+   "tile": "T10-r090-c110",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.8245165500000001,
+   "mwh_per_year": 1320.8631453517503,
+   "pvout": 4.389,
+   "tile": "T10-r090-c100",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.004433,
+   "mwh_per_year": 7.096745370000001,
+   "pvout": 4.386,
+   "tile": "T10-r110-c140",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.0038610000000000007,
+   "mwh_per_year": 6.181036290000001,
+   "pvout": 4.386,
+   "tile": "T10-r150-c070",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.001319175,
+   "mwh_per_year": 2.1017425893749997,
+   "pvout": 4.365,
+   "tile": "T10-r090-c050",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.010624900000000001,
+   "mwh_per_year": 16.9045877715,
+   "pvout": 4.359,
+   "tile": "T10-r150-c060",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.0030745,
+   "mwh_per_year": 4.8893927225,
+   "pvout": 4.357,
+   "tile": "T10-r150-c050",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.09896315,
+   "mwh_per_year": 157.30934916125003,
+   "pvout": 4.355,
+   "tile": "T10-r140-c060",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.009688250000000002,
+   "mwh_per_year": 15.375446515000004,
+   "pvout": 4.348,
+   "tile": "T10-r080-c030",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.155037025,
+   "mwh_per_year": 245.76391684487498,
+   "pvout": 4.343,
+   "tile": "T10-r090-c040",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.04819100000000001,
+   "mwh_per_year": 76.25141452500002,
+   "pvout": 4.335,
+   "tile": "T10-r090-c030",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.09324315,
+   "mwh_per_year": 147.53630516625,
+   "pvout": 4.335,
+   "tile": "T10-r110-c040",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.08654717500000002,
+   "mwh_per_year": 136.87825188537502,
+   "pvout": 4.333,
+   "tile": "T10-r100-c030",
+   "type": "rooftop_solar"
+  },
+  {
+   "capacity": 0,
+   "mw": 0.03225365000000001,
+   "mwh_per_year": 50.69273916850002,
+   "pvout": 4.306,
+   "tile": "T10-r100-c020",
+   "type": "rooftop_solar"
   }
  ],
  "flows": [
