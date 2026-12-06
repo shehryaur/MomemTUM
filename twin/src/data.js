@@ -2,44 +2,45 @@
 // twin/scripts/build_layers.py (served from twin/public/layers/). No synthetic data.
 const BASE = `${import.meta.env.BASE_URL}layers/`
 
-async function get(name) {
+async function get(name, optional = false) {
   const r = await fetch(`${BASE}${name}`)
+  if (optional && r.status === 404) return null // an optional layer that was not built
   if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`)
   return r.json()
 }
 
+const getOptional = (name) => get(name, true)
+
 export async function loadTwinData() {
-  const [meta, boundary, tiles, people, flood, runs, buildings] = await Promise.all([
-    get('meta.json'),
+  const [boundary, tiles, flood, runs, buildings, finds, projects, adoption, plan] = await Promise.all([
     get('boundary.json'),
     get('tiles.json'),
-    get('people.json'),
     get('flood.json'),
     get('runs.json'),
     get('buildings.json'),
+    getOptional('finds.json'),
+    getOptional('projects.json'),
+    getOptional('adoption.json'),
+    getOptional('plan.json'),
   ])
-  const finds = await fetch(`${BASE}finds.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null)
   const tileById = Object.fromEntries(tiles.tiles.map((t) => [t.id, t]))
   for (const t of tiles.tiles) {
     let x = 0
     let y = 0
-    for (const [lon, lat] of t.ring) {
+    const ring = t.ring.length > 1 && t.ring[0][0] === t.ring.at(-1)[0] && t.ring[0][1] === t.ring.at(-1)[1] ? t.ring.slice(0, -1) : t.ring
+    for (const [lon, lat] of ring) {
       x += lon
       y += lat
     }
-    t.centroid = [x / t.ring.length, y / t.ring.length]
+    t.centroid = [x / ring.length, y / ring.length]
   }
-  return { meta, boundary, tiles: tiles.tiles, tileById, people, flood, runs, buildings, finds }
+  const projectList = projects?.projects ?? []
+  const projectById = Object.fromEntries(projectList.map((p) => [p.id, p]))
+  return { boundary, tiles: tiles.tiles, tileById, flood, runs, buildings, finds, projects: projectList, projectById, adoption, plan }
 }
 
-// Today's exposure per hazard and total residents, from the first scoreboard's "today" (check_city receipt).
-export function todayFrom(runs) {
-  for (const run of Object.values(runs)) {
-    for (const [phase, mayors] of Object.entries(run)) {
-      if (phase === 'bulletins' || phase === 'ethics' || phase === 'frontier') continue
-      const first = Object.values(mayors)[0]
-      if (first?.scoreboard?.today) return first.scoreboard
-    }
-  }
-  return null
+// The adopted plan's map view (vacated tiles and flows) from the council run.
+export function adoptedView(runs, adoption) {
+  const m = adoption?.adopted
+  return m ? runs?.final?.['5']?.[m] ?? null : null
 }

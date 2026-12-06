@@ -53,7 +53,7 @@ How the work on [docs/PLAN.md](docs/PLAN.md) is split between the two machines. 
 | E2 | Solver: greedy first, then CP-SAT (fixed seed, 1 worker) | `tiles.json`, `strategy.json` | `engine/solver.py` → `plan.json` | greedy Sat 21:30, CP-SAT Sun 01:00 |
 | E3 | Lock checks: everyone housed, inside boundary, worst case only | `plan.json`, `tiles.json` | `engine/locks.py` (raises on a violation) | Sat 21:30 |
 | E4 | Bulletin + event log writer | `plan.json`, `scoreboard.json` | `engine/bulletin.py` → `bulletin_<phase>.md`; `engine/events.py` → `events.jsonl` | Sat 22:30 |
-| T1 | CesiumJS twin on real data (replace the synthetic data) | `data/`, `runs/final/`, `bonus/finds.geojson` | `twin/` static build + public link | first view Sun 02:00, final Sun 09:00 |
+| T1 | CesiumJS twin on real data (no synthetic data) | `data/`, `runs/final/`, `bonus/finds.geojson` | `twin/` static build + public link | first view Sun 02:00, final Sun 09:00 |
 | T2 | Dashboard: timeline, mayor rail, frontier, learning curve, Chronicler, ethics tab, receipts drawer | `scoreboard.json`, `events.jsonl` | `twin/src/` | Sun 09:00 |
 | D1 | README + data limits | everything | `README.md`, `docs/DATA-LIMITS.md` | Sun 11:30 |
 | D2 (owner A) | 3-minute demo script + two rehearsals | twin | `demo/script.md` | Sun 11:00 |
@@ -104,7 +104,7 @@ All JSON is UTF-8, sorted keys, numbers rounded so reruns are byte-identical.
  "llm": {"model": "...", "prompt_hash": "sha256", "response_file": "mayors/replies/..."}}
 ```
 
-**`bonus/finds.geojson`** (A6, read by T1): FeatureCollection; properties `class` (building|site|park|liveable), `confidence`, `hazard`, `area_m2`, `receipts` (call_ids), `chip` (path).
+**`bonus/finds.geojson`** (A6, read by T1): FeatureCollection; properties `class` (building|park), `confidence`, `hazard`, `area_m2`, `receipts` (call_ids), `chip` (path).
 
 ## Schema additions (approved by both, 2026-12-05)
 
@@ -112,7 +112,7 @@ Additive; nothing above breaks.
 
 - **tiles.json, per tile:** `centroid` `{"value": [lon, lat], "source": "computed"}` · `neighbourhood` `{"name", "osm_id"}` from OSM place polygons, or null · `green_ha`, `biomass_t`, `slope_mean_deg`, `solar_pvout`, `wind_power_100m`, each `{"value", "source": "local-grid", "call_id"}` · optional `outside_boundary: true`. Source tiles on the 1 km grid (10 cells); destination tiles on a 500 m layer, zone_share 0 for all four movable hazards.
 - **strategy.json:** `assets` `{"shelter_max_walk_m", "solar_mw_target", "transit"}` · `rewild_vacated` · `floor` (force tiles exposed to ≥2 movable hazards) · optional `time_limit_s`.
-- **plan.json:** `land_use` `[{"tile", "to": "native_forest|park|firebreak"}]` · `assets` `[{"type": "shelter|solar|wind|tram_stop|route", "tile", "capacity", "mw", "call_id"}]` (asset.call_id = the read_sites receipt proving 0 in every zone and inside the boundary).
+- **plan.json:** `land_use` `[{"tile", "to": "native_forest|park|firebreak"}]` (firebreak is cleared land: never counted as green) · `assets` `[{"type": "shelter|solar|wind|tram_stop|route", "tile", "capacity", "mw", "call_id"}]` (asset.call_id = the read_sites receipt proving 0 in every zone and inside the boundary).
 - **scoreboard.json:** `today_built`, `after_built` per hazard · `worst_neighbourhood_share` (Rawls tie-break: the worst-off neighbourhood's exposed share of residents) · `demand_mw` (cites its per-capita figure plus cooling degree-days from read_sites fb3dff302f27c355), `clean_mw`, `shelter_coverage`, `transit_coverage` · `lens_rank` `{"utilitarian", "rawls", "sufficiency"}`. After rewilding, a vacated tile's green_ha and biomass_t are `"source": "computed"` from the assigned land cover (a design assumption, never shown as measured); today's values stay receipts.
 - **MW** = design capacity × solar_pvout (or wind_power_100m), source `"computed"`, with the yield's call_id.
 - **events.jsonl:** primitives `vacate | move | land_use | asset`.

@@ -6,3 +6,7 @@ __pycache__/
 .pytest_cache/
 .env.local
 twin/.env.local
+.playwright-mcp/
+twin/e2e/shots/
+twin/e2e/last-run.json
+demo/out/

@@ -1,9 +1,10 @@
-"""Fill the README results table from runs/<run>/summary.json, so README numbers never drift from data.
+"""Fill the README results from the adopted plan files, so README numbers never drift from data.
 
-    python3 scripts/readme_results.py [runs/final]
+    uv run --with shapely --with numpy python scripts/readme_results.py
 
 Replaces the text between <!-- results:start --> and <!-- results:end --> in README.md.
-Every number comes from the run's summary.json (scored by scoring/score.py on receipted tiles).
+Reads runs/final/adopted_scoreboard.json, adoption.json, adopted_plan.json, summary.json (council
+history), plan_city.geojson (built by scoring/export_plan.py) and data/derived/tiles.json.
 """
 from __future__ import annotations
 
@@ -12,6 +13,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from scoring import export_plan  # noqa: E402
+
 HAZ = [("landslide", "Landslide"), ("wildfire", "Wildfire"), ("flood_river", "River flood"),
        ("flood_coast", "Coastal flood")]
 
@@ -20,45 +24,97 @@ def fmt(n) -> str:
     return f"{int(round(n)):,}" if isinstance(n, (int, float)) else str(n)
 
 
-def build(run_dir: Path) -> str:
-    s = json.loads((run_dir / "summary.json").read_text())
-    today = s.get("today") or {}
-    phases = s["phases"]
-    last = phases[-1]
-    lines = [f"Run `{run_dir.name}` ({len(phases)} phases; regenerate with `python3 scripts/readme_results.py`).", ""]
-    lines.append("| Hazard (worst case) | Today | 2050, adopted plan | Change |")
-    lines.append("|---|---|---|---|")
-    for h, label in HAZ:
-        t = today.get(h)
-        a = last["after"].get(h)
-        if t is None or a is None:
-            continue
-        pct = f"{(a - t) / t * 100:+.0f}%" if t else "–"
-        lines.append(f"| {label} | {fmt(t)} | {fmt(a)} | {pct} |")
-    liq = last["after"].get("liquefaction")
-    if liq is None:
-        lines.append("| Earthquake (scored through liquefaction) | 0 | pending re-score | – |")
-    else:
-        lines.append(f"| Earthquake (scored through liquefaction) | {fmt(today.get('liquefaction', 0))} | {fmt(liq)} | "
-                     f"{'kept at 0' if liq == 0 else 'RAISED'} |")
-    moved = last.get("lenses", {}).get("moved") or last.get("people_moved")
-    if moved is not None:
-        lines += ["", f"People moved by 2050: **{fmt(moved)}**, all rehoused inside the city on safe land."]
-    lines += ["", "| Phase | Adopted (§7 winner) | Moved (cumulative) | Landslide | Wildfire |", "|---|---|---|---|---|"]
-    for i, p in enumerate(phases, 1):
-        lines.append(f"| {i} | {p.get('adopted', '–')} | {fmt(p.get('lenses', {}).get('moved', '–'))} | "
-                     f"{fmt(p['after'].get('landslide'))} | {fmt(p['after'].get('wildfire'))} |")
-    return "\n".join(lines)
+def pct(a, t) -> str:
+    return f"{(a - t) / t * 100:+.0f}%" if t else "-"
+
+
+def load(name: str):
+    return json.loads((ROOT / "runs/final" / name).read_text())
+
+
+def build() -> str:
+    b, plan, adoption, summary = load("adopted_scoreboard.json"), load("adopted_plan.json"), load("adoption.json"), load("summary.json")
+    fc = export_plan.build()
+    share = export_plan.area_share_counts(fc)
+    out = [f"Adopted plan: **{adoption['adopted']}**'s phase-5 plan (`runs/final/adopted_plan.json`). "
+           "Regenerate with `uv run --with shapely --with numpy python scripts/readme_results.py`.", ""]
+
+    for title, key, share_key, today_key, unit in (
+            ("People in the worst-case zone", "after", "people", "today", "people"),
+            ("Building footprint in the worst-case zone", "after_built", "buildings_m2", "today_built", "m2")):
+        out += [f"**{title}** ({unit})", "",
+                "| Hazard | Today | Plan, repo count | Change | Plan, area-share count | Change |", "|---|---|---|---|---|---|"]
+        for h, label in HAZ:
+            t, a, s = b[today_key][h], b[key][h], share[h][share_key]
+            out.append(f"| {label} | {fmt(t)} | {fmt(a)} | {pct(a, t)} | {fmt(s)} | {pct(s, t)} |")
+        out.append("")
+    out += ["Earthquake (scored through liquefaction): "
+            f"{fmt(b['today']['liquefaction'])} people in liquefaction zones today, {fmt(b['after']['liquefaction'])} in the plan "
+            "(nothing to cut, kept at 0). Heat is city-wide, so moving people does not change it.", "",
+            "*Repo count* adds the `read_sites` zone totals of each tile (`scoring/score.py`). *Area-share count* is "
+            "the organisers' described method (our implementation): each saved shape's residents (or footprint) times the share of the shape inside the "
+            "zone (floods from `flood.geojson`). For landslide and wildfire there are no zone polygons in the repo, so each tile's "
+            "zone share is spread evenly over its shapes: that is **our assumption**, not the organisers' exact method. "
+            "They differ because the shapes are cut from tiles and clipped to the boundary, so area shares are not "
+            "exactly the zone populations.", ""]
+
+    won, gate = adoption["cells_won"], adoption["gate"]
+    out += ["**Adoption** (`scoring/adopt.py`, `runs/final/adoption.json`): " + adoption["rule"] + ".", "",
+            f"| Candidate (phase 5) | Passes gate | Cells won of {len(adoption['cells'][adoption['adopted']])} | Biomass lost (t) |", "|---|---|---|---|"]
+    for m in sorted(won, key=lambda m: (-won[m], m)):
+        out.append(f"| {m}{' (adopted)' if m == adoption['adopted'] else ''} | {'yes' if gate[m] else 'no'} | {won[m]} | {fmt(adoption['biomass_lost_t'][m])} |")
+
+    mz = export_plan.moved_not_in_zone(plan)
+    moved, lo, hi = mz["vacated_residents"], mz["outside_all_zones_min"], mz["outside_all_zones_max"]
+    out += ["", f"**People moved: {fmt(b['people_moved'])}**, all rehoused inside the city on safe land "
+            f"({len(plan['placed'])} destination tiles, {len(plan['vacated'])} tiles vacated). "
+            f"Why whole tiles: a tile is vacated entirely or not at all. In the vacated tiles, between {fmt(lo)} and {fmt(hi)} "
+            f"of the {fmt(b['people_moved'])} people ({lo / moved:.1%} to {hi / moved:.1%}) lived outside all four zones; "
+            "the range exists because tiles report zone totals, not per person, and zones can overlap.", ""]
+
+    g, bio, p = b["green_ha"], b["biomass_t"], b
+    cs = b["contracted_clean_mwh_per_year"]
+    lost = sorted(adoption["biomass_lost_t"].values(), reverse=True)
+    rank = lost.index(bio["lost"])
+    ordinal = ["highest", "second-highest", "third-highest", "lowest"][rank]
+    others = ", ".join(f"{m} {fmt(v)} t" for m, v in adoption["biomass_lost_t"].items() if m != adoption["adopted"])
+    out += ["**Sustainable and power**", "",
+            f"- Biomass: {fmt(bio['today'])} t today, {fmt(bio['after'])} t in the plan: **{fmt(bio['lost'])} t lost** "
+            f"({bio['lost'] / bio['today']:.1%}), the {ordinal} loss of the four candidates ({others}). No growth is claimed.",
+            f"- Green land: {fmt(g['today'])} ha today, {fmt(g['after'])} ha after: {fmt(g['lost_under_homes'])} ha lost under homes, "
+            f"{fmt(g['gained_by_rewilding'])} ha gained by counting rewilded vacated hillsides as green (**assumption**).",
+            f"- Clean power sized for the hottest year: demand {p['demand_mw']['value']} MW average, {p['peak_demand_mw']['value']} MW peak; "
+            f"design capacity {p['clean_mw']['value']} MW ({p['clean_mw']['by_type']['rooftop_solar']} MW rooftop solar, "
+            f"{p['clean_mw']['by_type']['wind']} MW wind, {p['storage']['mw']} MW / {p['storage']['mwh']} MWh storage).",
+            f"- **Local clean share: {p['clean_share_local']['value']:.1%}** of demand. Reaching {p['clean_share_total']['value']:.0%} "
+            f"depends on buying {fmt(cs['value'])} MWh/yr of Chile's curtailed solar and wind ({cs['share_of_curtailed']:.1%} of "
+            f"{fmt(cs['citation']['value_mwh'] / 1000)} GWh curtailed in {cs['citation']['year']}, Ember) (**assumption**), on a wind capacity "
+            "factor of 0.36 (IRENA 2023, **assumption**) and rooftop ratios from `data/derived/power_inputs.json` (**assumptions**).",
+            f"- Shelters within 500 m of {p['shelter_coverage']['value']:.1%} of residents; tram stops within 600 m of {p['transit_coverage']['value']:.0%}. "
+            f"The plan lists {len(plan['assets'])} assets; the receipt count in the scoreboard ({b['asset_receipts']['assets']}) excludes the "
+            f"{sum(1 for a in plan['assets'] if a['type'] == 'tram_stop')} tram stops, which are added after the receipts are counted.",
+            f"- Whole-city export: {len(fc['features'])} shapes, {fmt(sum(f['properties']['residents'] for f in fc['features']))} residents "
+            f"(`runs/final/plan_city.geojson`); {fc['meta']['left_out_pieces']} empty pieces (no people, no buildings) left out "
+            f"({fc['meta']['left_out_residents']} people and {fmt(fc['meta']['left_out_built_m2'])} m2 of buildings in total; "
+            "their few people are added to the new-home shapes by the rounding, never to a zone).", ""]
+
+    phases = summary["phases"]
+    out += ["**Council history** (the recorded hybrid run; phases 1 to 4 built the adopted plan, phase 5 is superseded by the adoption above):", "",
+            "| Phase | Council winner | Moved (cumulative) | Landslide | Wildfire |", "|---|---|---|---|---|"]
+    for i, ph in enumerate(phases, 1):
+        note = "" if i < len(phases) else " (not adopted: the rubric picked " + adoption["adopted"] + ")"
+        out.append(f"| {i} | {ph.get('adopted', '-')}{note} | {fmt(ph.get('lenses', {}).get('moved', '-'))} | "
+                   f"{fmt(ph['after'].get('landslide'))} | {fmt(ph['after'].get('wildfire'))} |")
+    return "\n".join(out)
 
 
 def main() -> None:
-    run_dir = ROOT / (sys.argv[1] if len(sys.argv) > 1 else "runs/final")
     readme = ROOT / "README.md"
     text = readme.read_text()
     start, end = "<!-- results:start -->", "<!-- results:end -->"
     a, b = text.index(start) + len(start), text.index(end)
-    readme.write_text(text[:a] + "\n" + build(run_dir) + "\n" + text[b:])
-    print("README results updated from", run_dir)
+    readme.write_text(text[:a] + "\n" + build() + "\n" + text[b:])
+    print("README results updated")
 
 
 if __name__ == "__main__":

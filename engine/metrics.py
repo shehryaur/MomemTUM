@@ -14,6 +14,9 @@ from typing import Any
 
 from engine.solver import coverage_share, val
 
+# Land uses that count as regained green. A firebreak is cleared land, so it never counts.
+REWILDED_USES = ("native_forest", "park")
+
 
 def plan_metrics(plan: dict[str, Any], tiles_doc: dict[str, Any], today_green_ha: float, today_biomass_t: float,
                  shelter_walk_m: float, transit_walk_m: float) -> dict[str, Any]:
@@ -26,7 +29,7 @@ def plan_metrics(plan: dict[str, Any], tiles_doc: dict[str, Any], today_green_ha
         lost_ha += lost
         bio = float(val(t.get("biomass_t")) or 0)
         lost_t += bio * (lost / green) if green > 0 else 0.0
-    rewilded = {x["tile"] for x in plan.get("land_use", []) if x.get("to") in ("native_forest", "park", "firebreak")}
+    rewilded = {x["tile"] for x in plan.get("land_use", []) if x.get("to") in REWILDED_USES}
     gained_ha = sum(max(0.0, float(tiles[tid].get("area_ha", 0) or 0) - float(val(tiles[tid].get("green_ha")) or 0))
                     for tid in rewilded if tid in tiles)
     assets = plan.get("assets", [])

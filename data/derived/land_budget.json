@@ -1,0 +1,10 @@
+{
+  "inputs": [
+    "098cd9df0c2cdf13",
+    "2440026fe10d2f34",
+    "533b3725f338e2f4"
+  ],
+  "residents_landslide_or_wildfire": 219848,
+  "residents_landslide_and_wildfire": 114260,
+  "residents_landslide_and_wildfire_lower_bound": 69898
+}

@@ -1,37 +1,44 @@
-// One-minute capture of the twin. Run: node demo/capture.mjs (twin dev server on :5173).
-// Needs: npx playwright install chromium; ffmpeg. Output: demo/film.mp4 + demo/film.zip.
-// Only record once twin/data holds real (non-synthetic) data.
-import { chromium } from 'playwright';
+// One-minute capture of the twin. Start it keyless or keyed: cd twin && npm run dev (default :5173).
+// Run from the repo root: node demo/capture.mjs   (env: TWIN_URL, OUT_DIR, PLAYWRIGHT_PATH)
+// Needs: playwright with chromium; ffmpeg; zip. Output: $OUT_DIR/film.mp4 + film.zip (default demo/out).
+import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
+import path from 'node:path';
+
+const require = createRequire(import.meta.url);
+const PW = process.env.PLAYWRIGHT_PATH ?? `${process.env.HOME}/.npm/_npx/d6c95a2c1e52845a/node_modules/playwright`;
+const { chromium } = require(PW);
 
 const URL = process.env.TWIN_URL || 'http://localhost:5173';
-const data = fs.readFileSync('twin/data/today.json', 'utf8');
-if (data.includes('SYNTHETIC')) throw new Error('twin/data is synthetic; refusing to record');
+const OUT = path.resolve(process.env.OUT_DIR || 'demo/out');
+fs.mkdirSync(path.join(OUT, 'raw'), { recursive: true });
 
 const browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu'] });
 const ctx = await browser.newContext({
   viewport: { width: 1920, height: 1080 },
-  recordVideo: { dir: 'demo/raw', size: { width: 1920, height: 1080 } },
+  recordVideo: { dir: path.join(OUT, 'raw'), size: { width: 1920, height: 1080 } },
 });
 const page = await ctx.newPage();
 await page.goto(URL);
 await page.waitForTimeout(8000); // warm tile cache
 
-// Shot list: 0-15 s overview orbit; 15-35 s step phases 1-5; 35-45 s frontier;
-// 45-60 s Earth's turn. Selectors are best-effort; adjust to the twin's final UI.
-const click = async (name) => {
-  const el = page.getByRole('button', { name });
-  if (await el.count()) await el.first().click();
+// Shot list: 20 s overview; four hazard chips at 6 s each; Earth's turn 15 s (ends with all worst cases on).
+const click = async (locator) => {
+  if (await locator.count()) await locator.first().click();
+  else console.warn('control not found, skipped');
 };
+await page.waitForTimeout(20000);
+for (const hz of ['flood_coast', 'flood_river', 'landslide', 'wildfire']) {
+  await click(page.locator(`[data-testid=hz-${hz}]`));
+  await page.waitForTimeout(6000);
+}
+await click(page.getByRole('button', { name: /earth/i }));
 await page.waitForTimeout(15000);
-for (let p = 1; p <= 5; p++) { await click(new RegExp(`phase ${p}`, 'i')); await page.waitForTimeout(4000); }
-await click(/frontier/i); await page.waitForTimeout(10000);
-await click(/earth/i); await page.waitForTimeout(15000);
 
 const video = page.video();
 await ctx.close(); await browser.close();
 const raw = await video.path();
-execSync(`ffmpeg -y -ss 8 -i "${raw}" -t 60 -c:v libx264 -pix_fmt yuv420p demo/film.mp4`);
-execSync('cd demo && zip -q film.zip film.mp4');
-console.log('wrote demo/film.mp4 and demo/film.zip');
+execSync(`ffmpeg -y -ss 8 -i "${raw}" -t 60 -c:v libx264 -pix_fmt yuv420p "${path.join(OUT, 'film.mp4')}"`);
+execSync('zip -q film.zip film.mp4', { cwd: OUT });
+console.log(`wrote ${OUT}/film.mp4 and film.zip`);
