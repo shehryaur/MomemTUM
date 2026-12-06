@@ -1,6 +1,7 @@
 import * as Cesium from 'cesium'
+import { addScaledBatch, mesh, cyl } from './models3d.js'
 
-// Citizens layer: one glowing dot per DOT_RESIDENTS residents (people.json). Dots move from vacated source tiles to
+// Citizens layer: one small 3D figure ("dot") per DOT_RESIDENTS residents (people.json), all in one batched primitive. Dots move from vacated source tiles to
 // destination tiles phase by phase, and pulse red while they are still in a tile that touches an active hazard.
 // Dot counts are for tests and e2e only; the UI shows people numbers from the scoreboard, never dots x DOT_RESIDENTS.
 
@@ -11,18 +12,16 @@ const ARC_MAX_M = 600
 const DEFAULT_MS = 3500
 const STAGGER = 0.25 // share of the move time over which departures are spread
 const PULSE_MS = 1200
-const DEPTH_OFF_M = 30000 // closer than this the dots draw over buildings; farther the globe hides them
 const TRIES = 24 // rejection-sampling attempts for a point inside a tile ring
-const SIZE = 3.5
-const NEAR_M = 1500 // full size up close
-const FAR_M = 12000 // and shrunk to FAR_SCALE from far away, so 5k dots don't merge into one blob
-const FAR_SCALE = 0.6
-const SIZE_PULSE = 1.8
-const GLOW_PX = 1.5
-const GLOW_ALPHA = 0.35
+const FIGURE_M = 10 // figure height in metres up close
+const FIGURE_PX = 10 // and it never gets shorter than this on screen
+const SIZE_PULSE = 0.5 // a pulsing figure grows by up to this share
+const PULSE_DIM = 0.85 // its red dips to this brightness
+const PULSE_GLOW = 0.3 // and lightens by this much at the peak
+const RED_BOOST = 1.3 // figures in a shown hazard stand taller, so the red reads between buildings
 export const DOT_COLORS = { calm: '#5eead4', moved: '#86efac' } // at home, and moved to a new home (the legend shows the same two)
-const CALM = Cesium.Color.fromCssColorString(DOT_COLORS.calm).withAlpha(0.9)
-const MOVED = Cesium.Color.fromCssColorString(DOT_COLORS.moved).withAlpha(0.9)
+const CALM = Cesium.Color.fromCssColorString(DOT_COLORS.calm)
+const MOVED = Cesium.Color.fromCssColorString(DOT_COLORS.moved)
 const RED = Cesium.Color.fromCssColorString('#ff3b3b')
 
 // Seeded uniform [0,1): mulberry32 on (seed, salt), so every dot gets the same numbers on every run.
@@ -107,6 +106,14 @@ export function allocateDots(dots, flows, vacated) {
   return { to, unassigned }
 }
 
+// One shared person: a tapered body with a round head, white so the per-figure tint gives the colour.
+function figure() {
+  const m = mesh()
+  cyl(m, 0, 0, 0, 1.9, 6.6, [0.8, 0.8, 0.8], 5, 1)
+  cyl(m, 0, 0, 6.8, 1.7, 3.2, [1, 1, 1], 5, 1.5)
+  return m
+}
+
 const ease = (u) => (u < 0.5 ? 2 * u * u : 1 - ((-2 * u + 2) ** 2) / 2)
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
@@ -114,11 +121,9 @@ export function addPeople(scene, people, data, ground) {
   const dots = people.dots
   const n = dots.length
   const tileById = data.tileById
-  const coll = scene.primitives.add(new Cesium.PointPrimitiveCollection())
   const lift = (tile) => (ground?.get?.(tile) ?? 0) + LIFT_M
   const tmp = new Cesium.Cartesian3()
   const flash = Cesium.Color.clone(RED)
-  const glow = Cesium.Color.clone(RED)
 
   const homeTile = dots.map((d) => d[2])
   const tile = homeTile.slice() // tile each dot is heading for (its own tile until it is moved)
@@ -130,7 +135,9 @@ export function addPeople(scene, people, data, ground) {
   const peak = new Float64Array(n)
   const flying = new Uint8Array(n)
   const exposed = new Uint8Array(n)
-  const points = []
+  const home = new Float64Array(n * 3) // where each figure's geometry sits; moves are shifts from here
+  const items = []
+  const body = figure()
   let nFlying = 0
   let nExposed = 0
   let hazard = null
@@ -148,27 +155,21 @@ export function addPeople(scene, people, data, ground) {
     cur.h[i] = tgt.h[i] = h
     peak[i] = ARC_MIN_M + (ARC_MAX_M - ARC_MIN_M) * unit(i, 901)
     delay[i] = unit(i, 902) * STAGGER
-    points.push(coll.add({
-      position: Cesium.Cartesian3.fromDegrees(lon, lat, h),
-      pixelSize: SIZE,
-      color: CALM,
-      outlineColor: CALM.withAlpha(GLOW_ALPHA),
-      outlineWidth: GLOW_PX,
-      disableDepthTestDistance: DEPTH_OFF_M,
-      scaleByDistance: new Cesium.NearFarScalar(NEAR_M, 1, FAR_M, FAR_SCALE),
-    }))
+    const pos = Cesium.Cartesian3.fromDegrees(lon, lat, h)
+    home.set([pos.x, pos.y, pos.z], i * 3)
+    items.push({ id: i, pos, mesh: body, tint: CALM })
   }
+  const batch = addScaledBatch(scene, scene.primitives, items, { ref: FIGURE_M, minPx: FIGURE_PX, allowPicking: false })
 
   const place = (i) => {
-    points[i].position = Cesium.Cartesian3.fromDegrees(cur.lon[i], cur.lat[i], cur.h[i], undefined, tmp)
+    Cesium.Cartesian3.fromDegrees(cur.lon[i], cur.lat[i], cur.h[i], undefined, tmp)
+    batch.setShift(i, tmp.x - home[i * 3], tmp.y - home[i * 3 + 1], tmp.z - home[i * 3 + 2])
   }
   const isRed = (i) => exposed[i] === 1 && flying[i] === 0
   const paint = (i) => {
-    const p = points[i]
-    const base = isRed(i) ? RED : tile[i] !== homeTile[i] ? MOVED : CALM
-    p.color = base
-    p.outlineColor = base.withAlpha(GLOW_ALPHA)
-    p.pixelSize = SIZE
+    const red = isRed(i)
+    batch.setTint(i, red ? RED : tile[i] !== homeTile[i] ? MOVED : CALM)
+    batch.setBoost(i, red ? RED_BOOST : 1)
   }
   const paintAll = () => {
     for (let i = 0; i < n; i++) paint(i)
@@ -223,14 +224,14 @@ export function addPeople(scene, people, data, ground) {
     }
     if (pulse) {
       const k = 0.5 + 0.5 * Math.sin((2 * Math.PI * now) / PULSE_MS)
-      flash.alpha = 0.55 + 0.45 * k
-      glow.alpha = GLOW_ALPHA + 0.4 * k
+      const lit = PULSE_DIM + (1 - PULSE_DIM) * k
+      flash.red = RED.red * lit
+      flash.green = RED.green * lit + PULSE_GLOW * k
+      flash.blue = RED.blue * lit + PULSE_GLOW * k
       for (let i = 0; i < n; i++) {
         if (!isRed(i)) continue
-        const p = points[i]
-        p.color = flash
-        p.outlineColor = glow
-        p.pixelSize = SIZE + SIZE_PULSE * k
+        batch.setTint(i, flash)
+        batch.setBoost(i, RED_BOOST + SIZE_PULSE * k)
       }
     }
     scene.requestRender()
@@ -300,7 +301,7 @@ export function addPeople(scene, people, data, ground) {
     },
     setVisible(v) {
       visible = !!v
-      coll.show = visible
+      batch.prim.show = visible
       scene.requestRender()
     },
     destroy() {
@@ -308,7 +309,8 @@ export function addPeople(scene, people, data, ground) {
       alive = false
       finish()
       scene.preRender.removeEventListener(frame)
-      if (!scene.isDestroyed()) scene.primitives.remove(coll)
+      batch.destroy()
+      if (!scene.isDestroyed()) scene.primitives.remove(batch.prim)
     },
     // Dot counts (each dot stands for about DOT_RESIDENTS residents): for tests and e2e, never shown as people.
     counts() {
