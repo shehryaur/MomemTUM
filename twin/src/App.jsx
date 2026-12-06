@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { loadTwinData, adoptedView } from './data'
 import TwinMap from './TwinMap'
+import SimMode from './sim/SimMode'
 import { HAZARDS, HAZARD_COLORS, HAZARD_LABELS, fmt } from './theme'
 
 const MOVABLE = ['flood_coast', 'flood_river', 'landslide', 'wildfire']
@@ -227,6 +228,8 @@ export default function App() {
   const [showMoves, setShowMoves] = useState(false)
   const [showFinds, setShowFinds] = useState(false)
   const [picked, setPicked] = useState(null)
+  const [simOn, setSimOn] = useState(false)
+  const [simInfo, setSimInfo] = useState(null)
 
   useEffect(() => {
     loadTwinData().then(setData).catch((e) => setError(String(e)))
@@ -241,7 +244,10 @@ export default function App() {
   }, [])
 
   const board = data?.adoption
-  const view = useMemo(() => (utopia && data ? adoptedView(data.runs, data.adoption) : null), [utopia, data])
+  const view = useMemo(() => {
+    if (simOn) return simInfo?.plan ?? null
+    return utopia && data ? adoptedView(data.runs, data.adoption) : null
+  }, [utopia, data, simOn, simInfo])
 
   const toggleHazard = (h) => {
     setEarthTurn(0)
@@ -276,7 +282,7 @@ export default function App() {
   const home = picked?.kind === 'home' ? data.plan?.placed.find((p) => p.tile === picked.id) : null
 
   return (
-    <div className={`app ${earthTurn ? 'earth' : ''}`}>
+    <div className={`app ${earthTurn ? 'earth' : ''} ${simOn ? 'sim-on' : ''}`}>
       <TwinMap
         data={data}
         hazard={earthTurn ? null : hazard}
@@ -294,8 +300,9 @@ export default function App() {
       <header className="topbar">
         <div className="brand">Valparaíso Utopia</div>
         <div className="seg">
-          <button className={!utopia ? 'on' : ''} onClick={() => setUtopia(false)}>Today</button>
-          <button className={utopia ? 'on' : ''} onClick={() => setUtopia(true)}>Utopia</button>
+          <button className={!utopia && !simOn ? 'on' : ''} onClick={() => { setUtopia(false); setSimOn(false) }}>Today</button>
+          <button className={utopia && !simOn ? 'on' : ''} onClick={() => { setUtopia(true); setSimOn(false) }}>Utopia</button>
+          <button data-testid="sim" className={simOn ? 'on' : ''} onClick={() => setSimOn(true)}>Simulation</button>
         </div>
         <button data-testid="tour" className="btn" onClick={tour}>Tour</button>
         <button data-testid="fly" className={`btn ${fly ? 'on' : ''}`} onClick={() => setFly((v) => !v)} title="WASD to fly, Q/E up/down">
@@ -303,6 +310,8 @@ export default function App() {
         </button>
         <button className="btn earth-btn" onClick={earth}>Earth's turn</button>
       </header>
+
+      {simOn && <SimMode data={data} onStep={setSimInfo} />}
 
       <div className="chips">
         {HAZARDS.map((h) => (

@@ -1,0 +1,10 @@
+{
+  "file": "sentinel2.jpg",
+  "scene": "S2C_19HBD_20260502_0_L2A",
+  "date": "2026-05-02",
+  "source_call_id": "0e0b075afe2c3603",
+  "rectangle": [-71.7657491, -33.2329142, -71.363093, -32.9978828],
+  "pixels": [2048, 1429],
+  "method": "crop of the local L2A scene, warped from its UTM grid to this lon/lat rectangle (sips + ffmpeg perspective), JPEG q3",
+  "note": "Fallback base imagery only: it sits under the online Esri layer and shows when that layer cannot load. The 278 MB source scene stays out of the repo."
+}
