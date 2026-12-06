@@ -157,8 +157,8 @@
    "neighbour",
    "planner"
   ],
-  "steps": 15,
-  "bytes": 855938
+  "steps": 18,
+  "bytes": 1017341
  },
  "plan": {
   "vacated": 192,
