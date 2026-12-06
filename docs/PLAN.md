@@ -27,7 +27,7 @@ Organiser guidance (Discord, Marek Miltner): improving the resilience of an **ex
 | Residents 2025 | **264,210** (official baseline) | check_city 533b3725f338e2f4 (cross-check aabada0aa4173e52: 264,336, within 0.05%) |
 | Wildfire (wildland edge 2020 + burns 2017–24) | 193,447 | 533b3725f338e2f4 |
 | Landslide (graded map; confirm which grades count) | 140,661 | same |
-| Earthquake (475-yr PGA) | whole city | same |
+| Earthquake (PGA, design event) | whole city | same |
 | Liquefaction | 0 | same |
 | Coastal flood (1-in-1000 tide + 2100 sea level; upper bound, ignores defences) | 316 | same |
 | River flood (1-in-500) | 102 | same |
@@ -97,7 +97,7 @@ Built-in conflicts the §7 choice must resolve: relocation vs no forced eviction
 
 The **hybrid (§7 council)** uses this rule (floor first, then the cut); each **sandbox** follows its persona; the **Utopia** is the judges' Hazard-proof rubric winner at the final step.
 
-Precedents for the shape: Dutch flood standard (2017, ≤1 in 100,000 individual risk by 2050), UK HSE R2P2/ALARP.
+Precedents for the shape: Dutch flood standard (2017, ≤1 in 100,000 individual risk per year), UK HSE R2P2/ALARP.
 **Deaths are not estimated, not even as a range.** "The toolkit measures exposure; deaths need intensity and fragility data we don't have, so we refuse to invent them."
 
 ## 8. Event log and outputs

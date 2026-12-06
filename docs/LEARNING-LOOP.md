@@ -49,7 +49,7 @@ Sources: cool-apron draft 1 → Fable research + fetching-agouti critique (Ali's
 2. **Above the floor (utilitarian, ALARP-shaped):** the largest cut under the distance cap and the computed density, coverage and land limits; show the frontier and where extra moves stop paying. There is no cap on people moved.
 3. **Near-ties (Rawls):** within 1% of the best cut, prefer the plan whose worst-off neighbourhood tile is best off, then the one that moves fewest people.
 4. **Robustness (RDM):** rank the finalists under utilitarian, Rawlsian and sufficiency; report the worst regret; adopt the least-worst regret; say where the lenses disagree.
-Precedents for the shape only: Dutch flood standard (individual flood-death risk ≤ 1 in 100,000 per year by 2050, in force 2017); UK HSE R2P2 (2001) tolerability and ALARP.
+Precedents for the shape only: Dutch flood standard (individual flood-death risk ≤ one in a hundred thousand per year, in force 2017); UK HSE R2P2 (2001) tolerability and ALARP.
 **Pitch line:** "A floor for everyone first, then the most exposure removed per person uprooted, and we show how the ranking changes under each theory instead of hiding the choice."
 
 **Who uses which rule:** the **hybrid (§7 council)** uses this rule (floor first, then the cut); each **sandbox** follows its persona; the **Utopia** is the judges' Hazard-proof rubric winner at the final step.

@@ -5,7 +5,7 @@ import SimMode from './sim/SimMode'
 import { HAZARDS, HAZARD_COLORS, HAZARD_LABELS, fmt } from './theme'
 
 const MOVABLE = ['flood_coast', 'flood_river', 'landslide', 'wildfire']
-const MAYORS = ['engineer', 'gardener', 'neighbour', 'planner']
+const MAYORS = ['engineer', 'gardener', 'neighbour', 'planner', 'hybrid']
 const HAZARD_SHORT = { flood_coast: 'Coast', flood_river: 'River', landslide: 'Slide', wildfire: 'Fire' }
 const TODAY_SRC = 'check_city 533b3725f338e2f4'
 const HEAT_SRC = 'climate grid (NEX-GDDP-CMIP6, ~28 km)'

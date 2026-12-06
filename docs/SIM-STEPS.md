@@ -25,7 +25,7 @@ evidence says a real programme takes several terms, not one year: after the 2014
 Valparaíso fire, MINVU reports 26 planned works with 22 finished and two still in
 execution as of 28 February 2023, roughly nine years after the fire; after the February
 2024 fire the regional MINVU balance reports 52% housing progress with 481 homes
-delivered or finished and 938 in execution about two years on. A one-year step would
+delivered or finished and the rest in execution about two years on. A one-year step would
 change nothing inside a term and would multiply model calls by four; a longer adaptive-planning
 cycle (the Dutch Delta Programme reviews its pathways on a long cycle) would not match Chile's
 political clock. Four years is the shortest step that matches a decision term and keeps
@@ -57,7 +57,7 @@ from Valparaíso's own receipted data* (FINAL-BRIEF). `mayors/sim.py` therefore 
   `engine.limits.new_home_footprint`, gives that footprint to the solver, the scoreboard,
   the metrics and the export, so `built_m2` means one thing everywhere: footprint, not
   floor space. Floor space per resident today is **47.165276 m²** (check_city
-  `quake_pga`: 12,461,514.16 m² built / 264,209.50 residents), and homes are at least four
+  `533b3725f338e2f4` `quake_pga`: 12,461,514.16 m² built / 264,209.50 residents), and homes are at least four
   storeys, so enough storeys always fit in any positive room under the cap.
 - **Services.** Shelters within walking distance, tram stops, power sized for peak cooling:
   unchanged, checked as before.
@@ -86,7 +86,7 @@ binds is density on each destination tile.
 - MINVU, Reporte Incendio Valparaíso 2014, data to 28 Feb 2023 (26 works, 22 finished):
   https://www.minvu.gob.cl/wp-content/uploads/2019/05/Reporte-WEB-Incendio-Valparaiso-2014-feb-2023.pdf
 - MINVU Seremi balance of the 2024 megafire reconstruction, as reported
-  (52% housing progress, 481 delivered/finished, 938 in execution):
+  (52% housing progress, 481 delivered/finished, the rest in execution):
   https://www.quintavisionahora.cl/2026/03/06/balance-reconstruccion-megaincendio-valparaiso-minvu/
 - Residential red zone, Christchurch, Wikipedia (8,000+ properties bought out; last
   demolition October 2021): https://en.wikipedia.org/wiki/Residential_red_zone

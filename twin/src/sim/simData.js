@@ -63,16 +63,44 @@ export function srcPath(sim, world, step, field) {
   return `${sourceFile(sim)} · worlds.${world}[${step - 1}].${field}`
 }
 
-// Geometry for a built tile the exported plan does not cover (destination tiles): the median of
-// the plan's own placed homes, computed from plan.json, never hard-coded.
-function medianHome(data) {
+// Rates for a built tile the exported plan does not cover (destination tiles), read from the
+// plan's own placed homes: floor space per resident, the fewest storeys, and one storey's height.
+function planRates(data) {
   const known = (data?.plan?.placed ?? []).filter((p) => p.footprint_m2 > 0 && p.residents > 0 && p.height_m > 0)
   if (!known.length) return null
   const median = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)]
   return {
-    perResident: median(known.map((p) => p.footprint_m2 / p.residents)),
-    floors: median(known.map((p) => p.floors)),
+    floorSpacePerResident: median(known.map((p) => (p.footprint_m2 / p.residents) * p.floors)),
+    minFloors: Math.min(...known.map((p) => p.floors)),
     storey: median(known.map((p) => p.storey_m)),
+  }
+}
+
+// A home on a built tile missing from plan.json, sized inside the tile's real ring from
+// layers/tiles.json (centroid and area), not at a median of other homes' footprints.
+function tileHome(t, residents, rates) {
+  const ring = t.ring.length > 1 && t.ring[0][0] === t.ring.at(-1)[0] && t.ring[0][1] === t.ring.at(-1)[1]
+    ? t.ring.slice(0, -1) : t.ring
+  const lat = ring.reduce((s, p) => s + p[1], 0) / ring.length
+  const mx = 111320 * Math.cos((lat * Math.PI) / 180)
+  const my = 110540
+  let twice = 0
+  for (let i = 0; i < ring.length; i++) {
+    const [x0, y0] = ring[i]
+    const [x1, y1] = ring[(i + 1) % ring.length]
+    twice += x0 * mx * (y1 * my) - x1 * mx * (y0 * my)
+  }
+  const area = Math.abs(twice) / 2
+  const floorSpace = residents * rates.floorSpacePerResident
+  const floors = Math.max(rates.minFloors, Math.ceil(floorSpace / area))
+  return {
+    tile: t.id,
+    residents,
+    floors,
+    footprint_m2: Math.min(floorSpace / floors, area),
+    storey_m: rates.storey,
+    height_m: floors * rates.storey,
+    source: 'computed: tile ring from layers/tiles.json; floor space and storey from plan.json',
   }
 }
 
@@ -81,22 +109,14 @@ function medianHome(data) {
 export function planFromStep(step, data) {
   if (!step) return null
   const known = new Map((data?.plan?.placed ?? []).map((p) => [p.tile, p]))
-  const fb = medianHome(data)
+  const rates = planRates(data)
   const placed = (step.built ?? [])
     .filter((b) => data?.tileById?.[b.tile])
     .map((b) => {
       const g = known.get(b.tile)
       if (g) return { ...g, residents: b.residents ?? g.residents }
-      if (!fb || !(b.residents > 0)) return { tile: b.tile, residents: b.residents ?? 0 }
-      return {
-        tile: b.tile,
-        residents: b.residents,
-        floors: fb.floors,
-        footprint_m2: b.residents * fb.perResident,
-        storey_m: fb.storey,
-        height_m: fb.floors * fb.storey,
-        source: 'assumption: median of plan.json placed homes',
-      }
+      if (!rates || !(b.residents > 0)) return { tile: b.tile, residents: b.residents ?? 0 }
+      return tileHome(data.tileById[b.tile], b.residents, rates)
     })
   const flows = (step.decisions ?? [])
     .filter((d) => d.people > 0 && d.tile && d.to && data?.tileById?.[d.tile] && data?.tileById?.[d.to])
