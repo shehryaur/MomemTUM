@@ -4,6 +4,15 @@
 
 **Live twin:** https://momentum-valparaiso-twin.vercel.app · **Plan in PangeAI:** save_shapes ref `bd55b2ca53a2f0f0` · **Film:** `demo/film/pangetir_film_v3.mp4` · **Hand-in index:** [Hand-in](#hand-in)
 
+> [!TIP]
+> **Best way to see it: run the twin on your own machine.** The Gaussian-splat drone views (**Drone 3D**) stream heavy 3D data. They load faster and play smoother locally than on the public Vercel link.
+>
+> ```bash
+> cd twin && npm install && npm run dev
+> ```
+>
+> Then open the address Vite prints (usually http://localhost:5173). No key needed. The live link still works for a quick look.
+
 Four AI mayors, each grounded in a large, well-known governance framework, redesign **Valparaíso, Chile** to survive every worst-case hazard in PangeAI's data. Every plan is scored on **real PangeAI numbers**: people and buildings left in harm's way. Each mayor plays alone in its **own sandbox** on a copy of the city, step by step; a fifth world, the **hybrid (§7 council)**, adopts one proposal per step by the §7 rule. **One step is one four-year Chilean mayoral term** (2026–2098, 18 steps; the evidence for the step is in `docs/SIM-STEPS.md`). At the final step the judges' Hazard-proof rubric picks the **Utopia** among the four sandboxes and the hybrid; that plan feeds the export, the results below and the twin. A deterministic solver places every move. The result is shown in a **3D twin** where you can press **"Earth's turn"**.
 
 **The Utopia** is chosen at the final step by the judges' own rubric (`scoring/adopt.py`): a plan must have fewer people and fewer buildings in harm's way than today in each of landslide, wildfire, river flood and coastal flood (heat and earthquake shaking cover the whole city and are not gated); then the plan that wins the most cells (4 hazards x people, buildings) is adopted, and ties go to the least biomass lost. The adoption table below shows how many of the 8 cells each candidate won. The older five-phase shared-city council run (`runs/final/p1`–`p5`) is kept as **history: the earlier shared-city council run**; it is no longer the plan.
