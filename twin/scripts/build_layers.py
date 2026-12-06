@@ -206,7 +206,7 @@ def build_finds(meta: dict) -> None:
     m = ROOT / "bonus" / "metrics.json"
     meta["finds"] = {"count": len(feats), "picks": len(picks),
                      "metrics": json.loads(m.read_text()) if m.exists() else None,
-                     "caption": "Bonus model: Sentinel-2 RGB only (2026 + 2019 scenes) → buildings, building sites, parks in worst-case zones"}
+                     "caption": "Bonus model: Sentinel-2 RGB only (2026 scene) → buildings and parks in worst-case zones"}
 
 
 def main() -> None:

@@ -104,7 +104,7 @@ All JSON is UTF-8, sorted keys, numbers rounded so reruns are byte-identical.
  "llm": {"model": "...", "prompt_hash": "sha256", "response_file": "mayors/replies/..."}}
 ```
 
-**`bonus/finds.geojson`** (A6, read by T1): FeatureCollection; properties `class` (building|site|park|liveable), `confidence`, `hazard`, `area_m2`, `receipts` (call_ids), `chip` (path).
+**`bonus/finds.geojson`** (A6, read by T1): FeatureCollection; properties `class` (building|park), `confidence`, `hazard`, `area_m2`, `receipts` (call_ids), `chip` (path).
 
 ## Schema additions (approved by both, 2026-12-05)
 

@@ -24,16 +24,36 @@
   }
  },
  "evaluation": "out-of-fold, 4 folds of 2 km spatial blocks; every prediction is from a model that never saw that block's labels",
+ "find_precision_vs_overture": {
+  "after": 0.972,
+  "after_on_shipped_outlines": 0.972,
+  "before": 0.855,
+  "building_finds_after": 399,
+  "building_finds_before": 974,
+  "measure": "share of building finds whose pixels are >= 0.3 covered by Overture footprints; Overture is used only to measure, never to keep or drop a find"
+ },
+ "find_rules": {
+  "building_min_px": 20,
+  "building_p_min": 0.7,
+  "flood_share_min": 0.5,
+  "legacy_building_min_px": 12,
+  "legacy_building_p_min": 0.6,
+  "overture_overlap_ok": 0.3,
+  "park_confidence_min": 0.8,
+  "park_min_px": 100,
+  "park_p_min": 0.7,
+  "pick_server_zone_share_min": 0.5,
+  "tile_zone_share_min": 1.0
+ },
  "finds": {
-  "building": 974,
-  "park": 59,
-  "site": 190
+  "building": 399,
+  "park": 37
  },
  "finds_by_hazard": {
-  "flood_coast": 31,
-  "flood_river": 12,
-  "landslide": 398,
-  "wildfire": 782
+  "flood_coast": 0,
+  "flood_river": 0,
+  "landslide": 194,
+  "wildfire": 242
  },
  "fold_accuracy": [
   0.901,
@@ -47,8 +67,16 @@
   "green": "tree + shrub + grass >= 60 % from 100 m land cover (098cd9df0c2cdf13), no building; coarse"
  },
  "model": "baseline",
+ "pick_call_ids": [
+  "2b833893bd041371",
+  "4ad636707d492215"
+ ],
+ "pick_relabelled": 0,
  "picked": 10,
  "pixel_m": 10,
  "pixels": 3111438,
- "site_rule": "building probability >= 0.6 in 2026 and <= 0.2 in the 2019 scene (S2B_19HBD_20191220, find_scenes d27175b1b24068e4), bands matched"
+ "server_dropped": [
+  "f77b908494812"
+ ],
+ "site_class": "dropped: it rested on a December 2019 vs May 2026 change, which mixes season with construction and cannot be checked from one image"
 }

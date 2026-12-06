@@ -118,7 +118,7 @@ Precedents for the shape: Dutch flood standard (2017, ≤1 in 100,000 individual
 
 ## 10. Bonus model (+10): must-do
 
-Brief: spot what already stands in a hazard zone from satellite images alone (buildings, building sites, parks, liveable areas); judges check 10 finds by eye.
+Brief: spot what already stands in a hazard zone from satellite images alone (buildings, building sites, parks, liveable areas); judges check 10 finds by eye. We report buildings and parks only: building sites were dropped (a seasonal 2019 vs 2026 change judges cannot verify).
 - Image: Sentinel-2 S2C_19HBD_20260502_0_L2A, 10 m RGB (find_scenes ca12e518afce72c5 / 0e0b075afe2c3603). Add a ~2020 scene for building sites (bare then, built now).
 - Labels: Overture footprints; land_cover / greenness for parks and liveable land. Input = image only.
 - Model: small U-Net on **Modal** GPUs (pixel-classifier fallback on CPU if Modal stalls). Hold out one district; report accuracy.
