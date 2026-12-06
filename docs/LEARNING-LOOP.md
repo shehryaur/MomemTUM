@@ -40,7 +40,7 @@ Sources: cool-apron draft 1 → Fable research + fetching-agouti critique (Ali's
 ## 6. Phases: the city changes step by step (override of the research, see §9)
 - 5 phases (2026–30 … 2046–50); each phase has a relocation budget R/5 and a land budget (labelled design assumptions).
 - Phase k's adopted plan = phase k−1's plan + the new tiles. Because scores are additive tile sums, a cumulative phase is scored against **today** at no extra cost. That removes the "next state vs today" conflict the research raised.
-- Each phase is one Delphi round. The UI timeline shows Today → Phase 5, with the learning curve per mayor and for the hybrid.
+- Each phase is one Delphi round. The UI timeline shows Today → Phase 5, with the learning curve per mayor and for the adopted plan (the §7 winner each phase).
 
 ## 7. Ethics rule (final)
 0. Locks.
@@ -55,7 +55,7 @@ Precedents for the shape only: Dutch flood standard (individual flood-death risk
 - One JSON line per primitive (fetching-agouti's schema): event_id, round/phase, mayor, solver {name, seed, time_limit}, primitive, cause, from/to tile, people, delta {hazard: value, source (receipt / computed / local-grid), call_id or formula}, state_after_hash, llm {model, prompt_hash, response_file}.
 - No value without a source. CI fails on any untagged number in the deck or UI.
 - **Deaths: not estimated, not even as an illustrative range.** Judge answer: "The toolkit measures exposure. Deaths need shaking intensity and fragility data we don't have, so we refuse to invent them."
-- Outputs: final hybrid (twin), frontier and learning-curve charts, ethics/regret table, resilience playbook (tested trigger → action rules with evidence).
+- Outputs: final adopted plan, i.e. the §7 winner each phase, not a merge of moves (twin), frontier and learning-curve charts, ethics/regret table, resilience playbook (trigger → action rules with evidence, each marked tested or untested).
 
 ## 9. Where cool-apron overrode the research
 1. **MW is not dropped.** The brief's Smart minimum says "Sun, wind and the grid, sized for the hottest projected cooling demand", and Sustainable scores clean power. Installed capacity is a design value; yield = capacity × solar_pvout (receipted); demand = residents × per-capita use from a cited source (e.g. Chile's official electricity statistics) + cooling from cooling_degree_days. Every step is logged as "own data with source", which the brief allows.

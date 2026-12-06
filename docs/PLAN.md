@@ -14,8 +14,8 @@ Companion docs (the detail lives there):
 ## 1. The idea
 
 Four AI mayors, each grounded in a large, well-known governance framework, redesign **Valparaíso, Chile** to survive its worst-case hazards. Every plan is measured on **real PangeAI Earth data**: people and buildings left in harm's way.
-They decide in **5 phases (2026–2050)**. After each phase the best moves are adopted into the shared city, every mayor hears what worked, and they adapt. The result is shown in a **photoreal 3D twin** where you can watch the city change phase by phase and press **"Earth's turn"** to unleash every worst case.
-Outputs: the final hybrid city, the frontier and learning-curve charts, an ethics table, and a **resilience playbook** of tested "if this, then do that" rules.
+They decide in **5 phases (2026–2050)**. After each phase the **§7 winner** (the mayor whose plan ranks best under the ethics rule) is adopted into the shared city, every mayor hears what worked, and they adapt. The adopted plan is one mayor's whole plan, not a merge of moves from several mayors. The result is shown in a **photoreal 3D twin** where you can watch the city change phase by phase and press **"Earth's turn"** to unleash every worst case.
+Outputs: the final adopted city ("hybrid" = the §7 winner each phase), the frontier and learning-curve charts, an ethics table, and a **resilience playbook** of "if this, then do that" rules, each marked tested or untested.
 
 Organiser guidance (Discord, Marek Miltner): improving the resilience of an **existing** city, "free to change and adapt pretty much anything"; all hazards "cranked up to 11"; the hazard lock applies to the **input** only (clearing a zone to 0 is fine); judges read the GitHub repo with PangeAI's agent **Geoffrey**, so the repo must be machine-readable.
 
@@ -74,7 +74,7 @@ PangeAI's read_sites **ignores residents and built_m2 we place** on saved shapes
 | Neighbour | UN Sendai Framework · UNDRR Making Cities Resilient 2030 | early warning, drills, shelters, relocation only with consultation |
 | Planner | Chile PNDU 2014 · UN New Urban Agenda | compact infill, risk zones not re-inhabited, upgrade informal settlements |
 
-Built-in conflicts the hybrid must resolve: relocation vs no forced evictions; firebreak roads vs restoration.
+Built-in conflicts the §7 choice must resolve: relocation vs no forced evictions; firebreak roads vs restoration.
 
 ## 6. How the mayors decide and learn (details: LEARNING-LOOP.md)
 
@@ -133,7 +133,7 @@ PangeAI (core) · Anthropic Claude (mayors and agents) · **Modal** (bonus model
 
 1. **[done]** City, baseline, boundary, hazard maps, flood surfaces, footprints, grids, features, satellite scene, scorer formula, read_sites behaviour tests, personas, learning design.
 2. **Tile catalogue + additivity tests** → greedy solver → CP-SAT → mayor loop with record-replay → **one phase end to end by Sat 23:00**.
-3. All 5 phases × 4 mayors; hybrid; playbook; **frozen by Sun 06:00**.
+3. All 5 phases × 4 mayors; §7 winner each phase; playbook; **frozen by Sun 06:00**.
 4. Twin on Cesium with real data, people dots, Earth's turn, council view; parallel from now.
 5. Bonus model; parallel from now.
 6. Film by Sun 10:00 · 3-minute demo script + two rehearsals by 11:00 · README + data limits + receipts check · **hand-in 12:30**.
