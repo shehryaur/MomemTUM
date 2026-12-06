@@ -10,7 +10,7 @@
 - Earth's turn 3D effects: `twin/src/map/earth.js` core + one file per effect in `twin/src/map/earth/` (flood, wildfire, landslide, quake, heat).
 - Cesium ion: 6 Gaussian splat 3D Tiles assets (Ali kept these six; not a data claim: ion asset IDs): 6245620 Port cranes (shot12), 6245622 Winding hill streets (shot07), 6245624 Steep hillside homes (shot21), 6245626 Hilltop houses (shot08), 6245628 Rooftops up close (shot02), 6245630 Hill neighbourhood (shot09). `splat/ion_upload.py` is the REST route (not used for these).
 
-- Plan uploaded to PangeAI: save_shapes ref aac3a1aaf6c6dc96 (104 features, whole city).
+- PangeAI upload: aac3a1aaf6c6dc96 is the OLD plan (104 features), kept as history. Shehryar's reworked plan (113 shapes) lands on main ~10:30; re-upload runs/final/plan_city.geojson from that commit.
 
 ## Next
 - Full e2e rerun on the keyless dev server.

@@ -183,7 +183,7 @@ Every PangeAI call is logged with tool, full arguments, call_id and data version
 | Tool-call log | `data/ledger/*.jsonl` and `data/raw/replies/` |
 | Twin | `cd twin && npm install && npm run dev` (runs without a key on keyless imagery, with no terrain; an ArcGIS key adds terrain and Esri imagery; a Cesium ion token adds Photoreal) |
 | Film (1 min) | to be added |
-| Plan shapes | `runs/final/plan_city.geojson` (whole city: `residents`, `built_m2` = footprint, `floors`); save_shapes ref `aac3a1aaf6c6dc96` (104 features, 32.0 km²; calls `98b5a2aff4904f45` → `3ec0567bf05050bf` → `7d3507ddaabd872a`; PangeAI repaired 4 self-crossing pieces, listed in that call's caveats) |
+| Plan shapes | `runs/final/plan_city.geojson` (whole city: `residents`, `built_m2` = footprint, `floors`); final upload pending: the reworked plan (113 shapes) is uploaded once it lands on main. History: an earlier plan was saved as ref `aac3a1aaf6c6dc96` (104 features, 32.0 km²; calls `98b5a2aff4904f45` → `3ec0567bf05050bf` → `7d3507ddaabd872a`; PangeAI repaired 4 self-crossing pieces, listed in that call's caveats) |
 | Team | MomenTUM: Shehryar Hassan and Ali (Muhammadali) per `docs/PLAN.md` and git history. TODO Ali: confirm full names and the organisation name. |
 
 ## Honest limits
