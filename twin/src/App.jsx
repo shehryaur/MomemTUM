@@ -110,6 +110,8 @@ function Numbers({ board, hazard, utopia }) {
 function WhyTable({ adoption }) {
   if (!adoption?.cells) return null
   const metrics = ['people', 'buildings_m2']
+  // the four mayors, plus the adopted board when it is a mix of them (the hybrid plan)
+  const rows = MAYORS.includes(adoption.adopted) ? MAYORS : [...MAYORS, adoption.adopted]
   const best = {}
   for (const h of MOVABLE) {
     for (const m of metrics) {
@@ -126,7 +128,7 @@ function WhyTable({ adoption }) {
           <tr className="sub"><th />{MOVABLE.flatMap((h) => [<th key={`${h}p`}>ppl</th>, <th key={`${h}b`}>m²</th>])}<th /></tr>
         </thead>
         <tbody>
-          {MAYORS.map((x) => (
+          {rows.map((x) => (
             <tr key={x} className={x === adoption.adopted ? 'adopted' : ''}>
               <td className="who">{x}{x === adoption.adopted && <span title="adopted"> ★</span>}</td>
               {MOVABLE.flatMap((h) => metrics.map((m) => {
