@@ -1,8 +1,9 @@
-"""A9: end-to-end checks on the real tiles (CONTRIBUTING.md "Tests before the freeze").
+"""A9 extra checks on the real tiles; tests/test_a9.py holds the core set.
 
 Run: uv run --with pytest --with ortools python -m pytest -q tests
-Covers receipts for every tile number, additivity, safe destinations, empty plans, lock
-violations, features outside the boundary, odd strategies, and a byte-identical frozen re-run.
+Adds: every tile number equals its read_sites reply, local-grid fields cite the grid call,
+odd strategies (zero weights, tiny distance cap, oversized caps), and every lock refused by
+both engine/locks.py and scoring/score.py.
 """
 
 from __future__ import annotations
@@ -21,7 +22,6 @@ sys.path.insert(0, str(ROOT / "scoring"))
 from score import LockError, score, today_from_check_city
 
 from engine.locks import LockViolation, check
-from engine.run_phase import run
 from engine.solver import solve_greedy
 
 TILES_PATH = ROOT / "data/derived/tiles.json"
@@ -60,35 +60,7 @@ def test_local_grid_fields_cite_the_grid_call():
                 assert t[k]["source"] == "local-grid" and t[k]["call_id"] == "1e4073596ff3191e"
 
 
-def test_source_tiles_add_up_to_check_city():
-    src = [t for t in DOC["tiles"] if t["kind"] == "source"]
-    assert abs(sum(t["residents"] for t in src) - 264210) <= 5
-    for h in MOVABLE:
-        assert abs(sum(t["in_zone"][h]["residents"] for t in src) - TODAY["residents"][h]) <= 5, h
-
-
-def test_destinations_are_safe_and_inside():
-    dst = [t for t in DOC["tiles"] if t["kind"] == "destination"]
-    assert dst
-    for t in dst:
-        assert not t["outside_boundary"], t["id"]
-        assert all(t["in_zone"][h]["zone_share"] == 0 for h in MOVABLE), t["id"]
-
-
 # --- empty and edge plans -------------------------------------------------------------------
-
-def test_empty_plan_scores_exactly_today_and_passes_locks():
-    empty = {"phase": 1, "mayor": "t", "vacated": [], "placed": [], "flows": []}
-    check(empty, DOC)
-    s = score(TILES, empty, TODAY)
-    assert s["after"] == s["today"] and s["people_moved"] == 0
-
-
-def test_zero_relocation_cap_gives_an_empty_plan():
-    plan = solve_greedy({**STRATEGY, "relocation_cap": 0}, DOC)
-    assert plan["vacated"] == [] and plan["placed"] == []
-    check(plan, DOC)
-
 
 def test_all_zero_weights_move_nobody():
     plan = solve_greedy({**STRATEGY, "weights": {h: 0.0 for h in MOVABLE}}, DOC)
@@ -165,48 +137,3 @@ def test_lock_extra_hazard_key_in_tiles():
     doc["tiles"][0]["in_zone"]["quake_pga"] = {"residents": 1, "built_m2": 1, "zone_share": 1}
     with pytest.raises(LockViolation, match="worst-case"):
         check(_smoke_plan(), doc)
-
-
-# --- features outside the boundary ----------------------------------------------------------
-
-@pytest.mark.xfail(strict=True, reason="engine drops outside_boundary source tiles; fix in "
-                   "engine/solver.py, cpsat.py, locks.py: apply the flag to placed tiles only")
-def test_in_zone_edge_tiles_can_be_vacated():
-    """135 of 445 source tiles are flagged outside_boundary because the clipped edge tiles
-    poke slightly past ref b608a41a0eabef52. They hold real in-zone residents. Leaving them
-    breaks no lock (nothing new is built there), so the solver must be allowed to move them."""
-    edge = [t for t in DOC["tiles"] if t["kind"] == "source" and t["outside_boundary"]
-            and t["in_zone"]["landslide"]["residents"] > 100]
-    assert edge, "expected in-zone edge tiles"
-    plan = solve_greedy({**STRATEGY, "relocation_cap": 300000, "land_cap_ha": 10**6,
-                         "distance_cap_km": 15, "density_cap": 300}, DOC)
-    assert set(plan["vacated"]) & {t["id"] for t in edge}
-
-
-# --- frozen re-run --------------------------------------------------------------------------
-
-@pytest.mark.parametrize("solver", ["greedy", "cpsat"])
-def test_frozen_rerun_is_byte_identical(solver, tmp_path):
-    run(str(TILES_PATH), str(SMOKE / "p1_smoketest_strategy.json"), str(tmp_path), solver=solver)
-    for kind in ("plan.json", "events.jsonl"):
-        fresh = (tmp_path / f"p1_smoketest_{kind}").read_bytes()
-        frozen = (SMOKE / f"p1_smoketest_{solver}_{kind}").read_bytes()
-        assert fresh == frozen, f"{solver} {kind} changed on re-run"
-
-
-# --- receipts for every number in outputs ---------------------------------------------------
-
-@pytest.mark.parametrize("solver", ["greedy", "cpsat"])
-def test_scoreboard_and_events_cite_receipts(solver):
-    plan = json.loads((SMOKE / f"p1_smoketest_{solver}_plan.json").read_text())
-    s = score(TILES, plan, TODAY)
-    for c in s["receipts"]:
-        assert (REPLIES / f"{c}.json").exists(), c
-    for line in (SMOKE / f"p1_smoketest_{solver}_events.jsonl").read_text().splitlines():
-        ev = json.loads(line)
-        for k, d in ev.get("delta", {}).items():
-            assert d["source"] in ("receipt", "computed", "local-grid"), (ev["event_id"], k)
-            if d["source"] == "receipt":
-                assert (REPLIES / f"{d['call_id']}.json").exists(), (ev["event_id"], k)
-            else:
-                assert d.get("formula") or d.get("call_id"), (ev["event_id"], k)
