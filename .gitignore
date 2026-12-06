@@ -1,3 +1,6 @@
 .claude/settings.local.json
 .DS_Store
 data/raw/scenes/*.tif
+__pycache__/
+*.pyc
+.pytest_cache/
