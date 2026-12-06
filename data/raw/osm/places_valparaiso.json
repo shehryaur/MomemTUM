@@ -1,0 +1,1792 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-06T00:37:19Z",
+    "timestamp_areas_base": "2026-12-05T22:02:37Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 214196951,
+  "lat": -33.0284486,
+  "lon": -71.6378657,
+  "tags": {
+    "is_in": "Chile, Latin America",
+    "name": "Playa Ancha",
+    "place": "suburb",
+    "wikidata": "Q6078291",
+    "wikipedia": "es:Playa Ancha"
+  }
+},
+{
+  "type": "node",
+  "id": 214197850,
+  "lat": -33.0821993,
+  "lon": -71.6478938,
+  "tags": {
+    "is_in": "Chile, Latin America",
+    "name": "Quebrada Verde",
+    "place": "hamlet",
+    "population": "95",
+    "population:date": "2017",
+    "source:population": "INE"
+  }
+},
+{
+  "type": "node",
+  "id": 214204207,
+  "lat": -33.0408421,
+  "lon": -71.6006672,
+  "tags": {
+    "name": "Cerro Barón",
+    "place": "quarter"
+  }
+},
+{
+  "type": "node",
+  "id": 214228110,
+  "lat": -33.1045621,
+  "lon": -71.6675632,
+  "tags": {
+    "name": "Laguna Verde",
+    "place": "village",
+    "population": "3686",
+    "population:date": "2017",
+    "source:population": "INE",
+    "wikidata": "Q15241276",
+    "wikipedia": "es:Laguna Verde (pueblo)"
+  }
+},
+{
+  "type": "node",
+  "id": 214234405,
+  "lat": -33.0860478,
+  "lon": -71.6289071,
+  "tags": {
+    "name": "Cerro Colorado",
+    "place": "hamlet",
+    "population": "21",
+    "population:date": "2017",
+    "source:population": "INE"
+  }
+},
+{
+  "type": "node",
+  "id": 259141073,
+  "lat": -33.0354421,
+  "lon": -71.5829808,
+  "tags": {
+    "name": "Cerro Esperanza",
+    "place": "quarter"
+  }
+},
+{
+  "type": "node",
+  "id": 259141088,
+  "lat": -33.0434064,
+  "lon": -71.6298435,
+  "tags": {
+    "name": "Cerro Alegre",
+    "place": "neighbourhood",
+    "wikidata": "Q5480350",
+    "wikipedia": "es:Cerro Alegre"
+  }
+},
+{
+  "type": "node",
+  "id": 259141093,
+  "lat": -33.0422635,
+  "lon": -71.6264954,
+  "tags": {
+    "name": "Cerro Concepción",
+    "place": "neighbourhood",
+    "wikidata": "Q5762961",
+    "wikipedia": "es:Cerro Concepción"
+  }
+},
+{
+  "type": "node",
+  "id": 271954383,
+  "lat": -33.0529492,
+  "lon": -71.6154000,
+  "tags": {
+    "name": "Cerro Monjas",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 271954454,
+  "lat": -33.0582570,
+  "lon": -71.6128734,
+  "tags": {
+    "name": "Cerro La Cruz",
+    "place": "quarter"
+  }
+},
+{
+  "type": "node",
+  "id": 278613126,
+  "lat": -33.0451536,
+  "lon": -71.6253704,
+  "tags": {
+    "name": "Cerro Panteón",
+    "place": "neighbourhood",
+    "wikidata": "Q5763169",
+    "wikipedia": "es:Cerro Panteón"
+  }
+},
+{
+  "type": "node",
+  "id": 297450411,
+  "lat": -33.0466039,
+  "lon": -71.6283050,
+  "tags": {
+    "name": "Cerro Cárcel",
+    "place": "quarter",
+    "wikidata": "Q28662735",
+    "wikipedia": "es:Cerro Cárcel"
+  }
+},
+{
+  "type": "node",
+  "id": 297450510,
+  "lat": -33.0460668,
+  "lon": -71.6317015,
+  "tags": {
+    "name": "Cerro Miraflores",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 297452458,
+  "lat": -33.0512031,
+  "lon": -71.6231412,
+  "tags": {
+    "name": "Cerro Yungay",
+    "place": "quarter"
+  }
+},
+{
+  "type": "node",
+  "id": 297452595,
+  "lat": -33.0545375,
+  "lon": -71.6229342,
+  "tags": {
+    "name": "Cerro Florida",
+    "place": "quarter"
+  }
+},
+{
+  "type": "node",
+  "id": 297454357,
+  "lat": -33.0534395,
+  "lon": -71.6188080,
+  "tags": {
+    "name": "Cerro Mariposa",
+    "place": "quarter"
+  }
+},
+{
+  "type": "node",
+  "id": 297458429,
+  "lat": -33.0590427,
+  "lon": -71.5929471,
+  "tags": {
+    "name": "Barrio O'Higgins",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 297460073,
+  "lat": -33.0511961,
+  "lon": -71.5987260,
+  "tags": {
+    "name": "Cerro Molino",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 297460083,
+  "lat": -33.0498292,
+  "lon": -71.5971387,
+  "tags": {
+    "name": "Cerro Polanco",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 297460158,
+  "lat": -33.0487459,
+  "lon": -71.5989704,
+  "tags": {
+    "name": "Cerro Rodríguez",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 297460455,
+  "lat": -33.0461919,
+  "lon": -71.5988202,
+  "tags": {
+    "name": "Cerro Larraín",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 297460493,
+  "lat": -33.0439400,
+  "lon": -71.6022180,
+  "tags": {
+    "name": "Cerro Lecheros",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 298106309,
+  "lat": -33.0329179,
+  "lon": -71.6314496,
+  "tags": {
+    "name": "Cerro Artillería",
+    "place": "neighbourhood",
+    "wikidata": "Q5762863",
+    "wikipedia": "es:Cerro Artillería"
+  }
+},
+{
+  "type": "node",
+  "id": 302169913,
+  "lat": -33.0362886,
+  "lon": -71.6360537,
+  "tags": {
+    "name": "Cerro Perdices",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 302169949,
+  "lat": -33.0376557,
+  "lon": -71.6350238,
+  "tags": {
+    "name": "Cerro Toro",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 302170690,
+  "lat": -33.0351297,
+  "lon": -71.6321555,
+  "tags": {
+    "name": "Cerro Arrayán",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 302170815,
+  "lat": -33.0334464,
+  "lon": -71.6345002,
+  "tags": {
+    "name": "Cerro Mesilla",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 302170936,
+  "lat": -33.0404331,
+  "lon": -71.6366031,
+  "tags": {
+    "name": "Cerro Locera",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 302171004,
+  "lat": -33.0437499,
+  "lon": -71.6375987,
+  "tags": {
+    "name": "Cerro Chaparro",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 316884136,
+  "lat": -33.1274190,
+  "lon": -71.5696552,
+  "tags": {
+    "name": "Curauma",
+    "place": "suburb",
+    "wikidata": "Q5794885"
+  }
+},
+{
+  "type": "node",
+  "id": 316884343,
+  "lat": -33.1359742,
+  "lon": -71.5744364,
+  "tags": {
+    "name": "La Foresta de Curauma",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 316884344,
+  "lat": -33.1389796,
+  "lon": -71.5693638,
+  "tags": {
+    "name": "Jardines del Lago",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 316884350,
+  "lat": -33.1436032,
+  "lon": -71.5663487,
+  "tags": {
+    "name": "Lomas de Curauma",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 316884393,
+  "lat": -33.1250137,
+  "lon": -71.5735572,
+  "tags": {
+    "name": "Llanos de Curauma",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 316884398,
+  "lat": -33.1167829,
+  "lon": -71.5801035,
+  "tags": {
+    "alt_name": "Invica",
+    "name": "Villa Cardenal Samoré",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 643887833,
+  "lat": -33.0406607,
+  "lon": -71.6334327,
+  "tags": {
+    "name": "Cerro Cordillera",
+    "place": "quarter",
+    "wikidata": "Q42604582",
+    "wikipedia": "es:Cerro Cordillera"
+  }
+},
+{
+  "type": "node",
+  "id": 1832651818,
+  "lat": -33.0577113,
+  "lon": -71.5763674,
+  "tags": {
+    "name": "Rodelillo",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 1832651820,
+  "lat": -33.0655091,
+  "lon": -71.5664164,
+  "tags": {
+    "name": "Lomas de Rodelillo",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 2106142241,
+  "lat": -33.0610167,
+  "lon": -71.5591870,
+  "tags": {
+    "name": "Población Juan Pablo II",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 2786977833,
+  "lat": -33.0620277,
+  "lon": -71.6078482,
+  "tags": {
+    "name": "Cerro Las Cañas",
+    "place": "quarter"
+  }
+},
+{
+  "type": "node",
+  "id": 2788594361,
+  "lat": -33.0558678,
+  "lon": -71.6043530,
+  "tags": {
+    "name": "Cerro La Virgen",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 2788970836,
+  "lat": -33.0566297,
+  "lon": -71.6105221,
+  "tags": {
+    "name": "Cerro El Litre",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 2789034799,
+  "lat": -33.0546222,
+  "lon": -71.5983771,
+  "tags": {
+    "name": "Cerro Ramaditas",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 2789034801,
+  "lat": -33.0572914,
+  "lon": -71.6001014,
+  "tags": {
+    "name": "Cerro Santa Elena",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 2789051258,
+  "lat": -33.0657737,
+  "lon": -71.5931451,
+  "tags": {
+    "name": "Rocuant",
+    "place": "quarter"
+  }
+},
+{
+  "type": "node",
+  "id": 2890305501,
+  "lat": -33.0501278,
+  "lon": -71.6222731,
+  "tags": {
+    "name": "Cerro Bellavista",
+    "place": "neighbourhood",
+    "wikidata": "Q18285616",
+    "wikipedia": "es:Cerro Bellavista"
+  }
+},
+{
+  "type": "node",
+  "id": 2890305746,
+  "lat": -33.0496604,
+  "lon": -71.6266801,
+  "tags": {
+    "name": "Cerro San Juan de Dios",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 2890305797,
+  "lat": -33.0486734,
+  "lon": -71.6291960,
+  "tags": {
+    "name": "Cerro La Loma",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3304781724,
+  "lat": -33.0650199,
+  "lon": -71.6247502,
+  "tags": {
+    "name": "Manzana H",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3418288332,
+  "lat": -33.0356367,
+  "lon": -71.6338844,
+  "tags": {
+    "name": "Cerro Santo Domingo",
+    "place": "neighbourhood",
+    "wikidata": "Q65486250",
+    "wikipedia": "es:Cerro Santo Domingo (Valparaíso)"
+  }
+},
+{
+  "type": "node",
+  "id": 3833211477,
+  "lat": -33.0943532,
+  "lon": -71.7222332,
+  "tags": {
+    "name": "Caleta Grande",
+    "place": "hamlet",
+    "population": "18",
+    "population:date": "2017",
+    "source:population": "INE"
+  }
+},
+{
+  "type": "node",
+  "id": 4396899861,
+  "lat": -33.0625990,
+  "lon": -71.5902505,
+  "tags": {
+    "name": "Las Violetas",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 4396899862,
+  "lat": -33.0635988,
+  "lon": -71.5892558,
+  "tags": {
+    "name": "El Mercurio",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 4396899874,
+  "lat": -33.0726354,
+  "lon": -71.5835562,
+  "tags": {
+    "name": "Manuel Rodríguez",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 4396913834,
+  "lat": -33.0516884,
+  "lon": -71.5910912,
+  "tags": {
+    "name": "Villa Portuaria",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 4396913840,
+  "lat": -33.0532755,
+  "lon": -71.5918038,
+  "tags": {
+    "name": "Cerro Las Delicias",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 4396924828,
+  "lat": -33.0658624,
+  "lon": -71.5879020,
+  "tags": {
+    "name": "Chilectra",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 4396964029,
+  "lat": -33.0797918,
+  "lon": -71.5839747,
+  "tags": {
+    "name": "La Isla",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 4396964030,
+  "lat": -33.0781661,
+  "lon": -71.5834111,
+  "tags": {
+    "name": "Andorra",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 4396964031,
+  "lat": -33.0635723,
+  "lon": -71.5940221,
+  "tags": {
+    "name": "Villa Spencer",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 4396964032,
+  "lat": -33.0555143,
+  "lon": -71.5951264,
+  "tags": {
+    "name": "Blanco Encalada",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 4396964033,
+  "lat": -33.0539091,
+  "lon": -71.5982336,
+  "tags": {
+    "name": "Teniente Merino",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 4396964034,
+  "lat": -33.0595476,
+  "lon": -71.5929938,
+  "tags": {
+    "name": "Chilena de Tabacos",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 4396964035,
+  "lat": -33.0676331,
+  "lon": -71.5972600,
+  "tags": {
+    "name": "Cuesta Colorada",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 4396964036,
+  "lat": -33.0730695,
+  "lon": -71.5934860,
+  "tags": {
+    "name": "Las Torres",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 4396964037,
+  "lat": -33.0544422,
+  "lon": -71.5869942,
+  "tags": {
+    "name": "Villa Franklin",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 4396964038,
+  "lat": -33.0580521,
+  "lon": -71.5887787,
+  "tags": {
+    "name": "Jardín Suizo",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 4396964040,
+  "lat": -33.0559561,
+  "lon": -71.5867061,
+  "tags": {
+    "name": "Parque Los Ingleses",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 4396964041,
+  "lat": -33.0591541,
+  "lon": -71.5861042,
+  "tags": {
+    "name": "Bosque Inglés",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 4396964043,
+  "lat": -33.0681950,
+  "lon": -71.5877456,
+  "tags": {
+    "name": "Villa Real",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 4396964044,
+  "lat": -33.0706501,
+  "lon": -71.5842687,
+  "tags": {
+    "name": "Pequeña Industria",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 4396964045,
+  "lat": -33.0875529,
+  "lon": -71.5841176,
+  "tags": {
+    "is_in:city": "Valparaíso",
+    "name": "Alto del Puerto",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 4396969599,
+  "lat": -33.0630884,
+  "lon": -71.5861336,
+  "tags": {
+    "name": "San Roque",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 4399508528,
+  "lat": -33.0722960,
+  "lon": -71.5851903,
+  "tags": {
+    "name": "Hernán Mery",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 4400506484,
+  "lat": -33.0553471,
+  "lon": -71.5858517,
+  "tags": {
+    "name": "Edwards",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 4474371155,
+  "lat": -33.0599679,
+  "lon": -71.5880617,
+  "tags": {
+    "name": "Jardín Suizo IV",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 4511211389,
+  "lat": -33.0575763,
+  "lon": -71.6048660,
+  "tags": {
+    "name": "Cerro Merced",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 4947730312,
+  "lat": -33.0650319,
+  "lon": -71.5699107,
+  "tags": {
+    "name": "Condominio Santa Teresita de los Andes",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 5109751192,
+  "lat": -33.0347489,
+  "lon": -71.5895834,
+  "tags": {
+    "name": "Población Cuatro Luces",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 5235754509,
+  "lat": -33.1035973,
+  "lon": -71.6733999,
+  "tags": {
+    "name": "Villa Edén Alto",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 5497596799,
+  "lat": -33.0469276,
+  "lon": -71.5778714,
+  "tags": {
+    "name": "Villa Berlín",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6001899759,
+  "lat": -26.2913735,
+  "lon": -80.0941059,
+  "tags": {
+    "name": "Isla San Félix",
+    "place": "hamlet",
+    "population": "27",
+    "population:date": "2017",
+    "source:population": "INE"
+  }
+},
+{
+  "type": "node",
+  "id": 6023223823,
+  "lat": -33.1384850,
+  "lon": -71.5669378,
+  "tags": {
+    "name": "Pinares de Curauma",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6212102302,
+  "lat": -33.1700310,
+  "lon": -71.5475392,
+  "tags": {
+    "name": "Las Tablas",
+    "place": "hamlet",
+    "population": "45",
+    "population:date": "2017",
+    "source:population": "INE"
+  }
+},
+{
+  "type": "node",
+  "id": 6212102304,
+  "lat": -33.1192760,
+  "lon": -71.7018414,
+  "tags": {
+    "name": "Curaumilla",
+    "place": "hamlet",
+    "population": "113",
+    "population:date": "2017",
+    "source:population": "INE"
+  }
+},
+{
+  "type": "node",
+  "id": 6345850136,
+  "lat": -33.0576075,
+  "lon": -71.5597236,
+  "tags": {
+    "name": "Población Las Palmas II",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6345850137,
+  "lat": -33.0562738,
+  "lon": -71.5687415,
+  "tags": {
+    "name": "Población La Laguna",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6345850138,
+  "lat": -33.0593154,
+  "lon": -71.5596378,
+  "tags": {
+    "name": "Lomas del Parque",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6345850139,
+  "lat": -33.0583149,
+  "lon": -71.5622611,
+  "tags": {
+    "name": "Las Palmas",
+    "place": "quarter"
+  }
+},
+{
+  "type": "node",
+  "id": 6345850140,
+  "lat": -33.0583831,
+  "lon": -71.5610237,
+  "tags": {
+    "name": "Población Las Palmas I",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6345997570,
+  "lat": -33.0565095,
+  "lon": -71.5625997,
+  "tags": {
+    "name": "Población Dr. Israel Roizblatt Stramwasser",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6346024373,
+  "lat": -33.0580282,
+  "lon": -71.5644516,
+  "tags": {
+    "name": "Población Las Palmas II Bajo",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6346183163,
+  "lat": -33.0530373,
+  "lon": -71.5647316,
+  "tags": {
+    "name": "Cabrales",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6346183164,
+  "lat": -33.0535910,
+  "lon": -71.5612342,
+  "tags": {
+    "name": "Héroes del Mar",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6346183165,
+  "lat": -33.0542998,
+  "lon": -71.5655998,
+  "tags": {
+    "name": "La Isla",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6346183166,
+  "lat": -33.0523956,
+  "lon": -71.5702903,
+  "tags": {
+    "name": "El Esfuerzo",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6346183167,
+  "lat": -33.0447095,
+  "lon": -71.5839401,
+  "tags": {
+    "name": "María Eislers",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6346183168,
+  "lat": -33.0391578,
+  "lon": -71.5913582,
+  "tags": {
+    "name": "Placeres Bajo",
+    "place": "quarter"
+  }
+},
+{
+  "type": "node",
+  "id": 6346183169,
+  "lat": -33.0479675,
+  "lon": -71.5811880,
+  "tags": {
+    "name": "Cincel",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6346183170,
+  "lat": -33.0362628,
+  "lon": -71.5975700,
+  "tags": {
+    "name": "La Puntilla",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6346183176,
+  "lat": -33.0420425,
+  "lon": -71.5768507,
+  "tags": {
+    "name": "Población Villa América",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6346183182,
+  "lat": -33.0588291,
+  "lon": -71.5710660,
+  "tags": {
+    "name": "Población Básica",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6346183183,
+  "lat": -33.0589937,
+  "lon": -71.5798035,
+  "tags": {
+    "name": "La Planchada",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6346183184,
+  "lat": -33.0627197,
+  "lon": -71.5780363,
+  "tags": {
+    "name": "Villa Rapa Nui",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6346188986,
+  "lat": -33.0468741,
+  "lon": -71.6129442,
+  "tags": {
+    "name": "Almendral",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 6346188987,
+  "lat": -33.0275220,
+  "lon": -71.6345345,
+  "tags": {
+    "name": "Población Bueras",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6346188988,
+  "lat": -33.0322009,
+  "lon": -71.6484947,
+  "tags": {
+    "name": "Porvenir",
+    "place": "quarter"
+  }
+},
+{
+  "type": "node",
+  "id": 6346463650,
+  "lat": -33.0328538,
+  "lon": -71.6411978,
+  "tags": {
+    "name": "Pacífico",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6346463651,
+  "lat": -33.0346876,
+  "lon": -71.6430714,
+  "tags": {
+    "name": "Población Marina Mercante",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6346463652,
+  "lat": -33.0383244,
+  "lon": -71.6283724,
+  "tags": {
+    "name": "Barrio Puerto",
+    "place": "quarter"
+  }
+},
+{
+  "type": "node",
+  "id": 6346463654,
+  "lat": -33.0567123,
+  "lon": -71.5953885,
+  "tags": {
+    "name": "Cerro O'Higgins",
+    "place": "quarter"
+  }
+},
+{
+  "type": "node",
+  "id": 6346463674,
+  "lat": -33.0373424,
+  "lon": -71.5989206,
+  "tags": {
+    "name": "Remodelación Balmaceda",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6346493001,
+  "lat": -33.0471600,
+  "lon": -71.5784124,
+  "tags": {
+    "name": "Placeres",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 6347450101,
+  "lat": -33.0524639,
+  "lon": -71.5674862,
+  "tags": {
+    "name": "Placeres Alto",
+    "place": "quarter"
+  }
+},
+{
+  "type": "node",
+  "id": 6347502188,
+  "lat": -33.0616582,
+  "lon": -71.6188512,
+  "tags": {
+    "name": "El Vergel Alto",
+    "place": "quarter"
+  }
+},
+{
+  "type": "node",
+  "id": 6347521881,
+  "lat": -33.0583631,
+  "lon": -71.6440774,
+  "tags": {
+    "name": "Puertas Negras",
+    "place": "quarter"
+  }
+},
+{
+  "type": "node",
+  "id": 6347521882,
+  "lat": -33.0555665,
+  "lon": -71.6401453,
+  "tags": {
+    "name": "Montedónico",
+    "place": "quarter"
+  }
+},
+{
+  "type": "node",
+  "id": 6347521883,
+  "lat": -33.0561150,
+  "lon": -71.6438199,
+  "tags": {
+    "name": "Valle Verde",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6347521884,
+  "lat": -33.0585069,
+  "lon": -71.6405798,
+  "tags": {
+    "name": "Joaquín Lepeley",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6347521985,
+  "lat": -33.0531476,
+  "lon": -71.6465665,
+  "tags": {
+    "name": "El Molino",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6347521986,
+  "lat": -33.0506836,
+  "lon": -71.6485192,
+  "tags": {
+    "name": "Tercer Sector",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6347521987,
+  "lat": -33.0469964,
+  "lon": -71.6489269,
+  "tags": {
+    "name": "Cuarto Sector",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6347521988,
+  "lat": -33.0482015,
+  "lon": -71.6527463,
+  "tags": {
+    "name": "Quinto Sector",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6347521989,
+  "lat": -33.0337035,
+  "lon": -71.6519095,
+  "tags": {
+    "name": "Porvenir Bajo",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6347521990,
+  "lat": -33.0404492,
+  "lon": -71.6532398,
+  "tags": {
+    "name": "Primer Sector",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6347521991,
+  "lat": -33.0447301,
+  "lon": -71.6521670,
+  "tags": {
+    "name": "Segundo Sector",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6347555092,
+  "lat": -33.0607868,
+  "lon": -71.6411215,
+  "tags": {
+    "name": "Pueblo Hundido",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6347555093,
+  "lat": -33.0613730,
+  "lon": -71.6386025,
+  "tags": {
+    "name": "La Copa",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6347555094,
+  "lat": -33.0588174,
+  "lon": -71.6314070,
+  "tags": {
+    "name": "Campamento Violeta Parra",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6347555095,
+  "lat": -33.0652337,
+  "lon": -71.6276738,
+  "tags": {
+    "name": "Mesana",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6347555096,
+  "lat": -33.0641538,
+  "lon": -71.6209086,
+  "tags": {
+    "name": "Manuel Rodríguez",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6347555097,
+  "lat": -33.0695374,
+  "lon": -71.6108460,
+  "tags": {
+    "name": "El Vergel",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6347555098,
+  "lat": -33.0662818,
+  "lon": -71.5904745,
+  "tags": {
+    "name": "San Jorge",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6401771216,
+  "lat": -33.1174788,
+  "lon": -71.5380979,
+  "tags": {
+    "name": "Las Mercedes",
+    "place": "hamlet",
+    "population": "40",
+    "population:date": "2017",
+    "source:population": "INE"
+  }
+},
+{
+  "type": "node",
+  "id": 6401771217,
+  "lat": -33.1421867,
+  "lon": -71.6515017,
+  "tags": {
+    "name": "El Sauce",
+    "place": "hamlet",
+    "population": "104",
+    "population:date": "2017",
+    "source:population": "INE"
+  }
+},
+{
+  "type": "node",
+  "id": 6401771218,
+  "lat": -33.1381261,
+  "lon": -71.6510725,
+  "tags": {
+    "name": "Tierra Roja",
+    "place": "hamlet",
+    "population": "64",
+    "population:date": "2017",
+    "source:population": "INE"
+  }
+},
+{
+  "type": "node",
+  "id": 6401771219,
+  "lat": -33.1457441,
+  "lon": -71.6743219,
+  "tags": {
+    "name": "Curauma",
+    "place": "hamlet",
+    "population": "30",
+    "population:date": "2017",
+    "source:population": "INE"
+  }
+},
+{
+  "type": "node",
+  "id": 6401771220,
+  "lat": -33.1284949,
+  "lon": -71.6888380,
+  "tags": {
+    "name": "Curaumilla Central",
+    "place": "hamlet",
+    "population": "20",
+    "population:date": "2017",
+    "source:population": "INE"
+  }
+},
+{
+  "type": "node",
+  "id": 6401771221,
+  "lat": -33.0927820,
+  "lon": -71.7297578,
+  "tags": {
+    "name": "Las Gaviotas",
+    "place": "hamlet",
+    "population": "7",
+    "population:date": "2017",
+    "source:population": "INE"
+  }
+},
+{
+  "type": "node",
+  "id": 7682891901,
+  "lat": -33.0947414,
+  "lon": -71.6019344,
+  "tags": {
+    "name": "Parque Industrial Valparaíso",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 8728722878,
+  "lat": -33.0545584,
+  "lon": -71.6195741,
+  "tags": {
+    "name": "Villa Adolfo Ibáñez",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 8901888853,
+  "lat": -33.0613429,
+  "lon": -71.6093158,
+  "tags": {
+    "name": "El Caleuche",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 9011154787,
+  "lat": -33.1320148,
+  "lon": -71.5555043,
+  "tags": {
+    "name": "Parque Industrial Curauma",
+    "place": "quarter"
+  }
+},
+{
+  "type": "node",
+  "id": 9641187278,
+  "lat": -33.1033704,
+  "lon": -71.6671552,
+  "tags": {
+    "name": "El Edén",
+    "place": "quarter"
+  }
+},
+{
+  "type": "node",
+  "id": 9641187279,
+  "lat": -33.0996541,
+  "lon": -71.6634948,
+  "tags": {
+    "name": "Otaegui",
+    "place": "quarter"
+  }
+},
+{
+  "type": "node",
+  "id": 9641187280,
+  "lat": -33.1245753,
+  "lon": -71.6681113,
+  "tags": {
+    "name": "La Virgen",
+    "place": "quarter"
+  }
+},
+{
+  "type": "node",
+  "id": 11407544632,
+  "lat": -33.0305237,
+  "lon": -71.6474515,
+  "tags": {
+    "name": "Poblacion Miramar",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 11821159663,
+  "lat": -33.1347822,
+  "lon": -71.5681435,
+  "tags": {
+    "addr:city": "Curauma",
+    "addr:country": "CL",
+    "name": "Portal de Curauma",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 11821159676,
+  "lat": -33.1323957,
+  "lon": -71.5727230,
+  "tags": {
+    "addr:city": "Curauma",
+    "addr:country": "CL",
+    "name": "Jardines del Bosque",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 11821159677,
+  "lat": -33.1220663,
+  "lon": -71.5806821,
+  "tags": {
+    "addr:city": "Curauma",
+    "addr:country": "CL",
+    "name": "Puerta del Sol",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 11821159678,
+  "lat": -33.1178934,
+  "lon": -71.5764428,
+  "tags": {
+    "addr:city": "Curauma",
+    "addr:country": "CL",
+    "name": "Villa Mauricio Rugendas",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 11821159679,
+  "lat": -33.1228414,
+  "lon": -71.5681009,
+  "tags": {
+    "addr:city": "Curauma",
+    "addr:country": "CL",
+    "name": "Villa Fundadores",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 12256519600,
+  "lat": -33.1293746,
+  "lon": -71.5704497,
+  "tags": {
+    "description": "El vecindario corresponde al polígono formado por las avenidas Colina Verde y Curauma Sur, y los condominios Cumbres de Curauma VI y Toromiro.",
+    "name": "Brisas de Curauma VI",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 12256789601,
+  "lat": -33.1285267,
+  "lon": -71.5694942,
+  "tags": {
+    "description": "El vecindario corresponde al polígono formado por las avenidas Colina Verde, Curauma Sur, Cardenal Samoré y Boulevard Curauma.",
+    "name": "Brisas de Curauma IV",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 12256789602,
+  "lat": -33.1275328,
+  "lon": -71.5705590,
+  "tags": {
+    "description": "El vecindario corresponde al polígono formado por las avenidas Colina Verde, Curauma Sur, Cardenal Samoré y el colegio Siglo XXI.",
+    "name": "Brisas de Curauma III",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 12256789603,
+  "lat": -33.1276172,
+  "lon": -71.5676106,
+  "tags": {
+    "description": "El vecindario corresponde al polígono formado por las avenidas Curauma Norte, Boulevard Curauma, Cardenal Samoré, el condominio Cumbres de Curauma IV, el vecindario Brisas de Curauma V al noroeste y la Villa Fundadores al norte y noreste.",
+    "name": "Brisas de Curauma II",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 12256789604,
+  "lat": -33.1261292,
+  "lon": -71.5690189,
+  "tags": {
+    "description": "El vecindario corresponde al polígono formado por la avenida Curauma Norte, el condominio Parque Curauma II, la calle Felipe II y el vecindario Brisas de Curauma II al sureste.",
+    "name": "Brisas de Curauma V",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 12256789605,
+  "lat": -33.1283671,
+  "lon": -71.5650064,
+  "tags": {
+    "description": "El vecindario corresponde al polígono formado por las avenidas Boulevard Curauma y Curauma Norte, la villa Fundadores al norte y el Strip Center Puerto Curauma y la Copec al este.",
+    "name": "Brisas de Curauma I",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 12262755896,
+  "lat": -33.0483362,
+  "lon": -71.5981713,
+  "tags": {
+    "name": "Cerro Recreo",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 12323982982,
+  "lat": -33.0378452,
+  "lon": -71.5978307,
+  "tags": {
+    "name": "Yolanda",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 12344725386,
+  "lat": -33.0646772,
+  "lon": -71.5678382,
+  "tags": {
+    "name": "Conjunto Habitacional San Nicolás",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 12344725387,
+  "lat": -33.0654886,
+  "lon": -71.5676960,
+  "tags": {
+    "name": "Conjunto Habitacional San Guillermo",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 12436919650,
+  "lat": -33.0617482,
+  "lon": -71.5581259,
+  "tags": {
+    "name": "Población San Benito",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 12469900862,
+  "lat": -33.0556970,
+  "lon": -71.6331233,
+  "tags": {
+    "name": "Cerro Jiménez",
+    "place": "quarter"
+  }
+},
+{
+  "type": "node",
+  "id": 12610411182,
+  "lat": -33.1152883,
+  "lon": -71.5537720,
+  "tags": {
+    "alt_name": "Placilla Oriente",
+    "name": "Nuevo Placilla",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 12682584919,
+  "lat": -33.1412255,
+  "lon": -71.5672770,
+  "tags": {
+    "name": "Faldeos de Curauma",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 13468421082,
+  "lat": -33.0427738,
+  "lon": -71.6236871,
+  "tags": {
+    "name": "Centro Cívico Valparaíso",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 14029297237,
+  "lat": -33.0628484,
+  "lon": -71.5635014,
+  "tags": {
+    "name": "Juan Pablo II",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 14273264329,
+  "lat": -33.0406488,
+  "lon": -71.6280120,
+  "tags": {
+    "heritage:operator": "whc",
+    "heritage:website": "https://whc.unesco.org/en/list/959",
+    "name": "Barrio Histórico de la Ciudad Portuaria de Valparaíso",
+    "name:en": "Historic Quarter of the Seaport City of Valparaíso",
+    "name:fr": "Quartier Historique de la Ville Portuaire de Valparaiso",
+    "place": "quarter",
+    "ref:whc": "959",
+    "whc:criteria": "(iii)",
+    "whc:inscription_date": "2003",
+    "wikidata": "Q16333721"
+  }
+}
+
+  ]
+}
