@@ -32,7 +32,7 @@ def test_shapes_do_not_overlap(fc):
     geoms = [shape(f["geometry"]) for f in fc["features"]]
     total = sum(g.area for g in geoms)
     union = shapely.ops.unary_union(geoms).area
-    assert union == pytest.approx(total, rel=1e-4)
+    assert union == pytest.approx(total, rel=1e-9)
 
 
 def test_no_vacated_tile_kept(fc):

@@ -53,7 +53,7 @@ How the work on [docs/PLAN.md](docs/PLAN.md) is split between the two machines. 
 | E2 | Solver: greedy first, then CP-SAT (fixed seed, 1 worker) | `tiles.json`, `strategy.json` | `engine/solver.py` → `plan.json` | greedy Sat 21:30, CP-SAT Sun 01:00 |
 | E3 | Lock checks: everyone housed, inside boundary, worst case only | `plan.json`, `tiles.json` | `engine/locks.py` (raises on a violation) | Sat 21:30 |
 | E4 | Bulletin + event log writer | `plan.json`, `scoreboard.json` | `engine/bulletin.py` → `bulletin_<phase>.md`; `engine/events.py` → `events.jsonl` | Sat 22:30 |
-| T1 | CesiumJS twin on real data (replace the synthetic data) | `data/`, `runs/final/`, `bonus/finds.geojson` | `twin/` static build + public link | first view Sun 02:00, final Sun 09:00 |
+| T1 | CesiumJS twin on real data (no synthetic data) | `data/`, `runs/final/`, `bonus/finds.geojson` | `twin/` static build + public link | first view Sun 02:00, final Sun 09:00 |
 | T2 | Dashboard: timeline, mayor rail, frontier, learning curve, Chronicler, ethics tab, receipts drawer | `scoreboard.json`, `events.jsonl` | `twin/src/` | Sun 09:00 |
 | D1 | README + data limits | everything | `README.md`, `docs/DATA-LIMITS.md` | Sun 11:30 |
 | D2 (owner A) | 3-minute demo script + two rehearsals | twin | `demo/script.md` | Sun 11:00 |

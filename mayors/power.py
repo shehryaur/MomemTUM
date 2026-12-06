@@ -27,7 +27,6 @@ CURTAILED = {
 }
 
 ROOT = Path(__file__).resolve().parent.parent
-SAFE_HA = 3561
 
 
 def receipt_ids(root: Path) -> list[str]:
@@ -58,11 +57,12 @@ def power_up(plan: dict, tiles_doc: dict, root: Path = ROOT) -> dict:
     balance = close_gap(plan, summary)
     replies = [read_json(root / f"data/raw/replies/{c}.json") for c in receipt_ids(root)]
     failures = apply_receipt(plan, replies, tiles_doc)
+    safe_ha = read_json(root / "data/derived/brief_inputs.json")["city"]["safe_land_ha"]["value"]
     return {
         **summary,
         **balance,
         "land_split": {"housing_ha": ha(housing), "solar_ha": ha({a["tile"] for a in solar}),
-                       "wind_ha": ha({a["tile"] for a in wind}), "safe_land_ha": SAFE_HA,
+                       "wind_ha": ha({a["tile"] for a in wind}), "safe_land_ha": safe_ha,
                        "source": "computed", "formula": "sum of tile area_ha by use"},
         "asset_receipts": {"read_sites": receipt_ids(root), "failures": failures,
                            "receipted": sum(1 for a in plan["assets"] if a.get("call_id")),

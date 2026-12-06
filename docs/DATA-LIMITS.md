@@ -8,8 +8,8 @@ The brief: *"Say where your plan hits these limits; it counts toward proof."* Th
 - **Worst case only.** River flood 1-in-500, storm tide 1-in-1000 on 2100 sea level, heat 2041–2060 (high emissions), the 475-year earthquake, liquefaction and landslide maps. Lower return periods (1-in-10, 1-in-100) are never quoted as results.
 - **Earthquake is scored through liquefaction** (PangeAI on Discord, 5 Dec). The shaking zone covers the whole city, so moving people inside it changes nothing; liquefaction (0 residents today, 0.9% of the area) is kept at 0. Seismic retrofits are reported as a structural measure, never as reduced exposure.
 - **Zones are fixed in the re-run.** Per the organisers, the wildfire zone (2020 WUI + 2017–2024 burns) and the flood zones don't move: sea walls, firebreaks and slope works don't redraw a zone in the scored numbers. Only moving people and buildings out lowers a judged number. A defence can still be argued separately with data, outside the re-run (see the coastal case below). Where we show "within reach of a measure", it is a design assumption, not measured protection.
-- **Coastal defence, argued case.** The toolkit's worst-case coastal water level is 2.084 m (1.338 m storm tide + 0.746 m sea level 2100; check_city `533b3725f338e2f4`), and every coastal polygon in `data/derived/flood.geojson` has `surface_m` 2.084 on EGM2008. A living shoreline or barrier must keep its crest above that to hold the water out. The data has no wave run-up or freeboard, so this is a minimum, and the re-run still counts 114 coastal residents.
-- **Biomass falls 3.7%** (860,091 t → 828,286 t, `runs/final/p5_hybrid_scoreboard.json`) because new homes cover green land. The plan's goal of biomass after ≥ today is not met, and no offset is claimed. Green land rises (26,967 → 29,657.5 ha) only because rewilded vacated hillsides are counted as green, a design assumption.
+- **Coastal defence, argued case.** The toolkit's worst-case coastal water level is 2.084 m (1.338 m storm tide + 0.746 m sea level 2100; check_city `533b3725f338e2f4`), and every coastal polygon in `data/derived/flood.geojson` has `surface_m` 2.084 on EGM2008. A living shoreline or barrier must keep its crest above that to hold the water out. The data has no wave run-up or freeboard, so this is a minimum, and the re-run still counts the coastal residents shown in the README results.
+- **Biomass falls** (about 3.7%; exact numbers in the README results, from `runs/final/adopted_scoreboard.json`) because new homes cover green land. The plan's goal of biomass after ≥ today is not met, and no offset is claimed. Green land rises only because rewilded vacated hillsides are counted as green, a design assumption.
 - **No fire clearing.** `defensible_space` is ember-resistant hardening of homes (non-combustible roofs, ember-proof vents, clean gutters), with vegetation kept. The recorded mayor prompt (`mayors/prompts/common.md`) and some recorded mayor ideas (shown in the twin) still say "fuel-free rings"; they stay as recorded so replay is byte for byte, but nothing in the plan or its scores clears vegetation. Firebreaks never count as green.
 
 ## Resolution
@@ -33,9 +33,9 @@ The brief: *"Say where your plan hits these limits; it counts toward proof."* Th
 
 ## Counting choices
 
-- **Grid vs check_city.** Tile sums differ from check_city by at most 1 resident per hazard (e.g. 140,660 vs 140,661 landslide); scores start from the check_city receipt.
+- **Grid vs check_city.** Tile sums differ from check_city by at most 1 resident per hazard; scores start from the check_city receipt.
 - **Mainland boundary.** OSM relation 110808 with islands dropped. It is not a strict subset of the full-commune polygon (the two boundary sources differ by a few cells at the edges), so only the mainland check_city `533b3725f338e2f4` figures are used.
-- **Destination residents** (13,808 people already living on safe tiles) are counted once, inside the source tiles; the twin draws people from source tiles only.
+- **Destination residents** (people already living on safe tiles) are counted once, inside the source tiles; the twin draws people from source tiles only.
 - **New homes' footprint** = residents × 47.17 m² (check_city city-wide built area ÷ residents); floors are a separate property.
 - **Whole tiles only.** A tile is vacated entirely or not at all; fractional residents are rounded per tile in both the solver and the scorer.
 

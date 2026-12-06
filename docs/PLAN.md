@@ -15,7 +15,7 @@ Companion docs (the detail lives there):
 
 Four AI mayors, each grounded in a large, well-known governance framework, redesign **Valparaíso, Chile** to survive its worst-case hazards. Every plan is measured on **real PangeAI Earth data**: people and buildings left in harm's way.
 They decide in **5 phases (2026–2050)**. After each phase the **§7 winner** (the mayor whose plan ranks best under the ethics rule) is adopted into the shared city, every mayor hears what worked, and they adapt. The adopted plan is one mayor's whole plan, not a merge of moves from several mayors. The result is shown in a **photoreal 3D twin** where you can watch the city change phase by phase and press **"Earth's turn"** to unleash every worst case.
-Outputs: the final adopted city ("hybrid" = the §7 winner each phase), the frontier and learning-curve charts, an ethics table, and a **resilience playbook** of "if this, then do that" rules, each marked tested or untested.
+Outputs: the final adopted city (the council "hybrid" = the §7 winner each phase, kept as history; the final plan is chosen by the Hazard-proof rubric in `scoring/adopt.py`, see README), the frontier and learning-curve charts, an ethics table, and a **resilience playbook** of "if this, then do that" rules, each marked tested or untested.
 
 Organiser guidance (Discord, Marek Miltner): improving the resilience of an **existing** city, "free to change and adapt pretty much anything"; all hazards "cranked up to 11"; the hazard lock applies to the **input** only (clearing a zone to 0 is fine); judges read the GitHub repo with PangeAI's agent **Geoffrey**, so the repo must be machine-readable.
 
@@ -34,7 +34,7 @@ Organiser guidance (Discord, Marek Miltner): improving the resilience of an **ex
 | Heat | 0 days >35 °C; cooling 394 degree-days (p90, 2041–60) | read_sites fb3dff302f27c355 |
 | Green / biomass carbon | 26,967 ha / 860,091 t | 533b3725f338e2f4 |
 | Landslide ∪ wildfire | 219,848 (**local-grid script step**, not a tool reply) | export_grid 098cd9df0c2cdf13 + land_budget.py |
-| Safe buildable land | **3,540 ha** (sum of the 179 receipted destination tiles; D5-r180-c315 dropped for liquefaction; the earlier 6,612 ha local-grid estimate is retired) | tiles.json, data/derived/brief_inputs.json |
+| Safe buildable land | **3,540 ha** (sum of the 179 receipted destination tiles; D5-r180-c315 dropped for liquefaction; an earlier, larger local-grid estimate is retired) | tiles.json, data/derived/brief_inputs.json |
 
 Three facts shape everything:
 1. **The earthquake can't be lowered by moving people** (the whole city is in the zone). Retrofits are reported as a structural measure, never as reduced exposure.
@@ -59,7 +59,7 @@ Compliance with the brief (full table in git history of this file, §0c):
 
 ## 4. How plans are scored
 
-PangeAI's read_sites **ignores residents and built_m2 we place** on saved shapes (tested: save_shapes 699a142915b5dc42 / read_sites 3a62a96cd7953e7c). In-zone values are **polygon totals**, and read_sites equals check_city on the same shape (044d8540546c8715 vs 77419b38d089b7ec; 8f5bee13c4196793 vs 75b17bd5ac15e333). So:
+PangeAI's read_sites **ignores residents and built_m2 we place** on saved shapes (tested during the build; those test calls are not kept in this repo's ledger). In-zone values are **polygon totals**, and read_sites equals check_city on the same shape. So:
 
 - **Receipted tile catalogue:** fixed tiles snapped to the 100 m export lattice. Source tiles cover populated in-zone land; destination tiles cover safe land. One read_sites per tile, cached with call_ids. Additivity tests must pass first (tiles sum to check_city; merged = sum of parts; destinations have zone_share 0).
 - **After(h) = Today(h) − Σ vacated tiles(h) + Σ new tiles(h)**, for residents and built m². New housing sits fully outside landslide, wildfire and both floods, so the last term is 0.
@@ -114,7 +114,7 @@ Precedents for the shape: Dutch flood standard (2017, ≤1 in 100,000 individual
 - **Council view per round:** what the city did · what changed · what each mayor learned, all in **short phrases**, real place names only.
 - Ethics tab; receipts drawer (every number → call_id); click any project → why here + receipt.
 - Ruled out: Google 3D tiles (no Valparaíso 3D, 30 s video cap), Cesium ion (non-commercial), God's Eye View fork, Unreal/Unity, AI-generated footage.
-- The current twin/ is deck.gl with **synthetic demo data**: replace the data and switch to Cesium; delete the synthetic output before hand-in.
+- Superseded: the twin used to be deck.gl with synthetic demo data; it now reads only backend-computed layers (see docs/TWIN-DATA.md), with no synthetic data.
 
 ## 10. Bonus model (+10): must-do
 
