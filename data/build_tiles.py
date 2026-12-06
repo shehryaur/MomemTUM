@@ -96,7 +96,7 @@ def _sites(call_ids: list[str]) -> list[tuple[str, dict]]:
 def build(manifest: dict) -> dict:
     grid = _grid()
     places = _places()
-    tiles = []
+    tiles, excluded = [], []
     for kind, spec in manifest["kinds"].items():
         geoms = {f["id"]: f["geometry"]
                  for ch in json.loads((ROOT / spec["geometry"]).read_text())["chunks"] for f in ch}
@@ -120,8 +120,16 @@ def build(manifest: dict) -> dict:
                 "in_zone": {h: {"residents": round(ex[h]["residents_in_zone"], 2),
                                 "built_m2": round(ex[h]["built_m2_in_zone"], 1),
                                 "zone_share": round(ex[h]["zone_share"], 6)} for h in MOVABLE},
+                "liquefaction": {"residents": round(ex["liquefaction"]["residents_in_zone"] or 0, 2),
+                                 "zone_share": round(ex["liquefaction"]["zone_share"] or 0, 6)},
                 **_local(geoms[s["id"]], grid),
             }
+            if kind == "destination" and tile["liquefaction"]["zone_share"] > 0:
+                # Quake is scored through liquefaction (PangeAI, Discord 2026-12-05): no new homes
+                # or assets on a liquefaction tile, so it is not a destination.
+                excluded.append({"id": s["id"], "call_id": call_id, "reason": "liquefaction",
+                                 "zone_share": tile["liquefaction"]["zone_share"]})
+                continue
             tiles.append(tile)
         missing = set(geoms) - seen
         if missing:
@@ -129,7 +137,7 @@ def build(manifest: dict) -> dict:
     tiles.sort(key=lambda t: t["id"])
     return {"grid_call_id": manifest["grid_call_id"], "boundary_ref": manifest["boundary_ref"],
             "shapes": {k: v["save_shapes"] for k, v in manifest["kinds"].items()},
-            "tiles": tiles}
+            "excluded_destinations": sorted(excluded, key=lambda e: e["id"]), "tiles": tiles}
 
 
 if __name__ == "__main__":

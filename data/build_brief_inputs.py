@@ -65,7 +65,8 @@ def build(tiles: list[dict]) -> dict:
         },
         "exposure": {h: _r(hz[h]["residents_in_zone"], CITY_CALL, f"payload.hazards[{h}]")
                      for h in MOVABLE},
-        "quake": "whole city in the 475-year zone; moving people cannot lower it",
+        "quake": (f"scored through liquefaction: {round(hz['liquefaction']['residents_in_zone']):,} "
+                  "residents in liquefaction zones today; new homes and assets stay out of them"),
         "neighbourhoods": hoods,
         "names_source": "OpenStreetMap place nodes, data/raw/osm/places_valparaiso.manifest.json",
     }

@@ -33,7 +33,7 @@
   "safe_land_ha": {
    "formula": "sum of destination tile area_ha",
    "source": "computed",
-   "value": 3561
+   "value": 3540
   }
  },
  "exposure": {
@@ -2353,5 +2353,5 @@
    "tiles_exposed_to_2plus": 0
   }
  ],
- "quake": "whole city in the 475-year zone; moving people cannot lower it"
+ "quake": "scored through liquefaction: 0 residents in liquefaction zones today; new homes and assets stay out of them"
 }
