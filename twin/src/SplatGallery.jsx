@@ -41,6 +41,22 @@ export function SplatStrip({ spots, open, onPick, onClose }) {
   )
 }
 
+const HEAD_BYTES = 2 ** 12 // bytes read to tell a splat page from the twin's own index.html
+// True when url serves a splat viewer page; false when it is missing or is the twin's own index.html (SPA fallback).
+async function pageIsSplat(url) {
+  try {
+    const r = await fetch(url, { headers: { Range: `bytes=0-${HEAD_BYTES - 1}` } })
+    if (!r.ok || !r.body) return false
+    const reader = r.body.getReader()
+    const { value } = await reader.read()
+    reader.cancel().catch(() => {})
+    const head = new TextDecoder().decode(value ?? new Uint8Array()).slice(0, HEAD_BYTES)
+    return /<html/i.test(head) && !head.includes('id="root"') && !head.includes('/src/main.jsx')
+  } catch {
+    return false
+  }
+}
+
 // With the Cesium ion token, each splat stands in the 3D city itself (ion Gaussian-splat tiles); without it, its own page.
 const cities = new WeakMap()
 const cityOf = (viewer) => { if (!cities.has(viewer)) cities.set(viewer, addCitySplats(viewer)); return cities.get(viewer) }
@@ -59,13 +75,14 @@ export function SplatView({ spot, viewer, onClose }) {
     const city = CITY_SPLATS && Number.isFinite(spot.ion_asset) && viewer && !viewer.isDestroyed() ? cityOf(viewer) : null
     if (city) {
       setInCity(true)
+      pageIsSplat(`/splats/${spot.id}.html`).then((ok) => { if (live && !ok) setMissing(true) }) // for "Full drone view"
       city.focus(spot.id).then((t) => { if (!live) return; if (!t) setInCity(false); setReady(true) })
       return () => { live = false; window.removeEventListener('keydown', onKey); if (!viewer.isDestroyed()) city.hideAll() }
     }
-    // an iframe never reports a 404, so ask for the page first; a dev server may answer a missing file with a small index page
-    fetch(`/splats/${spot.id}.html`, { method: 'HEAD' })
-      .then((r) => { const n = Number(r.headers.get('content-length')); if (live && (!r.ok || (n && n < 100000))) setMissing(true) })
-      .catch(() => live && setMissing(true))
+    // An iframe never reports a 404, so check the page first. A dev or SPA server answers a missing file with the
+    // twin's own index.html (200, often with no content-length), which would load the twin inside itself and look
+    // like a jump back to the previous view. So read the page's first bytes and require a splat viewer, not the twin.
+    pageIsSplat(`/splats/${spot.id}.html`).then((ok) => { if (live && !ok) setMissing(true) })
     const go = viewer && !viewer.isDestroyed() ? flyToPoints(viewer, [[spot.lon, spot.lat]], { duration: 2.2, minRange: 700, pitch: -40 }) : Promise.resolve()
     go.then(() => live && setReady(true))
     return () => { live = false; window.removeEventListener('keydown', onKey) }
@@ -74,7 +91,7 @@ export function SplatView({ spot, viewer, onClose }) {
   const city = inCity && !page
   return (
     <div className={`splat-view ${ready ? 'in' : ''} ${city ? 'city' : ''}`} data-testid="splat-view" data-mode={city ? 'city' : 'page'}>
-      {ready && missing && (
+      {ready && missing && !city && (
         <div className="splat-missing" data-testid="splat-missing">
           <b>{spot.title}</b>
           <p>This 3D page is not in this copy of the repo. Run splat/sync_twin.sh to copy it in, or go back to the twin.</p>

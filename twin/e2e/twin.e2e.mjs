@@ -313,7 +313,7 @@ await step('earth', async (ev) => {
   await sleep(1500)
   await shot('earth')
   ev('camera moved', Math.round(camDist(c0, c1)), 'm during sequence')
-  await page.locator('.earth-banner').waitFor({ state: 'hidden', timeout: 12000 })
+  await page.locator('.earth-banner').waitFor({ state: 'hidden', timeout: 45000 }) // the sequence runs ~22-26 s in software-GL headless runs
   ev('banner gone after sequence')
   await sleep(1500)
   if (camDist(c0, c1) < 50) throw new Error('camera never moved')
