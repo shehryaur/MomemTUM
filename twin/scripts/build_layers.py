@@ -164,11 +164,14 @@ def build_runs(meta: dict) -> None:
                 "weights": strat.get("weights", {}),
                 "caps": {k: strat.get(k) for k in ("relocation_cap", "distance_cap_km", "density_cap", "land_cap_ha")},
             }
+        for eth in sorted(d.glob("p*_hybrid_ethics.json")):
+            k = eth.name.split("_")[0][1:]
+            runs.setdefault(d.name, {}).setdefault("ethics", {})[k] = json.loads(eth.read_text())
         for extra in ("bulletin_p*.md",):
             for b in sorted(d.glob(extra)):
                 runs.setdefault(d.name, {}).setdefault("bulletins", {})[b.stem.split("_p")[-1]] = b.read_text()
     (OUT / "runs.json").write_text(json.dumps(runs, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
-    meta["runs"] = {k: sorted(x for x in v if x != "bulletins") for k, v in runs.items()}
+    meta["runs"] = {k: sorted(x for x in v if x not in ("bulletins", "ethics")) for k, v in runs.items()}
 
 
 def main() -> None:

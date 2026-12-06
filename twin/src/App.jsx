@@ -51,6 +51,59 @@ function Curve({ runData, phases, today, current }) {
   )
 }
 
+const LENS_LABEL = { utilitarian: 'Utilitarian · most people protected', rawls: 'Rawls · best for the worst-off', sufficiency: 'Sufficiency · fewest left unprotected' }
+
+function EthicsPanel({ ethics }) {
+  if (!ethics) return <p className="card-foot">Ethics data appears once the phase is scored.</p>
+  return (
+    <>
+      <h3>Who wins under each lens</h3>
+      {Object.entries(ethics.lens_rank ?? {}).map(([lens, order]) => (
+        <div key={lens} className="card">
+          <div className="card-foot">{LENS_LABEL[lens] ?? lens}</div>
+          <div className="rank">{order.map((m, i) => (
+            <span key={m} className={i === 0 ? 'first' : ''}>{i + 1}. {MAYOR_LABEL[m] ?? m}</span>
+          ))}</div>
+        </div>
+      ))}
+      <h3>Regret (0 = best possible under that lens)</h3>
+      <table className="regret">
+        <thead><tr><th /><th>Util.</th><th>Rawls</th><th>Suff.</th></tr></thead>
+        <tbody>{Object.entries(ethics.regret ?? {}).map(([m, r]) => (
+          <tr key={m} className={m === ethics.adopted ? 'adopted' : ''}>
+            <td>{MAYOR_LABEL[m] ?? m}</td>
+            <td>{(r.utilitarian * 100).toFixed(1)}%</td><td>{(r.rawls * 100).toFixed(1)}%</td><td>{(r.sufficiency * 100).toFixed(1)}%</td>
+          </tr>
+        ))}</tbody>
+      </table>
+      <p className="card-foot">Adopted: <b>{MAYOR_LABEL[ethics.adopted] ?? ethics.adopted}</b> · lenses {ethics.lenses_disagree ? 'disagree' : 'agree'} · rule: floor first, then most cut under caps, ties to the worst-off (PLAN §7)</p>
+    </>
+  )
+}
+
+function PowerPanel({ sb }) {
+  if (!sb || sb.demand_mw === undefined) return <p className="card-foot">Power figures appear once the adopted plan is scored.</p>
+  const v = (x) => (x && typeof x === 'object' && 'value' in x ? x.value : x)
+  const pct = (x) => (x === undefined || x === null ? '–' : `${Math.round(v(x) * 100)}%`)
+  const rows = [
+    ['Demand (hot year)', `${fmt(Math.round(v(sb.demand_mwh_per_year)))} MWh/yr`],
+    ['Peak demand', `${fmt(Math.round(v(sb.peak_demand_mw)))} MW`],
+    ['Local clean (rooftop + wind)', pct(sb.clean_share_local)],
+    ['Contracted clean (curtailed Chilean solar + wind)', `${fmt(Math.round(v(sb.contracted_clean_mwh_per_year) ?? 0))} MWh/yr`],
+    ['Total clean share', pct(sb.clean_share_total)],
+    ['Evening peak covered', v(sb.peak_covered) ? `yes · ${v(sb.peak_covered_by) ?? ''}` : 'no'],
+  ]
+  return (
+    <>
+      <h3>Power, sized for the hottest year</h3>
+      {rows.map(([k, val]) => (
+        <div key={k} className="card"><div className="card-head"><span>{k}</span><b>{val}</b></div></div>
+      ))}
+      <p className="card-foot">From data/derived/power_inputs.json: per-capita use, cooling degree-days (read_sites fb3dff302f27c355), cited densities.</p>
+    </>
+  )
+}
+
 export default function App() {
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
@@ -61,6 +114,7 @@ export default function App() {
   const [showBuildings, setShowBuildings] = useState(true)
   const [earthTurn, setEarthTurn] = useState(false)
   const [picked, setPicked] = useState(null)
+  const [tab, setTab] = useState('harm')
 
   useEffect(() => {
     loadTwinData()
@@ -72,7 +126,7 @@ export default function App() {
   }, [])
 
   const phases = useMemo(
-    () => (data && run ? Object.keys(data.runs[run]).filter((k) => k !== 'bulletins').sort((a, b) => a - b) : []),
+    () => (data && run ? Object.keys(data.runs[run]).filter((k) => k !== 'bulletins' && k !== 'ethics').sort((a, b) => a - b) : []),
     [data, run],
   )
   const phaseData = data && run ? data.runs[run]?.[phase] ?? {} : {}
@@ -169,6 +223,14 @@ export default function App() {
       </aside>
 
       <aside className="dash panel">
+        <div className="tabs">
+          {[['harm', "Harm's way"], ['ethics', 'Ethics'], ['power', 'Power']].map(([k, label]) => (
+            <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{label}</button>
+          ))}
+        </div>
+        {tab === 'ethics' && <EthicsPanel ethics={data.runs[run]?.ethics?.[phase]} />}
+        {tab === 'power' && <PowerPanel sb={(phaseData.hybrid ?? view)?.scoreboard} />}
+        {tab === 'harm' && (<>
         <h3>In harm's way</h3>
         {cards.map(({ h, t, a, pct }) => (
           <div key={h} className="card">
@@ -215,6 +277,8 @@ export default function App() {
             <pre className="bulletin">{data.runs[run].bulletins[phase]}</pre>
           </>
         )}
+
+        </>)}
 
         {picked && (
           <div className="pick">

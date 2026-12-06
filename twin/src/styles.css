@@ -472,3 +472,13 @@ body,
 
 .curve { display: block; margin: 4px 0; }
 .bulletin { white-space: pre-wrap; font-family: ui-monospace, monospace; font-size: 10.5px; line-height: 1.45; background: rgba(148,163,184,.06); border-radius: 8px; padding: 8px; max-height: 220px; overflow: auto; margin: 0; }
+
+.tabs { display: flex; gap: 4px; margin-bottom: 6px; }
+.tabs button { flex: 1; background: transparent; border: 1px solid rgba(148,163,184,.25); color: #cbd5e1; border-radius: 7px; padding: 5px; font-size: 12px; cursor: pointer; }
+.tabs button.on { background: #0ea5e9; border-color: #0ea5e9; color: #fff; }
+.rank { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; margin-top: 3px; }
+.rank .first { color: #4ade80; font-weight: 700; }
+.regret { width: 100%; font-size: 11px; border-collapse: collapse; }
+.regret th, .regret td { text-align: right; padding: 3px 4px; border-bottom: 1px solid rgba(148,163,184,.12); }
+.regret td:first-child, .regret th:first-child { text-align: left; }
+.regret tr.adopted td { color: #4ade80; font-weight: 700; }

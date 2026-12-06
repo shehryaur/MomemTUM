@@ -8,7 +8,7 @@
   "caption": "Overture footprints; height = GHSL 100 m cell mean at the footprint (measured, not per building); 3 m minimum shown for cells reading 0"
  },
  "tiles": {
-  "count": 625,
+  "count": 624,
   "receipt": "per-tile read_sites call_id",
   "boundary_ref": "b608a41a0eabef52"
  },
