@@ -40,7 +40,8 @@ async function step(name, fn) {
 
 const browser = await chromium.launch({
   headless: !HEADED,
-  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'],
+  // GPU=1 uses the machine's real GPU (fast); default is software GL so it runs anywhere.
+  args: process.env.GPU ? ['--ignore-gpu-blocklist', '--enable-webgl'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'],
 })
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } })
 const page = await ctx.newPage()
