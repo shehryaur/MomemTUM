@@ -135,7 +135,8 @@ def solve_greedy(strategy: dict[str, Any], tiles_doc: dict[str, Any], seed: int 
     return plan
 
 
-def place_shelters(plan: dict[str, Any], tiles_doc: dict[str, Any], max_walk_m: float = 500.0) -> list[dict[str, Any]]:
+def place_shelters(plan: dict[str, Any], tiles_doc: dict[str, Any], max_walk_m: float = 500.0,
+                   capacity_per_shelter: float | None = None) -> list[dict[str, Any]]:
     """Greedy set cover: shelters on safe destination tiles until every populated tile after the move
     has a shelter within max_walk_m (straight-line, 'computed'). Deterministic by id."""
     tiles = {t["id"]: t for t in tiles_doc["tiles"] if t["kind"] == "source" or not t.get("outside_boundary")}
@@ -162,7 +163,10 @@ def place_shelters(plan: dict[str, Any], tiles_doc: dict[str, Any], max_walk_m: 
             break
         bc = val(best["centroid"])
         covered = {u for u in uncovered if haversine_km(bc, val(tiles[u]["centroid"])) <= reach}
-        shelters.append({"type": "shelter", "tile": best["id"], "capacity": best_gain, "mw": 0.0})
+        # capacity is a cited design constant when given; otherwise it is NOT claimed (0), and the
+        # residents within walking distance are reported separately as "within_reach"
+        cap = min(best_gain, capacity_per_shelter) if capacity_per_shelter else 0
+        shelters.append({"type": "shelter", "tile": best["id"], "capacity": cap, "within_reach": best_gain, "mw": 0.0})
         uncovered -= covered
         candidates = [c for c in candidates if c["id"] != best["id"]]
     return shelters
