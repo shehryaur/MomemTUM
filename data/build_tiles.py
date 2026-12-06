@@ -23,6 +23,8 @@ ROOT = Path(__file__).resolve().parent.parent
 REPLIES = ROOT / "data/raw/replies"
 GRID_CALL = "1e4073596ff3191e"
 GRID = ROOT / "data/raw/grid_solar_wind_landcover_terrain_green_biomass_cdd_pop.tif"
+PLACES = ROOT / "data/raw/osm/places_valparaiso.json"
+NEAREST_KM = 1.5
 MOVABLE = ("landslide", "wildfire", "flood_river", "flood_coast")
 GREEN = ("land_cover:tree cover", "land_cover:shrubland", "land_cover:grassland")
 
@@ -64,6 +66,25 @@ def _local(geom: dict, grid) -> dict:
     }
 
 
+def _places() -> list[dict]:
+    els = json.loads(PLACES.read_text())["elements"]
+    return sorted(({"name": e["tags"]["name"], "osm_id": f"{e['type']}/{e['id']}",
+                    "lon": e.get("lon", e.get("center", {}).get("lon")),
+                    "lat": e.get("lat", e.get("center", {}).get("lat"))}
+                   for e in els if e.get("tags", {}).get("name")), key=lambda p: p["osm_id"])
+
+
+def _nearest(lon: float, lat: float, places: list[dict]) -> dict | None:
+    """Nearest named OSM place node within NEAREST_KM of the tile centroid (a label only)."""
+    best, best_km = None, NEAREST_KM
+    for p in places:
+        dx = (p["lon"] - lon) * 111.32 * math.cos(math.radians(lat))
+        km = math.hypot(dx, (p["lat"] - lat) * 110.574)
+        if km < best_km:
+            best, best_km = p, km
+    return {"name": best["name"], "osm_id": best["osm_id"]} if best else None
+
+
 def _sites(call_ids: list[str]) -> list[tuple[str, dict]]:
     out = []
     for c in call_ids:
@@ -74,6 +95,7 @@ def _sites(call_ids: list[str]) -> list[tuple[str, dict]]:
 
 def build(manifest: dict) -> dict:
     grid = _grid()
+    places = _places()
     tiles = []
     for kind, spec in manifest["kinds"].items():
         geoms = {f["id"]: f["geometry"]
@@ -94,7 +116,7 @@ def build(manifest: dict) -> dict:
                 "residents": round(s["values"]["population"]["mean"] or 0, 2),
                 "built_m2": round(s["values"]["built_surface"]["mean"] or 0, 1),
                 "outside_boundary": bool(s["outside_boundary"]),
-                "neighbourhood": None,
+                "neighbourhood": _nearest(g.centroid.x, g.centroid.y, places),
                 "in_zone": {h: {"residents": round(ex[h]["residents_in_zone"], 2),
                                 "built_m2": round(ex[h]["built_m2_in_zone"], 1),
                                 "zone_share": round(ex[h]["zone_share"], 6)} for h in MOVABLE},

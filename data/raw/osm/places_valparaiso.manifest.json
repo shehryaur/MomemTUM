@@ -1,0 +1,8 @@
+{
+ "source": "OpenStreetMap via Overpass API (overpass-api.de), ODbL 1.0, \u00a9 OpenStreetMap contributors",
+ "fetched": "2026-12-05",
+ "query": "[out:json][timeout:80];area(3600110808)->.a;(node[\"place\"~\"suburb|neighbourhood|quarter|hamlet|village\"](area.a);way[\"place\"~\"suburb|neighbourhood|quarter\"](area.a);relation[\"place\"~\"suburb|neighbourhood|quarter\"](area.a););out center tags;",
+ "file": "data/raw/osm/places_valparaiso.json",
+ "sha256": "82c38b24a7f242e6bb965f58469739a51c3b75aab883b88c352f830eb2d34f5f",
+ "use": "names only, never numbers"
+}
