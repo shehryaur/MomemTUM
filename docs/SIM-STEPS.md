@@ -7,7 +7,7 @@ the only thing it can run out of is liveable land, not people.
 
 ## Choice
 
-- **step_years = 4.** One step is one four-year municipal term: a agent sets one term's
+- **step_years = 4.** One step is one four-year municipal term: an agent sets one term's
   strategy, and the step delivers its moves and land within that term.
 - **max_steps = 18**, so the horizon runs from 2026 to 2098 (2026 + 18 × 4). 2100 is the
   furthest hazard year (sea level), so the last whole term before it is the horizon.
@@ -62,7 +62,7 @@ from Valparaíso's own receipted data* (FINAL-BRIEF). `mayors/sim.py` therefore 
 - **Services.** Shelters within walking distance, tram stops, power sized for peak cooling:
   unchanged, checked as before.
 
-A agent may still move fewer people than it could, and once a sandbox has no exposed
+An agent may still move fewer people than it could, and once a sandbox has no exposed
 residents left its call is skipped with a recorded "no further moves" reason.
 
 ## Why 194.36 ha per step

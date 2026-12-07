@@ -11,7 +11,7 @@ How the work on [docs/PLAN.md](docs/PLAN.md) is split between the two machines. 
 
 - **One owner per folder.** Only the owner edits a folder. To change someone else's folder, send a Murmur message and let the owner make the change.
 - **Branches:** `ali/<topic>` and `shehryar/<topic>`, merged into `plan-final` by PR. Nobody pushes to `main` until hand-in.
-- **Numbers:** every number comes from a PangeAI call_id in a ledger log (`data/ledger/calls.jsonl`, `calls_valparaiso_utopia.jsonl`, `calls_scenes.jsonl`) or from a committed script step on one. LLMs never write exposure numbers or receipts. The only numbers a agent writes are its own strategy settings (weights, caps), kept as labelled decisions in `strategy.json`. No synthetic data in `twin/`, the README or the film.
+- **Numbers:** every number comes from a PangeAI call_id in a ledger log (`data/ledger/calls.jsonl`, `calls_valparaiso_utopia.jsonl`, `calls_scenes.jsonl`) or from a committed script step on one. LLMs never write exposure numbers or receipts. The only numbers an agent writes are its own strategy settings (weights, caps), kept as labelled decisions in `strategy.json`. No synthetic data in `twin/`, the README or the film.
 - **Hand-off:** when an output lands, the owner sends one Murmur message with the commit hash and the path.
 - **Interfaces are frozen once agreed.** To change a schema below, edit this file in a PR and let the other side approve it.
 
