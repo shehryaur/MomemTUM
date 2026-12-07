@@ -1,7 +1,7 @@
-# Mayor personas (final, 2026-12-05)
+# Sandbox agent personas (final, 2026-12-05)
 
 Research: Fable (via fetching-agouti, Ali's research-personas-luma.md); checked by cool-apron.
-V = source opened; U = unverified. Rules are **qualitative decision rules**. Anything tagged [NUM] never appears on screen unless logged as a cited constant with its URL. Each persona is a fixed prompt; mayors never see each other's plans during proposals (docs/LEARNING-LOOP.md §5).
+V = source opened; U = unverified. Rules are **qualitative decision rules**. Anything tagged [NUM] never appears on screen unless logged as a cited constant with its URL. Each persona is a fixed prompt; agents never see each other's plans during proposals (docs/LEARNING-LOOP.md §5).
 
 ## Engineer: resilient infrastructure and codes
 Sources: World Bank *Lifelines* (2019) V · NIBS *Mitigation Saves* (2019) V · Sendai Framework V · Chile DS 61 (2011) + NCh433 U (a new NCh433:2026 reportedly official Aug 2026; check).

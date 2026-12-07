@@ -2,7 +2,7 @@
 
 Every number below is read from `runs/final/adopted_scoreboard.json` (cited as scoreboard) or
 `runs/final/adoption.json` (cited as adoption). The adopted plan is the **hybrid (§7 council)** world at
-step 18 of the 18-step sandbox simulation: one step is one four-year mayoral term, 2026 to 2098
+step 18 of the 18-step sandbox simulation: one step is one four-year municipal term, 2026 to 2098
 (adoption.json: `adopted`, `step`, `came_from`).
 
 ## Live flythrough (3:00)
@@ -12,13 +12,13 @@ Valparaíso, Chile. Click the Landslide chip, then the Wildfire chip (`hz-landsl
 Today, 193,447 people sit in the wildfire zone and 140,661 in the landslide zone (scoreboard `today.wildfire`, `today.landslide`).
 Coastal flood reaches 316 people and river flood 102 (scoreboard `today.flood_coast`, `today.flood_river`).
 
-### 0:30 to 1:10 - Four mayors, one sandbox each
-Four AI mayors, each from a real governance framework (docs/PERSONAS.md). Same model, same data.
+### 0:30 to 1:10 - Four sandbox worlds, one sandbox each
+Four simulated worlds in different sandboxes, each run by an AI agent, each from a real governance framework (docs/PERSONAS.md). Same model, same data.
 The model picks strategy only; a solver places the moves; code does every sum.
 A fifth world, the hybrid council, adopts one proposal per step by the §7 rule.
 
 ### 1:10 to 1:50 - Simulation: press Run
-Open the Simulation tab (`sim`) and press Run (`sim-run`). Four mayor worlds and the hybrid each play
+Open the Simulation tab (`sim`) and press Run (`sim-run`). Four sandbox worlds and the hybrid each play
 18 steps in their own sandbox (adoption.json: `step` = 18, five entries in `boards`). Show the Feed and Council tabs
 while it steps. At step 18 the hybrid council wins 6 of 8 scoring cells (adoption.json: `cells_won.hybrid` = 6;
 the others win 0, 1 and 2).
@@ -43,7 +43,7 @@ It is reported as a structural measure only (docs/PLAN.md, section 2).
 |---|---|---|
 | 0:00-0:06 | PangeAI intro | none |
 | 0:06-0:14 | Today: Landslide then Wildfire chips | "Today, 193,447 people sit in the wildfire zone and 140,661 in the landslide zone." (scoreboard `today`) |
-| 0:14-0:30 | Simulation: Run, 4 mayor worlds + hybrid, to step 18 | "Four AI mayors and a hybrid council each play 18 steps in their own sandbox." (adoption.json `step`, `boards`) |
+| 0:14-0:30 | Simulation: Run, 4 sandbox worlds + hybrid, to step 18 | "Four simulated worlds in different sandboxes, each run by an AI agent and a hybrid council each play 18 steps in their own sandbox." (adoption.json `step`, `boards`) |
 | 0:26-0:30 | Simulation end | "At step 18 the hybrid council wins 6 of 8 scoring cells." (adoption.json `cells_won.hybrid`) |
 | 0:30-0:38 | Utopia | "The adopted plan rehouses 192,089 people on safer ground." (scoreboard `people_moved`) |
 | 0:38-0:48 | Earth's turn, ends with all worst cases on | "Earth strikes: wildfire exposure falls from 193,447 to 9,091; landslide from 140,661 to 25,295." (scoreboard `today` vs `after`) |

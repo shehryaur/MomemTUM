@@ -25,7 +25,7 @@ which is not committed); otherwise Esri public World Imagery with no terrain, so
 The Simulation tab replays `layers/sim.json`, built by `build_layers.py` from the recorded
 `runs/sim/run.json`; it never calls a model and never falls back to the e2e fixture. Four sandboxes
 (Engineer, Gardener, Neighbour, Planner) each propose a step, and the Hybrid is the §7 council's pick
-across them. A step is one four-year mayoral term, from `meta.start_year` to the last recorded step;
+across them. A step is one four-year municipal term, from `meta.start_year` to the last recorded step;
 the horizon slider and ticks are labelled from that meta. The banner names the leading world at the
 step by the judges' rubric. Only at the final step, and only when that world is the adopted plan in
 `adoption.json`, does it add "Final step: this world becomes the Utopia"; the Utopia view is always

@@ -7,7 +7,7 @@ the only thing it can run out of is liveable land, not people.
 
 ## Choice
 
-- **step_years = 4.** One step is one four-year mayoral term: a mayor sets one term's
+- **step_years = 4.** One step is one four-year municipal term: a agent sets one term's
   strategy, and the step delivers its moves and land within that term.
 - **max_steps = 18**, so the horizon runs from 2026 to 2098 (2026 + 18 × 4). 2100 is the
   furthest hazard year (sea level), so the last whole term before it is the horizon.
@@ -19,8 +19,8 @@ the only thing it can run out of is liveable land, not people.
 
 ## Why four years
 
-Chile elects mayors to a four-year term, with no term limit, so a term is the unit in
-which a mayor decides and is judged (Elections in Chile, Wikipedia). The reconstruction
+Chile elects its municipal heads (alcaldes) to a four-year term, with no term limit, so a term is the unit in
+which a municipal head decides and is judged (Elections in Chile, Wikipedia). The reconstruction
 evidence says a real programme takes several terms, not one year: after the 2014
 Valparaíso fire, MINVU reports 26 planned works with 22 finished and two still in
 execution as of 28 February 2023, roughly nine years after the fire; after the February
@@ -48,7 +48,7 @@ from Valparaíso's own receipted data* (FINAL-BRIEF). `mayors/sim.py` therefore 
 - **Density.** A new neighbourhood may not be denser than the densest tile that exists in
   Valparaíso today: `max residents / area_ha` over `data/derived/tiles.json`, which is
   **169.5459 people/ha** on D5-r025-c135 (3,543.51 residents on 20.9 ha). It is computed in
-  `engine/limits.py`, never typed in. Mayors may still ask for 20–300
+  `engine/limits.py`, never typed in. Agents may still ask for 20–300
   (`mayors/strategy.py` RANGES), because their recorded replies must replay; `mayors/sim.py`
   clamps the value to the computed cap and logs a `density_clamp` event with its reason.
 - **Building share.** New floors are storeys, and a tile's built share after the new homes
@@ -62,7 +62,7 @@ from Valparaíso's own receipted data* (FINAL-BRIEF). `mayors/sim.py` therefore 
 - **Services.** Shelters within walking distance, tram stops, power sized for peak cooling:
   unchanged, checked as before.
 
-A mayor may still move fewer people than it could, and once a sandbox has no exposed
+A agent may still move fewer people than it could, and once a sandbox has no exposed
 residents left its call is skipped with a recorded "no further moves" reason.
 
 ## Why 194.36 ha per step
@@ -79,7 +79,7 @@ binds is density on each destination tile.
 
 ## Sources
 
-- Elections in Chile, Wikipedia (mayors elected for four years, no term limits):
+- Elections in Chile, Wikipedia (municipal heads elected for four years, no term limits):
   https://en.wikipedia.org/wiki/Elections_in_Chile
 - MINVU, Incendio Valparaíso 2014 (2,900+ homes destroyed; USD 510M multisectoral
   2014–2021): https://www.minvu.gob.cl/reconstruccion/incendio-valparaiso-2014/

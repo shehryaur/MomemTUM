@@ -517,7 +517,7 @@ export default function TwinMap({
       <div ref={container} className="cesium-container" />
       <div className={`veil ${settled ? 'gone' : ''}`} aria-hidden={settled} data-testid="veil">
         <h1>Valparaíso Utopia</h1>
-        <p className="veil-tag">Four AI mayors redesign the city to survive the Earth's worst case</p>
+        <p className="veil-tag">Four simulated worlds in different sandboxes redesign the city to survive the Earth's worst case</p>
         <p>{ready ? 'Loading satellite imagery…' : based ? `Raising ${fmt(data.buildings?.rings?.length)} buildings on the terrain…` : 'Laying the base map…'}</p>
         <div className="bar steps"><i style={{ '--p': `${(100 * (loadStep + 0.5)) / LOAD_STEPS.length}%` }} /></div>
         <ol className="veil-steps">

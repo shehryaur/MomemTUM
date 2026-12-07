@@ -1,4 +1,4 @@
-# Valparaíso: Four Mayors vs the Earth
+# Valparaíso: Simulated Worlds in Different Sandboxes vs the Earth
 
 *Build Hard or Die Trying: Utopia vs the Earth* (PangeAI · TUM.ai MomenTUM, San Francisco).
 
@@ -42,11 +42,11 @@ The **hybrid council** wins **6 of 8** cells of the judges' Hazard-proof rubric 
 | | | |
 |:-:|:-:|:-:|
 | <img src="docs/img/3-simulation.jpg" alt="Simulation view"> | <img src="docs/img/2-wildfire-solutions.jpg" alt="Utopia view, wildfire"> | <img src="docs/img/4-earths-turn.jpg" alt="Earth's turn"> |
-| **Simulation.** Four mayors, four sandboxes and the hybrid, replayed term by term to 2098. | **Utopia.** Pick a hazard: today vs the plan, and "How we fight it" with each measure and its mayor. | **Earth's turn.** Every worst case at once, on the adopted plan. |
+| **Simulation.** Four simulated worlds, each in its own sandbox, and the hybrid, replayed term by term to 2098. | **Utopia.** Pick a hazard: today vs the plan, and "How we fight it" with each measure and its agent. | **Earth's turn.** Every worst case at once, on the adopted plan. |
 | <img src="docs/img/1-hillside-homes-splat.jpg" alt="Gaussian splat of hillside homes"> | <img src="docs/img/5-drone-splat.jpg" alt="Drone splat inside the twin"> | <img src="docs/img/6-unet-finds.jpg" alt="Satellite model finds"> |
 | **Drone 3D.** Real drone footage turned into Gaussian splats of the cerros. | **Splats in the city.** Six splats stand in the 3D twin where they were filmed. | **Our own model.** A U-Net finds what already stands in the hazard zones, from space. |
 
-Four AI mayors, each grounded in a large, well-known governance framework, redesign **Valparaíso, Chile** to survive every worst-case hazard in PangeAI's data. Every plan is scored on **real PangeAI numbers**: people and buildings left in harm's way. Each mayor plays alone in its **own sandbox** on a copy of the city, step by step; a fifth world, the **hybrid (§7 council)**, adopts one proposal per step by the §7 rule. **One step is one four-year Chilean mayoral term** (2026–2098, 18 steps; the evidence for the step is in `docs/SIM-STEPS.md`). At the final step the judges' Hazard-proof rubric picks the **Utopia** among the four sandboxes and the hybrid; that plan feeds the export, the results below and the twin. A deterministic solver places every move. The result is shown in a **3D twin** where you can press **"Earth's turn"**.
+Four simulated worlds in different sandboxes, each run by an AI agent, each grounded in a large, well-known governance framework, redesign **Valparaíso, Chile** to survive every worst-case hazard in PangeAI's data. Every plan is scored on **real PangeAI numbers**: people and buildings left in harm's way. Each agent plays alone in its **own sandbox** on a copy of the city, step by step; a fifth world, the **hybrid (§7 council)**, adopts one proposal per step by the §7 rule. **One step is one four-year Chilean municipal term** (2026–2098, 18 steps; the evidence for the step is in `docs/SIM-STEPS.md`). At the final step the judges' Hazard-proof rubric picks the **Utopia** among the four sandboxes and the hybrid; that plan feeds the export, the results below and the twin. A deterministic solver places every move. The result is shown in a **3D twin** where you can press **"Earth's turn"**.
 
 **The Utopia** is chosen at the final step by the judges' own rubric (`scoring/adopt.py`): a plan must have fewer people and fewer buildings in harm's way than today in each of landslide, wildfire, river flood and coastal flood (heat and earthquake shaking cover the whole city and are not gated); then the plan that wins the most cells (4 hazards x people, buildings) is adopted, and ties go to the least biomass lost. The adoption table below shows how many of the 8 cells each candidate won. The older five-phase shared-city council run (`runs/final/p1`–`p5`) is kept as **history: the earlier shared-city council run**; it is no longer the plan.
 
@@ -142,13 +142,13 @@ The organisers keep flood zones fixed in the re-run; a defence can be argued sep
 
 ## Creative solutions, and why
 
-Every hazard gets measures from the mayor whose sources back them: nature first where people can leave, engineering where people stay. Each one says whether it is in the adopted plan or a new idea, and where it comes from (`twin/src/hazardFixes.js`, shown in the twin under "How we fight it").
+Every hazard gets measures from the agent whose sources back them: nature first where people can leave, engineering where people stay. Each one says whether it is in the adopted plan or a new idea, and where it comes from (`twin/src/hazardFixes.js`, shown in the twin under "How we fight it").
 
 <p align="center"><img src="docs/img/slide-creative-solutions.jpg" alt="Creative solutions across six hazards" width="90%"></p>
 
 ## How the city adapts
 
-Each term the mayors re-plan and hear what worked. The playbook (`runs/final/playbook.json`) then tests its own "if this, then that" rules against the scoreboards, with and without each rule, and keeps only the ones that pay. Untested rules are marked as assumptions.
+Each term the agents re-plan and hear what worked. The playbook (`runs/final/playbook.json`) then tests its own "if this, then that" rules against the scoreboards, with and without each rule, and keeps only the ones that pay. Untested rules are marked as assumptions.
 
 <p align="center"><img src="docs/img/slide-city-adapts.jpg" alt="How the city adapts: rules tested with and without" width="90%"></p>
 
@@ -167,19 +167,19 @@ A small U-Net reads one Sentinel-2 image and finds built-up blocks and parks tha
 ## How it works
 
 1. **Tiles with receipts.** The city is cut into source tiles (about 1 km) and 179 safe destination tiles (about 500 m). Each tile has its own `read_sites` receipt. Tile sums match check_city to within one resident. Recipe: `data/build_tiles.py`.
-2. **Four mayors** (`docs/PERSONAS.md`): **Engineer** (World Bank *Lifelines*, NIBS, Sendai, Chile NCh433), **Gardener** (IUCN Nature-based Solutions, CONAF, Valparaíso 2014 plan), **Neighbour** (UN Sendai, UNDRR MCR2030), **Planner** (Chile PNDU 2014, UN New Urban Agenda). Same model for all four; each sees only its own brief and lessons.
-3. **The LLM decides strategy; a solver decides placement.** Each mayor returns a strategy (hazard priorities, caps, protect-in-place, measures, ideas with reasons). `engine/cpsat.py` (OR-Tools CP-SAT, fixed seed) places whole tiles under the computed limits: the density cap is today's densest tile (counting the residents already there), plus a coverage cap and the free land per term (a labelled assumption). A mayor's own cap is clamped to the computed one in code, and the clamp is logged with its reason. `engine/locks.py` rejects any plan that breaks a lock. **Mayors only choose their own strategy settings (weights, caps, priorities); every measured number comes from code on PangeAI receipts.**
+2. **Four sandbox worlds** (`docs/PERSONAS.md`): **Engineer** (World Bank *Lifelines*, NIBS, Sendai, Chile NCh433), **Gardener** (IUCN Nature-based Solutions, CONAF, Valparaíso 2014 plan), **Neighbour** (UN Sendai, UNDRR MCR2030), **Planner** (Chile PNDU 2014, UN New Urban Agenda). Same model for all four; each sees only its own brief and lessons.
+3. **The LLM decides strategy; a solver decides placement.** Each agent returns a strategy (hazard priorities, caps, protect-in-place, measures, ideas with reasons). `engine/cpsat.py` (OR-Tools CP-SAT, fixed seed) places whole tiles under the computed limits: the density cap is today's densest tile (counting the residents already there), plus a coverage cap and the free land per term (a labelled assumption). A agent's own cap is clamped to the computed one in code, and the clamp is logged with its reason. `engine/locks.py` rejects any plan that breaks a lock. **Agents only choose their own strategy settings (weights, caps, priorities); every measured number comes from code on PangeAI receipts.**
 4. **Scoring** (`scoring/score.py`): after(h) = today(h) − vacated tiles(h) + new homes × zone share(h), for residents and building footprint. New homes and assets go only on tiles outside every zone, liquefaction included.
-5. **Steps, sandboxes and the hybrid (§7 council).** One step is one four-year mayoral term (`docs/SIM-STEPS.md`). In each sandbox the mayor proposes on its own state; in the hybrid the four propose on the hybrid's state and the §7 rule adopts one; a bulletin generated by code goes to all four, who answer keep / borrow / drop / new. Every LLM reply is recorded and replayed byte for byte (`mayors/replies/`).
+5. **Steps, sandboxes and the hybrid (§7 council).** One step is one four-year municipal term (`docs/SIM-STEPS.md`). In each sandbox the agent proposes on its own state; in the hybrid the four propose on the hybrid's state and the §7 rule adopts one; a bulletin generated by code goes to all four, who answer keep / borrow / drop / new. Every LLM reply is recorded and replayed byte for byte (`mayors/replies/`).
 6. **What "better" means** (`docs/PLAN.md` §7): the hybrid (§7 council) uses §7, floor first and then the largest cut; each sandbox follows its persona. There is **no cap on how many people move**: the brief says "Unlimited money, zero committees". Pace and liveability come from computed limits: the density cap (today's densest tile, counting existing residents), the coverage cap, and free land per term (a labelled assumption). Ties go to the worst-off neighbourhood, and the ranking is shown under utilitarian, Rawlsian and sufficiency lenses. The Utopia is then picked by the judges' rubric above. The number of people left in two or more movable hazards (`floor_left`) is reported in the results. Deaths are not estimated.
 7. **Minimum utopia**: shelters and escape routes on safe ground (`read_sites` receipts in `mayors/asset_receipts.json`), tram stops where people live after the move, rooftop solar + wind sized against the hot-year demand with storage for the evening peak (`data/derived/power_inputs.json`), and green land and biomass tracked against today.
 
-<p align="center"><img src="docs/img/slide-mayors.jpg" alt="Four AI mayors, built from real policy documents" width="90%"></p>
+<p align="center"><img src="docs/img/slide-mayors.jpg" alt="Four simulated worlds in different sandboxes, each run by an AI agent, built from real policy documents" width="90%"></p>
 
 ## Re-run everything
 
 ```bash
-# tests (engine, scoring, mayors, A9 pipeline checks)
+# tests (engine, scoring, sandbox agents, A9 pipeline checks)
 uv run --with ortools --with pytest --with rasterio --with shapely --with numpy --with scipy --with pillow python -m pytest -q
 
 # replay the recorded step run (four sandboxes + hybrid; no key needed)
@@ -233,6 +233,6 @@ See **[docs/DATA-LIMITS.md](docs/DATA-LIMITS.md)**: what the data can and can't 
 
 ## Credits
 
-The idea of comparing AI mayors that differ only in how they learn comes from [four-mayors](https://github.com/Bereket-Belachew/four-mayors) by Bereket Belachew (no licence: ideas only, no code copied). Data: PangeAI toolkit (JRC GHSL, Copernicus, IPCC AR6, GEM, NASA, ESA WorldCover, Global Solar and Wind Atlases, Overture Maps, OpenStreetMap contributors). 3D: CesiumJS (Apache-2.0).
+Data: PangeAI toolkit (JRC GHSL, Copernicus, IPCC AR6, GEM, NASA, ESA WorldCover, Global Solar and Wind Atlases, Overture Maps, OpenStreetMap contributors). 3D: CesiumJS (Apache-2.0).
 
 Film music: "Strength of the Titans" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/); source: Wikimedia Commons. See [demo/music/CREDITS.md](demo/music/CREDITS.md).

@@ -134,7 +134,7 @@ function Ethics({ sim, step }) {
     <>
       <table className="sim-table sim-ethics">
         <thead>
-          <tr><th>Mayor</th>{HAZARDS.map((h) => <th key={h}>{HAZARD_SHORT[h]}</th>)}<th>Cells</th><th>Gate</th><th /></tr>
+          <tr><th>Sandbox</th>{HAZARDS.map((h) => <th key={h}>{HAZARD_SHORT[h]}</th>)}<th>Cells</th><th>Gate</th><th /></tr>
         </thead>
         <tbody>
           {rows.map(({ m, s }) => (

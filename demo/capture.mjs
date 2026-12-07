@@ -24,7 +24,7 @@ const page = await ctx.newPage();
 await page.goto(URL);
 await page.waitForTimeout(8000); // warm tile cache
 
-// Shot list: Today 8 s (landslide, wildfire chips); Simulation 4 mayor worlds + hybrid, Run to the last step (about 28 s);
+// Shot list: Today 8 s (landslide, wildfire chips); Simulation 4 sandbox worlds + hybrid, Run to the last step (about 28 s);
 // Utopia 8 s (adopted plan); Earth's turn 14 s (ends with all worst cases on, hz-all lit).
 const missing = [];
 const shots = [];

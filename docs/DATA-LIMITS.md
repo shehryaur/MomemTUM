@@ -11,7 +11,7 @@ The brief: *"Say where your plan hits these limits; it counts toward proof."* Th
 - **Coastal defence, argued case.** The toolkit's worst-case coastal water level is 2.084 m (1.338 m storm tide + 0.746 m sea level 2100; check_city `533b3725f338e2f4`), and every coastal polygon in `data/derived/flood.geojson` has `surface_m` 2.084 on EGM2008. A living shoreline or barrier must keep its crest above that to hold the water out. The data has no wave run-up or freeboard, so this is a minimum, and the re-run still counts the coastal residents shown in the README results.
 - **Green and biomass have a tile-sum gap.** The per-tile green and biomass fields sum slightly below check_city's city totals (the grid-geometry mask drops boundary slivers), so today's green land and biomass are read from the receipted `data/derived/brief_inputs.json`, and the tile fields are used only for the twin and for per-tile loss. The two figures differ by well under 2%.
 - **Biomass falls under any relocation.** New homes cover green land and no biomass growth is claimed, so every plan that moves people loses biomass; the exact numbers are in the README results, not here. Green land rises only because rewilded vacated hillsides are counted as green, a design assumption.
-- **No fire clearing.** `defensible_space` is ember-resistant hardening of homes (non-combustible roofs, ember-proof vents, clean gutters), with vegetation kept. The recorded mayor prompt (`mayors/prompts/common.md`) and some recorded mayor ideas (shown in the twin) still say "fuel-free rings"; they stay as recorded so replay is byte for byte, but nothing in the plan or its scores clears vegetation. Firebreaks never count as green.
+- **No fire clearing.** `defensible_space` is ember-resistant hardening of homes (non-combustible roofs, ember-proof vents, clean gutters), with vegetation kept. The recorded agent prompt (`mayors/prompts/common.md`) and some recorded agent ideas (shown in the twin) still say "fuel-free rings"; they stay as recorded so replay is byte for byte, but nothing in the plan or its scores clears vegetation. Firebreaks never count as green.
 
 ## Resolution
 
@@ -48,8 +48,8 @@ The brief: *"Say where your plan hits these limits; it counts toward proof."* Th
 | Rewilded vacated hillsides count as regained green land (firebreaks don't); no biomass growth is claimed | `engine/metrics.py` |
 | Power: per-capita electricity (World Bank/IEA 2023), rooftop share, panel and wind densities, storage sizing, contracted imports from curtailed Chilean solar and wind (Ember 2024) | `mayors/power.py` |
 | Walking distances for shelters and tram stops | strategy `assets` |
-| The hybrid world's plan each step is the §7 winner among the four mayors (not a merge of their moves); the Utopia is the judges' rubric winner at the final step | `docs/PLAN.md` §7 |
+| The hybrid world's plan each step is the §7 winner among the four sandbox worlds (not a merge of their moves); the Utopia is the judges' rubric winner at the final step | `docs/PLAN.md` §7 |
 
 ## What the AI does and doesn't do
 
-The LLM mayors choose strategy (priorities, caps, which neighbourhoods to protect in place, ideas with reasons). A deterministic solver places every move, and code computes every number. Every LLM reply is recorded and replayed, so a re-run reproduces every number byte for byte.
+The LLM agents choose strategy (priorities, caps, which neighbourhoods to protect in place, ideas with reasons). A deterministic solver places every move, and code computes every number. Every LLM reply is recorded and replayed, so a re-run reproduces every number byte for byte.

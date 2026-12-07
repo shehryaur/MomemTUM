@@ -114,7 +114,7 @@ function Numbers({ board, hazard, utopia }) {
 function WhyTable({ adoption }) {
   if (!adoption?.cells) return null
   const metrics = ['people', 'buildings_m2']
-  // the four mayors, plus the adopted board when it is a mix of them (the hybrid plan)
+  // the four sandbox worlds, plus the adopted board when it is a mix of them (the hybrid plan)
   const rows = MAYORS.includes(adoption.adopted) ? MAYORS : [...MAYORS, adoption.adopted]
   const best = {}
   for (const h of MOVABLE) {
@@ -355,7 +355,7 @@ export default function App() {
     return (
       <div className="veil" data-testid="boot">
         <h1>Valparaíso Utopia</h1>
-        <p className="veil-tag">Four AI mayors redesign the city to survive the Earth's worst case</p>
+        <p className="veil-tag">Four simulated worlds in different sandboxes redesign the city to survive the Earth's worst case</p>
         <p>Reading the city's layers…</p>
         <div className="bar"><i /></div>
       </div>
