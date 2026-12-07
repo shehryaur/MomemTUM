@@ -2,7 +2,7 @@ import { HAZARD_COLORS, HAZARD_LABELS } from './theme'
 import { SOLUTIONS, WHEN } from './hazardFixes.js'
 import './solutions.css'
 
-// "How we fight it": what the mayors (and a few ideas) do about one hazard.
+// "How we fight it": what the sandbox agents (and a few ideas) do about one hazard.
 export default function Solutions({ hazard, utopia = true }) {
   const list = SOLUTIONS[hazard]
   if (!list) return null

@@ -1,4 +1,4 @@
-/* Council panel: four square mayor sandboxes (2x2) plus a thinking pane, bottom-left, under the timeline. */
+/* Council panel: four square sandbox worlds (2x2) plus a thinking pane, bottom-left, under the timeline. */
 .council {
   --_line: var(--hud-line, rgba(255, 255, 255, .12));
   --_text: var(--hud-text, #e6ebf0);
@@ -44,7 +44,7 @@
 .cn-body { display: flex; gap: 10px; min-height: 0; flex: 1 1 auto; }
 .cn-grid { display: grid; grid-template-columns: repeat(2, var(--_sq)); grid-auto-rows: var(--_sq); gap: 6px; flex: 0 0 auto; }
 
-/* one square per mayor: the live sandbox fills it, name and lean float on top */
+/* one square per agent: the live sandbox fills it, name and lean float on top */
 .cn-tile {
   position: relative; overflow: hidden; cursor: pointer; box-sizing: border-box;
   border: 1px solid var(--_line); border-radius: 6px; background: #0b1016;
@@ -67,7 +67,7 @@
 .cn-tile.is-active .cn-tile-foot { color: #fff; }
 .cn-tile.is-active .cn-tile-foot::before { content: '› '; color: var(--_accent); }
 
-/* right pane: the verdict stays put, the active mayor's reasoning streams in below it */
+/* right pane: the verdict stays put, the active agent's reasoning streams in below it */
 .cn-side { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .cn-verdict {
   display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; border-radius: 6px;

@@ -40,7 +40,7 @@ export function storySteps({ data, spots, meta }) {
     },
     {
       id: 'phases', name: '25 years', count: phases?.phases?.at(-1)?.people_moved, unit: 'people moved to safe ground',
-      chips: ['4 AI mayors propose each phase', 'An ethics rule picks one whole plan', 'Same worst case every phase'],
+      chips: ['4 sandbox worlds propose each phase', 'An ethics rule picks one whole plan', 'Same worst case every phase'],
       caption: 'Then 25 years in 5 phases: each dot is about 50 residents. The Earth stays at its worst; the city moves out of the way.',
       source: phases?.source,
       camera: (v, d) => flyHome(v, d),

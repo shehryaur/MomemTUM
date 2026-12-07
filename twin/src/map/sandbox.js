@@ -1,9 +1,9 @@
 /* global Path2D */
-// Council sandbox: pure canvas drawing for one mayor's phase plan on a flat 2D map of
+// Council sandbox: pure canvas drawing for one agent's phase plan on a flat 2D map of
 // Valparaiso. No React, no Cesium. Two steps: buildScene (once per data and canvas size,
 // projects everything to canvas pixels) and drawFrame (every animation frame).
 
-export const CANVAS_W = 240 // square: each mayor gets one square tile
+export const CANVAS_W = 240 // square: each agent gets one square tile
 export const CANVAS_H = 240
 export const FPS = 24 // four canvases at once, so a modest cap
 export const MS_PER_S = 1000
@@ -86,7 +86,7 @@ const seedOf = (str) => {
   return h
 }
 
-// Everything that does not change between frames or between mayors.
+// Everything that does not change between frames or between sandbox agents.
 export function buildScene(data, w = CANVAS_W, h = CANVAS_H) {
   const px = projector(data.boundary, w, h)
   const boundary = new Path2D()
@@ -111,7 +111,7 @@ export function buildScene(data, w = CANVAS_W, h = CANVAS_H) {
   return { w, h, boundary, tiles, floods, list: Object.values(tiles) }
 }
 
-// One mayor's plan for one phase, reduced to what the canvas needs.
+// One agent's plan for one phase, reduced to what the canvas needs.
 export function buildModel(scene, { prior = [], added = [], flows = [] }) {
   const peak = Math.max(1, ...flows.map((f) => Math.sqrt(f[2] ?? 0)))
   const lines = []

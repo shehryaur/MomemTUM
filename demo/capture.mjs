@@ -84,7 +84,7 @@ await session('main', async (page, mark) => {
   mark('chip_end');
   await page.locator('[data-testid=hz-landslide]').click(); // chip off
 
-  // 4. Council: four mayor sandboxes, hover each
+  // 4. Council: four sandbox worlds, hover each
   await page.locator('[data-testid=council-btn]').click();
   await page.locator('[data-testid=cn-tile]').first().waitFor({ state: 'visible', timeout: 15000 });
   await sleep(1500);

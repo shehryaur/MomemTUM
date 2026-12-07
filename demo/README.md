@@ -1,6 +1,6 @@
 # Demo
 
-- `script.md`: 3-minute spoken demo. Clicks follow the story: Today, Council (four mayors), play 2030 to 2050 with the dots moving, Earth's turn, result sidebar, Drone 3D. Numbers are footnoted to receipts.
+- `script.md`: 3-minute spoken demo. Clicks follow the story: Today, Council (four sandbox worlds), play 2030 to 2050 with the dots moving, Earth's turn, result sidebar, Drone 3D. Numbers are footnoted to receipts.
 - `make_film.sh`: one command for the 1-minute film: `bash demo/make_film.sh` (about 6 min). Writes `demo/out/film.mp4` (1920x1080, about 60 s, no sound; `demo/out` is gitignored: never commit or upload it).
   Needs both dev servers running: keyless `:5190`, keyed `:5195` (Drone 3D city splat). Also needs `ffmpeg`, `node`, and playwright (`PLAYWRIGHT_PATH`, default the npx cache path used by `twin/e2e`).
   Env: `OUT_DIR`, `TWIN_URL`, `TWIN_KEYED_URL`, `PLAYWRIGHT_PATH`, `GPU=0` for software GL.

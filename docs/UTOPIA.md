@@ -3,13 +3,13 @@
 Our reading of the brief (source not recorded in the repo; the organiser guidance we do cite is in PLAN §1): take a qualifying city, assume the worst case, build the adaptation. Use warnings where they exist (or build the station that gives them) for a lockdown window; where hazards come with little or no warning, the infrastructure itself must be ready.
 
 ## The rule
-1. **Protect in place first, within the §7 floor and the frontier choice.** Mayors may lean towards keeping people home with measures, but the council's per-phase winner (history) is still chosen by PLAN §7 (floor, then the largest cut under the relocation cap). "Least sacrifice" is one end of the frontier, not a rule that overrides it.
+1. **Protect in place first, within the §7 floor and the frontier choice.** Agents may lean towards keeping people home with measures, but the council's per-phase winner (history) is still chosen by PLAN §7 (floor, then the largest cut under the relocation cap). "Least sacrifice" is one end of the frontier, not a rule that overrides it.
 2. **Move only where no measure is enough**, and always the tiles exposed to two or more movable hazards (the PLAN §7 floor).
-3. **Cover every hazard in both cases:** *warned* (a forecast gives hours to days) and *sudden* (no warning). The mayor's reply is rejected if any pair is uncovered, or if a sudden case has no physical measure besides shelters (`mayors/strategy.py`).
+3. **Cover every hazard in both cases:** *warned* (a forecast gives hours to days) and *sudden* (no warning). The agent's reply is rejected if any pair is uncovered, or if a sudden case has no physical measure besides shelters (`mayors/strategy.py`).
 4. **Honest scoring.** Measures never change a PangeAI exposure number; only moving people does. Each hazard shows two figures: *in zone* (receipt) and *in zone but covered by measure X* (computed from tile receipts, a design assumption). Covered means: the tile is in the zone (receipt), the measure sits on the tile or within its cited reach, and for shelters, residents are within walking distance and shelter capacity covers them. Reach and capacity are cited constants.
 
 ## Hazard × case → measures
-Closed menu in `mayors/infra.json`; mayors switch items on, code places them on tiles.
+Closed menu in `mayors/infra.json`; agents switch items on, code places them on tiles.
 
 | Hazard (PangeAI layer) | Warned | Sudden |
 |---|---|---|

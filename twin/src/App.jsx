@@ -415,7 +415,7 @@ export default function App() {
     return (
       <div className="veil" data-testid="boot">
         <h1>Valparaíso Utopia</h1>
-        <p className="veil-tag">Four AI mayors redesign the city to survive the Earth's worst case</p>
+        <p className="veil-tag">Four simulated worlds in different sandboxes redesign the city to survive the Earth's worst case</p>
         <p>Reading the city's layers…</p>
         <div className="bar"><i /></div>
       </div>

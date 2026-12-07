@@ -1,10 +1,10 @@
-# Valparaíso: Four Mayors vs the Earth
+# Valparaíso: Simulated Worlds in Different Sandboxes vs the Earth
 
 *Build Hard or Die Trying: Utopia vs the Earth* (PangeAI · TUM.ai MomenTUM, San Francisco).
 
 **Live 3D twin:** https://momentum-valparaiso-twin.vercel.app
 
-Four AI mayors, each grounded in a large, well-known governance framework, redesign **Valparaíso, Chile** to survive every worst-case hazard in PangeAI's data. Every plan is scored on **real PangeAI numbers**: people and buildings left in harm's way. Over **5 phases (2026–2050)** the best moves are adopted into a shared city, each mayor hears what worked and adapts, and a deterministic solver places every move. The result is shown in a **3D twin** where you can press **"Earth's turn"**.
+Four simulated worlds in different sandboxes, each run by an AI agent, each grounded in a large, well-known governance framework, redesign **Valparaíso, Chile** to survive every worst-case hazard in PangeAI's data. Every plan is scored on **real PangeAI numbers**: people and buildings left in harm's way. Over **5 phases (2026–2050)** the best moves are adopted into a shared city, each agent hears what worked and adapts, and a deterministic solver places every move. The result is shown in a **3D twin** where you can press **"Earth's turn"**.
 
 ## For judges / Geoffrey
 
@@ -14,7 +14,7 @@ Every claim maps to a file and a receipt. Numbers are in the sections below; `da
 |---|---|---|
 | **Live twin** | Open it in a browser: Tour, Earth's turn, hazard chips, Drone 3D, Council. | https://momentum-valparaiso-twin.vercel.app |
 | **Hazard-proof** (30) | People and building footprint in the worst-case zone, today vs the adopted plan, for landslide, wildfire, river flood and coastal flood. Earthquake and heat are city-wide and reported, not gated. | Results below; `runs/final/adopted_scoreboard.json`, `runs/final/adoption.json`, `scoring/score.py`, `scoring/adopt.py`; receipts in `data/ledger/` and `data/raw/replies/` |
-| **Smart** (15) | LLM picks strategy only; a fixed-seed solver places whole tiles; code does every sum; every reply is recorded and replayed. Four mayors learn across 5 phases. | How it works below; `engine/cpsat.py`, `engine/locks.py`, `mayors/replies/`, `docs/PERSONAS.md`, `docs/LEARNING-LOOP.md` |
+| **Smart** (15) | LLM picks strategy only; a fixed-seed solver places whole tiles; code does every sum; every reply is recorded and replayed. Four sandbox worlds learn across 5 phases. | How it works below; `engine/cpsat.py`, `engine/locks.py`, `mayors/replies/`, `docs/PERSONAS.md`, `docs/LEARNING-LOOP.md` |
 | **Sustainable** (15) | Biomass, green land and clean power, with assumptions labelled. Biomass falls (31,716 t lost); we say so. | "Sustainable and power" in Results; `engine/metrics.py`, `data/derived/power_inputs.json`, `docs/DATA-LIMITS.md` |
 | **Flair** (40) | 3D twin: phase timeline, council panel, citizen dots, Earth's turn, "How it's built", drone 3D. Every number on screen carries its source. | "What you'll see in the twin" below; `twin/`, `demo/script.md` |
 | **Bonus** (+10) | U-Net on one Sentinel-2 image, trained on Modal GPUs, out-of-fold scores, precision-first finds in the hazard zones, 10 picks each checked with `read_sites`. | `bonus/README.md`, `bonus/metrics.json`, `bonus/finds.geojson`, `bonus/finds_top10.geojson`, `bonus/finds.py`; shown in the twin as "Satellite model finds" |
@@ -27,8 +27,8 @@ Every claim maps to a file and a receipt. Numbers are in the sections below; `da
 Run it: `cd twin && npm install && npm run dev`. It works with no key (keyless imagery, no terrain). Keys are optional, see `twin/README.md`.
 
 - **Phase timeline.** Today, then 2030, 2035, 2040, 2045, 2050. Click a stop or press play. Phases 1 to 4 show the council's pick for that phase; the last stop shows the adopted plan. Data: `twin/public/layers/phases.json`, built by `scoring/export_phases.py`.
-- **Mayors' Council.** Four square live 2D sandboxes, one per mayor, for the chosen phase. Hover a mayor to see its step-by-step thinking and decision, read from its real data. A star marks the plan that won; "adopt" sets the 3D city to that phase.
-- **How we fight it.** For each hazard, 3 to 5 creative fixes (prevent, protect, recover), each with the mayor who backs it and a tag: "in the plan" or "idea". Fixes carry no numbers: we only show numbers with receipts. Data: `twin/src/hazardFixes.js`, sourced to `twin/public/layers/projects.json` and the mayors' prompt rules.
+- **Agents' Council.** Four square live 2D sandboxes, one per agent, for the chosen phase. Hover an agent to see its step-by-step thinking and decision, read from its real data. A star marks the plan that won; "adopt" sets the 3D city to that phase.
+- **How we fight it.** For each hazard, 3 to 5 creative fixes (prevent, protect, recover), each with the agent who backs it and a tag: "in the plan" or "idea". Fixes carry no numbers: we only show numbers with receipts. Data: `twin/src/hazardFixes.js`, sourced to `twin/public/layers/projects.json` and the agents' prompt rules.
 - **Numbers panel.** The panel on the right can be closed with × and reopened with the "Numbers" button.
 - **Citizen dots.** One dot is about 50 residents. It is a picture, not a count: the people numbers on screen come from the scoreboards. Dots move from vacated tiles to new homes as the phases advance, and pulse red while still inside a shown hazard.
 - **Earth's turn.** Every worst case plays over the real zones in 3D: coastal flood, river flood, landslide, wildfire, then heat and earthquake over the whole city. The sidebar shows today against the adopted plan. Game-style effects (flames and smoke on buildings, water over flood zones, debris) are illustrative, drawn on PangeAI's zones.
@@ -131,8 +131,8 @@ The organisers keep flood zones fixed in the re-run; a defence can be argued sep
 ## How it works
 
 1. **Tiles with receipts.** The city is cut into 445 source tiles (about 1 km) and 179 safe destination tiles (about 500 m). Each tile has its own `read_sites` receipt. Tile sums match check_city to within one resident. Recipe: `data/build_tiles.py`.
-2. **Four mayors** (`docs/PERSONAS.md`): **Engineer** (World Bank *Lifelines*, NIBS, Sendai, Chile NCh433), **Gardener** (IUCN Nature-based Solutions, CONAF, Valparaíso 2014 plan), **Neighbour** (UN Sendai, UNDRR MCR2030), **Planner** (Chile PNDU 2014, UN New Urban Agenda). Same model for all four; each sees only its own brief and lessons.
-3. **The LLM decides strategy; a solver decides placement.** Each mayor returns a strategy (hazard priorities, caps, protect-in-place, measures, ideas with reasons). `engine/cpsat.py` (OR-Tools CP-SAT, fixed seed) places whole tiles under the caps. `engine/locks.py` rejects any plan that breaks a lock. **The LLM never writes a number.**
+2. **Four sandbox worlds** (`docs/PERSONAS.md`): **Engineer** (World Bank *Lifelines*, NIBS, Sendai, Chile NCh433), **Gardener** (IUCN Nature-based Solutions, CONAF, Valparaíso 2014 plan), **Neighbour** (UN Sendai, UNDRR MCR2030), **Planner** (Chile PNDU 2014, UN New Urban Agenda). Same model for all four; each sees only its own brief and lessons.
+3. **The LLM decides strategy; a solver decides placement.** Each agent returns a strategy (hazard priorities, caps, protect-in-place, measures, ideas with reasons). `engine/cpsat.py` (OR-Tools CP-SAT, fixed seed) places whole tiles under the caps. `engine/locks.py` rejects any plan that breaks a lock. **The LLM never writes a number.**
 4. **Scoring** (`scoring/score.py`): after(h) = today(h) − vacated tiles(h) + new homes × zone share(h), for residents and building footprint. New homes and assets go only on tiles outside every zone, liquefaction included.
 5. **Delphi rounds, 5 phases.** Isolated proposals → scored → the §7 winner is adopted → a bulletin (generated by code) goes to all four → keep / borrow / drop / new. Every LLM reply is recorded and replayed byte for byte (`mayors/replies/`).
 6. **What "better" means** (`docs/PLAN.md` §7, used for the council's phases 1 to 4; the final plan then uses the adoption rubric above): a floor first (nobody left in two or more movable hazards), then the largest cut under caps on people moved and distance, ties to the worst-off neighbourhood, and the ranking shown under utilitarian, Rawlsian and sufficiency lenses. Deaths are not estimated.
@@ -141,10 +141,10 @@ The organisers keep flood zones fixed in the re-run; a defence can be argued sep
 ## Re-run everything
 
 ```bash
-# tests (engine, scoring, mayors, A9 pipeline checks)
+# tests (engine, scoring, sandbox agents, A9 pipeline checks)
 uv run --with ortools --with pytest --with rasterio --with shapely --with numpy --with scipy --with pillow python -m pytest -q
 
-# one phase for one mayor from a recorded strategy
+# one phase for one agent from a recorded strategy
 uv run --with ortools python -m engine.run_phase --tiles data/derived/tiles.json \
     --strategy runs/final/p1_engineer_strategy.json --out /tmp/out
 
@@ -198,4 +198,4 @@ See **[docs/DATA-LIMITS.md](docs/DATA-LIMITS.md)**: what the data can and can't 
 
 ## Credits
 
-The idea of comparing AI mayors that differ only in how they learn comes from [four-mayors](https://github.com/Bereket-Belachew/four-mayors) by Bereket Belachew (no licence: ideas only, no code copied). Data: PangeAI toolkit (JRC GHSL, Copernicus, IPCC AR6, GEM, NASA, ESA WorldCover, Global Solar and Wind Atlases, Overture Maps, OpenStreetMap contributors). 3D: CesiumJS (Apache-2.0).
+Data: PangeAI toolkit (JRC GHSL, Copernicus, IPCC AR6, GEM, NASA, ESA WorldCover, Global Solar and Wind Atlases, Overture Maps, OpenStreetMap contributors). 3D: CesiumJS (Apache-2.0).

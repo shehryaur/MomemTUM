@@ -28,7 +28,7 @@ export function Timeline({ phases, phase, onPhase, council, onCouncil, playing, 
       <div className="tl-moved" data-source={phases.source} title={`${phases.source} · ${phases.years_source}`}>
         <b>{fmt(cur?.people_moved ?? 0)}</b><span>moved</span>
       </div>
-      <button data-testid="council-btn" className={`tl-council ${council ? 'on' : ''}`} onClick={onCouncil} title="The four AI mayors and their plans for this phase">Council</button>
+      <button data-testid="council-btn" className={`tl-council ${council ? 'on' : ''}`} onClick={onCouncil} title="The four sandbox worlds and their plans for this phase">Council</button>
     </div>
   )
 }

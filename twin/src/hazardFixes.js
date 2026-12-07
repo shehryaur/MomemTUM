@@ -1,5 +1,5 @@
 // "How we fight it": solutions per hazard. Keys match HAZARDS in theme.js (quake = 'liquefaction').
-// inPlan: true  -> the mayors' adopted plan places it (source = the measure `type` in
+// inPlan: true  -> the agents' adopted plan places it (source = the measure `type` in
 //                  twin/public/layers/projects.json, rules from mayors/prompts/*.md).
 // inPlan: false -> an idea we propose that the plan does not place (source = the rule it grows from, if any).
 // No figures here on purpose: numbers live in the repo data and the side panel.

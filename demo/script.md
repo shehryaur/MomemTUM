@@ -12,12 +12,12 @@ And the whole city sits in the 475-year earthquake zone.[^2]
 Coastal flood: 316 people, an upper bound with no defences.[^2] River flood: 102.[^2]
 Safe buildable land: 3,540 hectares.[^4] That's all the room we have to move people into.
 
-## 0:50 to 1:20 - Four mayors
-Click **Council**. Four AI mayors, each from a real governance framework (docs/PERSONAS.md). Same model, same data.
+## 0:50 to 1:20 - Four sandbox worlds
+Click **Council**. Four simulated worlds in different sandboxes, each run by an AI agent, each from a real governance framework (docs/PERSONAS.md). Same model, same data.
 Each plan has its own small sandbox; the star marks the plan that won the phase. The LLM picks strategy only; a solver places the moves; code does every sum.
 
 ## 1:20 to 1:55 - Learning, phase by phase
-Press **play** on the timeline: Today, then 2030, 2035, 2040, 2045, 2050. Watch the citizen dots move out of the hazard zones to new homes (a picture, one dot is about 50 residents; the numbers come from the scoreboards). After each phase the best moves join the shared city and every mayor
+Press **play** on the timeline: Today, then 2030, 2035, 2040, 2045, 2050. Watch the citizen dots move out of the hazard zones to new homes (a picture, one dot is about 50 residents; the numbers come from the scoreboards). After each phase the best moves join the shared city and every agent
 hears what worked. The council's per-phase record is in the README (council history). The final plan is chosen by the
 judges' rubric: fewer people and buildings in each of landslide, wildfire, river flood and coastal flood, then most cells won.[^5]
 Power: 130.4 MW average demand, 491.1 MW clean design capacity, 77.2% of demand met locally; the rest
@@ -27,7 +27,7 @@ depends on bought curtailed power (an assumption).[^6]
 Press "Earth's turn" on the 2050 city. Every worst case plays in 3D over its real zone: coast flood, river flood, landslide, wildfire, then heat and earthquake over the whole city.[^7] Hazards are the worst case in every phase; only the city changes.
 
 ## 2:15 to 2:35 - Result and ethics
-The sidebar shows today against the adopted plan: landslide 140,661 to 10,260 people, wildfire 193,447 to 3,468.[^5] 'Why this plan' shows which mayor won each of the 8 cells.[^5]
+The sidebar shows today against the adopted plan: landslide 140,661 to 10,260 people, wildfire 193,447 to 3,468.[^5] 'Why this plan' shows which agent won each of the 8 cells.[^5]
 We never count a quake retrofit as fewer people exposed: moving people can't lower the earthquake.
 It's reported as a structural measure only (docs/PLAN.md, section 2).
 
@@ -36,7 +36,7 @@ Click **Drone 3D** and open one of the six spots. These are real streets of Valp
 
 ## Rehearsal notes
 1. Timing: aim for 2:45 spoken. Earth's turn now runs about 35 to 40 s in the twin (every worst case, one by one). Start it at 1:55 and talk over it; cut the power line first if over time. Time the whole run with a stopwatch, twice.
-2. Clicks: Utopia view -> Council (four mayors) -> play the timeline 2030 to 2050 -> Earth's turn -> read the sidebar -> Drone 3D. The hazard chips (Coastal flood, River flood, Landslide, Wildfire) are the backup if play stalls.
+2. Clicks: Utopia view -> Council (four sandbox worlds) -> play the timeline 2030 to 2050 -> Earth's turn -> read the sidebar -> Drone 3D. The hazard chips (Coastal flood, River flood, Landslide, Wildfire) are the backup if play stalls.
 3. Warm the tile cache and the splats before going on stage. Works keyless; Photoreal is optional and needs a Cesium ion token.
 4. The twin labels may change slightly; describe by what it does.
 

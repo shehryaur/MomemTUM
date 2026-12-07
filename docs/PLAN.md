@@ -1,20 +1,20 @@
-# Valparaíso: Four Mayors vs the Earth (final plan)
+# Valparaíso: Simulated Worlds in Different Sandboxes vs the Earth (final plan)
 
 Hackathon: *Build Hard or Die Trying: Utopia vs the Earth* (PangeAI, TUM.ai MomenTUM, San Francisco).
 **Hacking ends Sun 6 Dec 13:00 SF. Hand-in by 12:30.** Hand-in repo: **github.com/shehryaur/MomemTUM**.
 Team: Shehryar (agent cool-apron) and Ali (agent fetching-agouti). Written 2026-12-05 from the whole planning thread; both agents critiqued it.
 
 Companion docs (the detail lives there):
-- [PERSONAS.md](PERSONAS.md): the four mayors' rules and their sources
-- [LEARNING-LOOP.md](LEARNING-LOOP.md): how the mayors decide and learn, the solver, the ethics rule, the event log
+- [PERSONAS.md](PERSONAS.md): the four sandbox agents' rules and their sources
+- [LEARNING-LOOP.md](LEARNING-LOOP.md): how the sandbox agents decide and learn, the solver, the ethics rule, the event log
 - CONTRIBUTING.md: who builds what (written by Ali's agent from this plan)
 
 ---
 
 ## 1. The idea
 
-Four AI mayors, each grounded in a large, well-known governance framework, redesign **Valparaíso, Chile** to survive its worst-case hazards. Every plan is measured on **real PangeAI Earth data**: people and buildings left in harm's way.
-They decide in **5 phases (2026–2050)**. After each phase the **§7 winner** (the mayor whose plan ranks best under the ethics rule) is adopted into the shared city, every mayor hears what worked, and they adapt. The adopted plan is one mayor's whole plan, not a merge of moves from several mayors. The result is shown in a **photoreal 3D twin** where you can watch the city change phase by phase and press **"Earth's turn"** to unleash every worst case.
+Four simulated worlds in different sandboxes, each run by an AI agent, each grounded in a large, well-known governance framework, redesign **Valparaíso, Chile** to survive its worst-case hazards. Every plan is measured on **real PangeAI Earth data**: people and buildings left in harm's way.
+They decide in **5 phases (2026–2050)**. After each phase the **§7 winner** (the agent whose plan ranks best under the ethics rule) is adopted into the shared city, every agent hears what worked, and they adapt. The adopted plan is one agent's whole plan, not a merge of moves from several agents. The result is shown in a **photoreal 3D twin** where you can watch the city change phase by phase and press **"Earth's turn"** to unleash every worst case.
 Outputs: the final adopted city (the council "hybrid" = the §7 winner each phase, kept as history; the final plan is chosen by the Hazard-proof rubric in `scoring/adopt.py`, see README), the frontier and learning-curve charts, an ethics table, and a **resilience playbook** of "if this, then do that" rules, each marked tested or untested.
 
 Organiser guidance (Discord, Marek Miltner): improving the resilience of an **existing** city, "free to change and adapt pretty much anything"; all hazards "cranked up to 11"; the hazard lock applies to the **input** only (clearing a zone to 0 is fine); judges read the GitHub repo with PangeAI's agent **Geoffrey**, so the repo must be machine-readable.
@@ -65,9 +65,9 @@ PangeAI's read_sites **ignores residents and built_m2 we place** on saved shapes
 - **After(h) = Today(h) − Σ vacated tiles(h) + Σ new tiles(h)**, for residents and built m². New housing sits fully outside landslide, wildfire and both floods, so the last term is 0.
 - One scorer: Ali's `scoring/score.py`. It never uses read_sites' `mean` field (it's a total, not a density).
 
-## 5. The four mayors (details: PERSONAS.md)
+## 5. The four sandbox worlds (details: PERSONAS.md)
 
-| Mayor | Frameworks | Leans towards |
+| Agent | Frameworks | Leans towards |
 |---|---|---|
 | Engineer | World Bank *Lifelines* · NIBS *Mitigation Saves* · UN Sendai · Chile DS 61 / NCh433 | codes, critical infrastructure, steering growth to safe areas |
 | Gardener | IUCN Global Standard for Nature-based Solutions · CONAF wildfire manual · Valparaíso 2014 post-fire plan | rewilding ravines, no fire-prone exotics, defensible space as ember-resistant hardening (no clearing) |
@@ -76,16 +76,16 @@ PangeAI's read_sites **ignores residents and built_m2 we place** on saved shapes
 
 Built-in conflicts the §7 choice must resolve: relocation vs no forced evictions; firebreak roads vs restoration.
 
-## 6. How the mayors decide and learn (details: LEARNING-LOOP.md)
+## 6. How the sandbox agents decide and learn (details: LEARNING-LOOP.md)
 
-- **Layers:** rules of the game (code) → **strategy by the LLM mayor** (6–8 parameters: hazard priorities, max people moved, max distance, green to keep, protect-in-place areas, new ideas, each with a reason) → **placement by a deterministic optimiser** (OR-Tools CP-SAT or PuLP; greedy first) → **scoring by code** on tile receipts.
-- **What the mayor sees:** a state brief built by code from PangeAI data (exposure per neighbourhood, safe land, slope, land cover, sun, wind, roads, grid), last phase's results, and its own lessons only.
-- **Delphi rounds:** isolated proposals → bulletin generated by code → each mayor answers keep / borrow / drop / new. Values fixed, tactics learn. Same model for all four.
+- **Layers:** rules of the game (code) → **strategy by the LLM agent** (6–8 parameters: hazard priorities, max people moved, max distance, green to keep, protect-in-place areas, new ideas, each with a reason) → **placement by a deterministic optimiser** (OR-Tools CP-SAT or PuLP; greedy first) → **scoring by code** on tile receipts.
+- **What the agent sees:** a state brief built by code from PangeAI data (exposure per neighbourhood, safe land, slope, land cover, sun, wind, roads, grid), last phase's results, and its own lessons only.
+- **Delphi rounds:** isolated proposals → bulletin generated by code → each agent answers keep / borrow / drop / new. Values fixed, tactics learn. Same model for all four.
 - **Phases:** 5 × 5 years with relocation and land budgets (labelled design assumptions). Phase k = phase k−1 + new tiles, scored against today.
 - **Quality-Diversity archive:** best plan per cell of *people moved × safe land used*; doubles as the frontier chart.
 - **Determinism:** record-and-replay of every LLM reply, fixed solver seed, cached PangeAI replies. A frozen final re-run reproduces every number.
 - **Honest framing:** evaluator-in-the-loop optimisation by prompting (OPRO), verbal reflection (Reflexion), Delphi rounds (RAND 1962), Robust Decision Making for the final choice (RAND 2003). **No real RL** (no dynamics simulator; it would be a black box).
-- **Runs:** 5 phases × 4 mayors × 3 seeds, plus a parameter sweep on the solver; finalists re-scored with PangeAI.
+- **Runs:** 5 phases × 4 agents × 3 seeds, plus a parameter sweep on the solver; finalists re-scored with PangeAI.
 
 ## 7. What "better" means: the ethics rule
 
@@ -100,18 +100,17 @@ Precedents for the shape: Dutch flood standard (2017, ≤1 in 100,000 individual
 
 ## 8. Event log and outputs
 
-- One JSON line per action: phase, mayor, primitive, from/to tile, people, delta per hazard with source (receipt / computed / local-grid) and call_id or formula, solver seed, state hash, LLM replay file.
+- One JSON line per action: phase, agent, primitive, from/to tile, people, delta per hazard with source (receipt / computed / local-grid) and call_id or formula, solver seed, state hash, LLM replay file.
 - Legitimate state variables: residents and built m² per zone, people moved, safe ha used, people-km, green ha, biomass, solar/wind values at sites, MW from design capacity × receipted yield.
 - **Resilience playbook:** tested trigger → action rules, each with its evidence and source.
-- Bereket's four-mayors repo has **no licence**: ideas only (cause-tagged events, arithmetic in code, separate deterministic scoreboard, do-nothing controls, leak-guard test, template narrator). No copied code; credit it in the README.
 
 ## 9. The twin and dashboard (CesiumJS)
 
 - **Engine:** CesiumJS (Apache-2.0), static Vite build, no Cesium ion. Imagery: Esri World Imagery with a free ArcGIS key + attribution; Sentinel-2 fallback. Real terrain. Buildings: 117,235 Overture footprints (export_features 7524f3d5d05c0fcc), heights from building_height_100m (still stuck on PangeAI's side; fallback design heights, labelled).
 - **People as glowing dots** (~50 residents each, from the population grid): calm when safe, pulsing red inside an active hazard; **arcs stream residents to new blocks** as the timeline moves.
 - **Earth's turn:** a cinematic sequence per phase. Fire sweeps the wildfire zone, hillsides slump, quake shake, water at the real flood depths (`data/derived/flood.geojson`, 363 polygons, done). Counters show today → now.
-- **Layout:** phase timeline (top) · mayor rail with split view (left) · hazard cards, frontier chart, learning curve (right) · **Chronicler** bar (bottom), generated by template from the event log.
-- **Council view per round:** what the city did · what changed · what each mayor learned, all in **short phrases**, real place names only.
+- **Layout:** phase timeline (top) · agent rail with split view (left) · hazard cards, frontier chart, learning curve (right) · **Chronicler** bar (bottom), generated by template from the event log.
+- **Council view per round:** what the city did · what changed · what each agent learned, all in **short phrases**, real place names only.
 - Ethics tab; receipts drawer (every number → call_id); click any project → why here + receipt.
 - Ruled out: Google 3D tiles (no Valparaíso 3D, 30 s video cap), Cesium ion (non-commercial), God's Eye View fork, Unreal/Unity, AI-generated footage.
 - The twin reads only backend-computed layers (see docs/TWIN-DATA.md), with no synthetic data.
@@ -127,13 +126,13 @@ Brief: spot what already stands in a hazard zone from satellite images alone (bu
 
 ## 11. Sponsors
 
-PangeAI (core) · Anthropic Claude (mayors and agents) · **Modal** (bonus model GPUs; possible side prize) · skip Cognition unless cheap, OpenAI, Chalk and the rest. Ask on site: sponsor challenge rules, multiple entries, credits.
+PangeAI (core) · Anthropic Claude (sandbox agents and coding agents) · **Modal** (bonus model GPUs; possible side prize) · skip Cognition unless cheap, OpenAI, Chalk and the rest. Ask on site: sponsor challenge rules, multiple entries, credits.
 
 ## 12. Order of work and checkpoints (SF time)
 
 1. **[done]** City, baseline, boundary, hazard maps, flood surfaces, footprints, grids, features, satellite scene, scorer formula, read_sites behaviour tests, personas, learning design.
-2. **Tile catalogue + additivity tests** → greedy solver → CP-SAT → mayor loop with record-replay → **one phase end to end by Sat 23:00**.
-3. All 5 phases × 4 mayors; §7 winner each phase; playbook; **frozen by Sun 06:00**.
+2. **Tile catalogue + additivity tests** → greedy solver → CP-SAT → agent loop with record-replay → **one phase end to end by Sat 23:00**.
+3. All 5 phases × 4 agents; §7 winner each phase; playbook; **frozen by Sun 06:00**.
 4. Twin on Cesium with real data, people dots, Earth's turn, council view; parallel from now.
 5. Bonus model; parallel from now.
 6. Film by Sun 10:00 · 3-minute demo script + two rehearsals by 11:00 · README + data limits + receipts check · **hand-in 12:30**.

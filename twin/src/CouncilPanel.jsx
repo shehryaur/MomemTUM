@@ -50,7 +50,7 @@ function places(tileById, ids) {
   return ` in ${names.slice(0, NAMED_PLACES).join(', ')}${more > 0 ? ` and ${more} more neighbourhoods` : ''}`
 }
 
-// The mayor's reasoning for this phase, rebuilt step by step from the saved run (no live model call).
+// The agent's reasoning for this phase, rebuilt step by step from the saved run (no live model call).
 function traceOf(c, view, tileById) {
   const steps = []
   const w = c.weights
@@ -97,7 +97,7 @@ export default function CouncilPanel({ data, phases, phase, onAdopt, open, onClo
   const paintRef = useRef(null)
   const thinkRef = useRef(null)
   const [reduced, setReduced] = useState(false)
-  const [picked, setPicked] = useState(null) // last hovered, focused or clicked mayor; sticky so the trace stays readable
+  const [picked, setPicked] = useState(null) // last hovered, focused or clicked agent; sticky so the trace stays readable
   const [shown, setShown] = useState(0)
   const [hl, setHl] = useState(0)
   const [held, setHeld] = useState(false) // pointer on a step: stop walking the highlight
@@ -200,11 +200,11 @@ export default function CouncilPanel({ data, phases, phase, onAdopt, open, onClo
   const thinking = shown < steps.length
 
   return (
-    <section className="council" aria-label="Council of four mayors">
+    <section className="council" aria-label="Council of four sandbox worlds">
       <header className="cn-head">
         <div className="cn-title">
           <strong title={years ? phases?.years_source : undefined}>Council · Phase {k}{years ? ` (${years})` : ''}</strong>
-          <span>Four mayors, four sandboxes. Hover or tab to one to watch it think.</span>
+          <span>Four simulated worlds, each in its own sandbox. Hover or tab to one to watch it think.</span>
         </div>
         <ul className="cn-legend" aria-label="Map legend">
           <li><i className="cn-k cn-fire" />fire</li>
@@ -219,7 +219,7 @@ export default function CouncilPanel({ data, phases, phase, onAdopt, open, onClo
         <button type="button" className="cn-close" onClick={onClose} aria-label="Close council panel">×</button>
       </header>
       <div className="cn-body">
-        <div className="cn-grid" role="group" aria-label="Mayor sandboxes">
+        <div className="cn-grid" role="group" aria-label="Sandbox worlds">
           {view.cards.map((c, i) => {
             const active = i === idx
             const step = active ? steps[hlStep] : null
@@ -275,7 +275,7 @@ export default function CouncilPanel({ data, phases, phase, onAdopt, open, onClo
                 >
                   <span className="cn-step-label">{s.label}</span>
                   <span className="cn-step-text">{s.text}</span>
-                  {s.quote && <q className="cn-quote" title="The mayor's own words, saved in the run">{s.quote}</q>}
+                  {s.quote && <q className="cn-quote" title="The agent's own words, saved in the run">{s.quote}</q>}
                   {s.note && <span className="cn-step-note">{s.note}</span>}
                   {s.outcome && <span className="cn-outcome">{s.outcome}</span>}
                 </li>
@@ -283,7 +283,7 @@ export default function CouncilPanel({ data, phases, phase, onAdopt, open, onClo
               {thinking && <li className="cn-caret" aria-hidden="true"><i /><i /><i /></li>}
             </ol>
           </div>
-          <p className="cn-honest" data-testid="cn-honest">Sandboxes are a picture: moving dots show where people go, not how many; hazards are drawn on PangeAI hazard zones (illustrative); rewilding of vacated land is an assumption. The thinking replays each mayor's saved run ({view.src}, runs/final), not a live model call; every number in it comes from the scoreboards.</p>
+          <p className="cn-honest" data-testid="cn-honest">Sandboxes are a picture: moving dots show where people go, not how many; hazards are drawn on PangeAI hazard zones (illustrative); rewilding of vacated land is an assumption. The thinking replays each agent's saved run ({view.src}, runs/final), not a live model call; every number in it comes from the scoreboards.</p>
         </aside>
       </div>
     </section>

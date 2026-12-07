@@ -5,8 +5,8 @@ CesiumJS twin of the plan, on receipted data. Design assumptions are labelled `a
 ## Features
 
 - **Phase timeline:** Today, 2030, 2035, 2040, 2045, 2050, with play. Data: `public/layers/phases.json` (from `scoring/export_phases.py`). Phases 1 to 4 show the council's pick; the last stop is the adopted plan.
-- **Mayors' Council** (`src/CouncilPanel.jsx`): four square live 2D sandboxes (`src/map/sandbox.js`). Hover a mayor to see its step-by-step thinking and decision from its real data. Star on the pick; "adopt" sets the 3D phase.
-- **How we fight it** (`src/Solutions.jsx`, `src/hazardFixes.js`): 3 to 5 fixes per hazard (prevent / protect / recover), each with its mayor and "in the plan" or "idea". No numbers on purpose. Sources: `public/layers/projects.json`, mayors' prompt rules.
+- **Agents' Council** (`src/CouncilPanel.jsx`): four square live 2D sandboxes (`src/map/sandbox.js`). Hover an agent to see its step-by-step thinking and decision from its real data. Star on the pick; "adopt" sets the 3D phase.
+- **How we fight it** (`src/Solutions.jsx`, `src/hazardFixes.js`): 3 to 5 fixes per hazard (prevent / protect / recover), each with its agent and "in the plan" or "idea". No numbers on purpose. Sources: `public/layers/projects.json`, agents' prompt rules.
 - **Numbers panel:** closes with ×, reopens with the "Numbers" button.
 - **Fixes as 3D models in Utopia:** in progress (`src/map/fixes3d.js`, not wired yet).
 - **Citizen dots:** one dot per about 50 residents (`public/layers/people.json`, `src/map/people.js`). A picture, not a count; people numbers come from the scoreboards.
